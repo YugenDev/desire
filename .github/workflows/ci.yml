@@ -76,19 +76,19 @@ jobs:
       # for reading a crash record: its pc and rets are addresses in this table
       - name: Hashes, and where every function is
         run: |
-          sha256sum app/build/h1.fwsc app/build/h1.bin
-          "$JIELI_TOOLCHAIN/common/bin/objdump" -t app/build/h1.elf | awk '$4 == ".text" || $4 == ".ram_text" {print $1, $NF}' | sort > app/build/h1.sym
-          wc -l app/build/h1.sym
-          cat app/build/h1.sym
+          sha256sum app/build/desire.fwsc app/build/desire.bin
+          "$JIELI_TOOLCHAIN/common/bin/objdump" -t app/build/desire.elf | awk '$4 == ".text" || $4 == ".ram_text" {print $1, $NF}' | sort > app/build/desire.sym
+          wc -l app/build/desire.sym
+          cat app/build/desire.sym
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: h1-dev-build
           path: |
-            app/build/h1.fwsc
-            app/build/h1.bin
-            app/build/h1.elf
-            app/build/h1.dis
-            app/build/h1.sym
+            app/build/desire.fwsc
+            app/build/desire.bin
+            app/build/desire.elf
+            app/build/desire.dis
+            app/build/desire.sym
             app/build/firmware.json
           if-no-files-found: error
       # The next release, built as it will be (identity FM-1_481XXYYZZ, from the newest heading of CHANGELOG.md)
@@ -99,9 +99,9 @@ jobs:
           version=$(sed -n 's/^## \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' CHANGELOG.md | head -1)
           test -n "$version"
           ./build.sh --release "$version-test"
-          sha256sum "app/build/h1-$version-test.fwsc"
+          sha256sum "app/build/desire-$version-test.fwsc"
           mkdir -p build/test-package
-          cp "app/build/h1-$version-test.fwsc" app/build/firmware.json build/test-package/
+          cp "app/build/desire-$version-test.fwsc" app/build/firmware.json build/test-package/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: h1-release-test
@@ -114,18 +114,18 @@ jobs:
         run: FM1B_CPU2=0 ./build.sh
       - name: Hashes, and where every function is (one core)
         run: |
-          sha256sum app/build/h1.fwsc app/build/h1.bin
-          "$JIELI_TOOLCHAIN/common/bin/objdump" -t app/build/h1.elf | awk '$4 == ".text" || $4 == ".ram_text" {print $1, $NF}' | sort > app/build/h1.sym
-          wc -l app/build/h1.sym
-          cat app/build/h1.sym
+          sha256sum app/build/desire.fwsc app/build/desire.bin
+          "$JIELI_TOOLCHAIN/common/bin/objdump" -t app/build/desire.elf | awk '$4 == ".text" || $4 == ".ram_text" {print $1, $NF}' | sort > app/build/desire.sym
+          wc -l app/build/desire.sym
+          cat app/build/desire.sym
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: h1-dev-build-one-core
           path: |
-            app/build/h1.fwsc
-            app/build/h1.bin
-            app/build/h1.elf
-            app/build/h1.dis
-            app/build/h1.sym
+            app/build/desire.fwsc
+            app/build/desire.bin
+            app/build/desire.elf
+            app/build/desire.dis
+            app/build/desire.sym
             app/build/firmware.json
           if-no-files-found: error

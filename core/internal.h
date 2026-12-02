@@ -8,7 +8,7 @@
 #define NVOICE 8
 #define NSTEP 64                 /* the step sequencer's pattern, at most */
 #define NSNOTE 8                 /* notes a step holds, at most */
-#define NINST 16
+#define NINST 21
 #define NALGO 9                  /* algorithms an instrument may have: eight each, and LAVA a ninth (HOOVER) */
 #define NLAYER 16                /* recorded layers, each with its own settings */
 #define NLEV 2048                /* the loop's events, a note-on and a note-off a note, across every layer */
@@ -84,7 +84,7 @@ typedef struct InstParams {
  * with version 8. Versions 4 and 5 are the same up to steps: there a step held four notes, not eight
  * (steps[NSTEP][4], then in version 5 step_part[NSTEP][4]), and there was no knob table: an instrument's
  * algorithms shared InstParams.knob0. h1_state_load reads all of them. */
-#define NSLOT 16                 /* instruments the saved state has room for */
+#define NSLOT 21                 /* instruments the saved state has room for (desire: h1's sixteen and five more) */
 #define H1_OLD_NINST 14u
 #define H1_OLD_NALGO 8u
 #define H1_OLD_SNOTE 4u
@@ -243,7 +243,8 @@ typedef struct InstDef {
 } InstDef;
 
 extern const InstDef inst_pip, inst_bonk, inst_urchin, inst_twang, inst_lava, inst_knot, inst_ink, inst_tide, inst_haunt,
-                     inst_bard, inst_turbo, inst_orbit, inst_cozy, inst_koi, inst_tilt, inst_plunk;
+                     inst_bard, inst_turbo, inst_orbit, inst_cozy, inst_koi, inst_tilt, inst_plunk,
+                     inst_island, inst_sunset, inst_blood, inst_butterfly, inst_billions;
 extern const InstDef *const insts[NINST];
 /* how many algorithms an instrument has: eight, or nine where it names a ninth */
 #define NALGOS(i) (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1)

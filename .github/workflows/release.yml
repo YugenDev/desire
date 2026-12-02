@@ -102,7 +102,7 @@ jobs:
         cp app/build/firmware.json build/release-assets/
       test: |
         set -euo pipefail
-        [ -f app/build/h1.fwsc ]
+        [ -f app/build/desire.fwsc ]
         sh tests/run_tests.sh
       packages: build/release-assets/*
 

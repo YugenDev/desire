@@ -1,5 +1,5 @@
 # h1 in fm1-base's host simulator: the device app (app/) with the platform simulated.
-#   ./build.sh --host, then app/build/host/h1_host tests/basic.txt app/build/host
+#   ./build.sh --host, then app/build/host/desire_host tests/basic.txt app/build/host
 wait 600
 shot boot.png
 # a key sounds, and lets go
