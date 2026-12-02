@@ -1270,7 +1270,7 @@ SMALL static void tilt_draw(const Vis *vis)
 
 const InstDef inst_tilt = {
     "TILT",
-    {255, 150, 48},
+    {255, 130, 100},
     {"TUNE", "DECAY", "BOUNCE", "BITS"},
     {"8BIT", "ANALOG", "HOUSE", "FM", "ZAP", "GLITCH", "CLICK", "RAVE"},
     {{50, 50, 30, 15}, 0, {0, 50, 100, 75}, {0, 55, 0, 0}, {0, 3, 10, 50}, {0, 3, 1, 60}, {0, 0, 0}},

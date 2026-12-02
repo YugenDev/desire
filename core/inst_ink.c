@@ -344,7 +344,7 @@ static SMALL void ink_draw(const Vis *vis)
 
 const InstDef inst_ink = {
     "INK",
-    {255, 232, 196},
+    {190, 205, 225},
     {"SLIDE", "SHAKE", "PRESS", "DRY"},
     {"BRUSH", "REED", "FLUTE", "ERHU", "WHISTLE", "THEREMIN", "FUZZ", "GLITCH"},
     {{35, 30, 50, 10}, 0, {12, 50, 85, 40}, {0, 55, 0, 0}, {22, 4, 30, 55}, {0, 3, 1, 60}, {0, 0, 0}},

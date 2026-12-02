@@ -452,7 +452,7 @@ static SMALL void pip_draw(const Vis *vis)
 
 const InstDef inst_pip = {
     "PIP",
-    {200, 255, 74},
+    {255, 190, 220},
     {"SHAPE", "WOBBLE", "ZAP", "CRUNCH"},
     {"PULSE", "STAIRS", "PWM", "TRIAD", "LEAP", "WAVE", "NOISE", "DUO"},
     {{35, 20, 50, 0}, 0, {0, 30, 70, 22}, {0, 55, 0, 0}, {22, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},

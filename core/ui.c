@@ -114,6 +114,8 @@ static f32 vk[4], vkv[4];
 static uint32_t vrng = 0x9E3779B9u;
 
 static f32 name_t = 0.0f;                        /* seconds since the instrument came up */
+static f32 boot_t = 9.0f;                        /* desire: seconds since start, while the splash is up (any input ends it) */
+#define BOOT_LEN 2.4f
 static f32 page_t = 9.0f;                        /* seconds since the page opened */
 static f32 knob_touch[4] = {9.0f, 9.0f, 9.0f, 9.0f};
 static int active_col = 0;
@@ -529,6 +531,7 @@ static APART void draw_layview(void)
 
 SMALL void h1_key(int key, int down)
 {
+    boot_t = BOOT_LEN;
     if (key < 0 || key >= H1_NKEYS)
         return;
     if ((down || !key_down[key]) && layview_key(key, down))
@@ -670,6 +673,7 @@ static APART void octave(int d)
 
 SMALL void h1_button(int btn, int down)
 {
+    boot_t = BOOT_LEN;
     if (btn < 0 || btn >= H1_NBTN)
         return;
     if (!down) {
@@ -993,6 +997,7 @@ static int step_cursor_live(void) { return page == PG_HOME && seq.mode == SEQ_ST
 
 SMALL void h1_encoder(int enc, int d)
 {
+    boot_t = BOOT_LEN;
     if (!d || enc < 0 || enc >= H1_NENC)
         return;
     switch (enc) {
@@ -1168,6 +1173,42 @@ static void draw_name(void)
     g_mode(G_MAX);
     g_dim(a);
     g_text(120.0f, y, name, size, maxf(3.0f, size * 0.13f), 1.0f, 1);
+    g_dim(1.0f);
+}
+
+/* desire's splash: a butterfly over the album's title, flapping, then gone into the first instrument */
+static void wing(f32 cx, f32 cy, f32 side, f32 flap, const f32 *pt, int n, f32 fill)
+{
+    f32 xy[16];
+    int i;
+    for (i = 0; i < n; i++) {
+        xy[2 * i] = cx + side * flap * pt[2 * i];
+        xy[2 * i + 1] = cy + pt[2 * i + 1];
+    }
+    g_fill(xy, n, fill);
+    g_poly(xy, n, 1, 2.2f, 1.0f);
+}
+
+static APART void draw_splash(void)
+{
+    static const f32 up[] = {0.0f, -2.0f, -20.0f, -40.0f, -44.0f, -52.0f, -66.0f, -44.0f, -72.0f, -24.0f, -58.0f, -2.0f,
+                             -30.0f, 6.0f};
+    static const f32 lo[] = {0.0f, 4.0f, -30.0f, 8.0f, -46.0f, 22.0f, -42.0f, 38.0f, -26.0f, 44.0f, -8.0f, 30.0f};
+    f32 t = boot_t, a = smooth01(t / 0.4f) * (1.0f - smooth01((t - (BOOT_LEN - 0.5f)) / 0.5f));
+    f32 flap = 0.3f + 0.7f * absf(cos_turns(t * 0.67f)), cy = 84.0f + 4.0f * sin_turns(t * 0.67f), s;
+    int i;
+    g_dim(a);
+    for (i = 0; i < 4; i++)                      /* rings, opening out from the wings */
+        g_ring(120.0f, cy, 30.0f + 26.0f * (f32)i + 20.0f * t, 1.2f, 0.18f - 0.04f * (f32)i);
+    for (s = -1.0f; s <= 1.0f; s += 2.0f) {
+        wing(120.0f, cy, s, flap, up, 7, 0.45f);
+        wing(120.0f, cy, s, flap, lo, 6, 0.3f);
+        g_line(120.0f, cy - 14.0f, 120.0f + s * 14.0f, cy - 38.0f, 1.6f, 0.9f);
+        g_disc(120.0f + s * 14.0f, cy - 38.0f, 2.4f, 1.0f);
+    }
+    g_line(120.0f, cy - 16.0f, 120.0f, cy + 26.0f, 4.0f, 1.0f);
+    fit_text(120.0f, 160.0f, "DESIRE", 42.0f, 200.0f, 1.0f);
+    fit_text(120.0f, 214.0f, "I WANT TO TURN INTO YOU", 11.0f, 200.0f, 0.6f);
     g_dim(1.0f);
 }
 
@@ -1482,7 +1523,10 @@ void ui_frame(uint32_t now_ms)
     vis.rng = &vrng;
     vis.algo = st.ip[st.inst].algo;
     vis.algo_t = sat(vis.algo_t + dt / 0.4f);
-    name_t += dt;
+    if (boot_t < BOOT_LEN)
+        boot_t += dt;                            /* (the instrument's name waits for the splash) */
+    else
+        name_t += dt;
     page_t += dt;
     toast_t += dt;
     vol_t += dt;
@@ -1494,6 +1538,12 @@ void ui_frame(uint32_t now_ms)
     g_mode(G_MAX);
     g_dim(1.0f);
     g_origin(0.0f, 0.0f);
+    if (page == PG_HOME && boot_t < BOOT_LEN) {
+        draw_splash();
+        draw_volume(dt);
+        vis.fresh = 0;
+        return;
+    }
     if (page == PG_HOME) {
         /* the art sits back while the name is up, then comes forward */
         g_dim(name_t < 0.55f ? 0.3f : 0.3f + 0.7f * smooth01((name_t - 0.55f) / 0.4f));
@@ -1526,6 +1576,7 @@ SMALL void ui_init(void)
     vis.algo = vis.algo_prev = st.ip[st.inst].algo;
     vis.algo_t = 1.0f;
     name_t = 0.0f;
+    boot_t = 0.0f;
     force_full = 1;
     rq_n = rq_i = 0;                             /* (nothing queued for the panel) */
     pal_key[4] = 0;

@@ -537,7 +537,7 @@ static SMALL void turbo_draw(const Vis *vis)
 
 const InstDef inst_turbo = {
     "TURBO",
-    {236, 96, 255},
+    {180, 120, 255},
     {"CHORUS", "TAPE", "GLARE", "DRIVE"},
     {"CRUISE", "KEYS", "SLAP", "BRASS", "MALL", "LEAD", "ARCADE", "NIGHT"},
     {{45, 20, 55, 25}, 0, {4, 58, 70, 52}, {0, 55, 0, 0}, {24, 4, 40, 55}, {0, 3, 1, 60}, {0, 0, 0}},

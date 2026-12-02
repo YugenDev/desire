@@ -578,7 +578,7 @@ static SMALL void orbit_draw(const Vis *vis)
 
 const InstDef inst_orbit = {
     "ORBIT",
-    {206, 224, 255},
+    {150, 200, 255},
     {"SWEEP", "SPIN", "SHIMMER", "GRAVITY"},
     {"NEBULA", "DRIFT", "PULSAR", "COMET", "QUASAR", "RADIO", "WARP", "HOLE"},
     {{55, 30, 35, 15}, 0, {34, 60, 85, 72}, {0, 55, 0, 0}, {30, 5, 66, 52}, {0, 3, 1, 60}, {0, 0, 0}},

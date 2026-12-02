@@ -399,7 +399,7 @@ static SMALL void twang_draw(const Vis *vis)
 
 const InstDef inst_twang = {
     "TWANG",
-    {255, 196, 60},
+    {255, 170, 90},
     {"DAMP", "PICK", "TONE", "BUZZ"},
     {"HARP", "NYLON", "TWELVE", "SITAR", "BANJO", "KOTO", "BASS", "BOW"},
     {{25, 35, 45, 0}, 0, {0, 50, 100, 38}, {0, 55, 0, 0}, {14, 3, 22, 50}, {0, 3, 1, 60}, {0, 0, 0}},

@@ -465,7 +465,7 @@ static SMALL void bonk_draw(const Vis *vis)
 
 const InstDef inst_bonk = {
     "BONK",
-    {255, 255, 255},
+    {255, 246, 236},
     {"TUNE", "DECAY", "PUNCH", "DIRT"},
     {"BOOM", "SNAP", "DUST", "WOOD", "TIN", "TABLA", "ZAP", "JUNK"},
     {{50, 50, 45, 5}, 0, {0, 50, 100, 75}, {0, 55, 0, 0}, {0, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},

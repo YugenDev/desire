@@ -488,7 +488,7 @@ static void tide_draw(const Vis *vis)
 
 const InstDef inst_tide = {
     "TIDE",
-    {128, 212, 255},
+    {90, 210, 230},
     {"GLOW", "HALO", "DRIFT", "SURGE"},
     {"MOON", "SUN", "ECLIPSE", "AURORA", "STORM", "FOG", "COMET", "ABYSS"},
     {{55, 25, 35, 30}, 0, {55, 60, 80, 62}, {0, 55, 0, 0}, {20, 4, 45, 50}, {0, 3, 1, 60}, {0, 0, 0}},

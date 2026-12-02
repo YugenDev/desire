@@ -508,7 +508,7 @@ static SMALL void plunk_draw(const Vis *vis)
 
 const InstDef inst_plunk = {
     "PLUNK",
-    {150, 222, 255},
+    {170, 225, 255},
     {"TUNE", "DECAY", "WIND", "STORM"},
     {"WORLD", "HANDS", "HALL", "SHOP", "CHIME", "TAPE", "TINY", "DICE"},
     {{50, 50, 20, 15}, 0, {0, 50, 100, 80}, {0, 55, 0, 0}, {0, 3, 18, 50}, {0, 3, 1, 60}, {0, 0, 0}},

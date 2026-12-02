@@ -310,7 +310,7 @@ static void lava_draw(const Vis *vis)
 
 const InstDef inst_lava = {
     "LAVA",
-    {255, 72, 168},
+    {255, 90, 140},
     {"FOLD", "HEAT", "LEAN", "SUB"},
     {"MOLTEN", "ACID", "SQUARE", "GROWL", "REED", "HOLLOW", "SHRED", "QUAKE", "HOOVER"},
     {{35, 50, 0, 30}, 0, {0, 55, 80, 30}, {0, 55, 0, 0}, {0, 3, 10, 50}, {0, 3, 1, 60}, {0, 0, 0}},

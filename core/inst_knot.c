@@ -288,7 +288,7 @@ static void knot_draw(const Vis *vis)
 
 const InstDef inst_knot = {
     "KNOT",
-    {196, 164, 255},
+    {214, 190, 255},
     {"BLOOM", "RING", "TWIST", "WARP"},
     {"PURE", "BELL", "GLASS", "ORGAN", "GONG", "BOX", "CHIME", "VOID"},
     {{35, 60, 12, 0}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},

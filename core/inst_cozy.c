@@ -606,7 +606,7 @@ static SMALL void cozy_draw(const Vis *vis)
 
 const InstDef inst_cozy = {
     "COZY",
-    {255, 176, 138},
+    {255, 226, 150},
     {"DUST", "WOW", "MUFFLE", "SWAY"},
     {"TINE", "REED", "FELT", "TAPE", "VIBES", "DUSK", "TOY", "RADIO"},
     {{35, 30, 35, 25}, 0, {0, 60, 100, 50}, {0, 55, 0, 0}, {8, 4, 30, 42}, {0, 3, 1, 60}, {0, 0, 0}},
