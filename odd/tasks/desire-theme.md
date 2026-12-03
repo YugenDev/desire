@@ -39,7 +39,7 @@ New instruments (S2), appended after PLUNK:
 - T19 [S9,S10] inline: stubs for the 11, h1 instruments, BARD drone test and samples removed, tests renamed — status: done, a48462c
 - T20..T30 [S9,S10,S11] delegated (writer trigger a: 11 independent units, disjoint `core/inst_<name>.c`): ROMANCE, VAMPIRE, TUNNEL, IMAGE, KILLING, ANGEL, LOVE, TV, FLOOR, FEAR, DISK — status: done, 11 feat commits + a48462c
 - T31 [S11] delegated (writer trigger a: 7 disjoint files): optimize PRETTY, BELIEVE, BUNNY, FLY, ISLAND, BLOOD, BUTTERFLY; SUNSET, SMOKE, BILLIONS, splash and route were already within target — status: done, 7 perf commits
-- T32 [S5,S9,S11] inline: gains, tests (basic.txt, stems, knobs shared list), docs, suite, fuzz, device build, install — status: pending
+- T32 [S5,S9,S11] inline: tests, docs, suite, fuzz, device build (image 318084 B, SRAM free 33160 B), install — status: done; installed 2026-12-03, device reports FM-1_214000300
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
