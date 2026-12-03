@@ -108,30 +108,38 @@ typedef struct VAlgo {
     f32 pw;                                      /* drone pipes' width */
     f32 heart;                                   /* heart size */
     f32 ws;                                      /* wind speed, turns a second */
-    f32 sun;                                     /* sun's size (0: none) */
+    f32 sun;                                     /* the butter sun's size (0: none, and dusk light shafts instead) */
+    f32 nf, fs;                                  /* poppies: how many (of 8) and how big */
+    f32 hz;                                      /* heat haze over the horizon */
 } VAlgo;
 
 static const VAlgo VA[8] = {
-    {10.0f, 1.0f, 5.0f, 30.0f, 3.4f, 1.00f, 0.25f, 14.0f},                       /* SMALL */
-    {24.0f, 1.8f, 6.0f, 26.0f, 4.2f, 1.00f, 0.35f, 0.0f},                        /* HIGHLND */
-    {8.0f, 0.8f, 4.5f, 34.0f, 3.0f, 0.90f, 0.18f, 10.0f},                        /* UILLEANN */
-    {8.0f, 0.8f, 4.0f, 22.0f, 3.8f, 1.15f, 0.15f, 26.0f},                        /* BUTTER */
-    {12.0f, 1.2f, 3.6f, 44.0f, 3.0f, 1.00f, 0.30f, 12.0f},                       /* FIELD */
-    {10.0f, 1.4f, 5.0f, 30.0f, 3.0f, 1.00f, 0.40f, 0.0f},                        /* MUSETTE */
-    {6.0f, 1.0f, 3.4f, 52.0f, 2.6f, 0.90f, 0.22f, 8.0f},                         /* REED */
-    {16.0f, 1.1f, 5.0f, 28.0f, 4.4f, 1.35f, 0.50f, 32.0f},                       /* BLOODY */
+    {10.0f, 1.0f, 5.0f, 30.0f, 3.4f, 1.00f, 0.25f, 14.0f, 5.0f, 1.0f, 0.6f},    /* SMALL */
+    {24.0f, 1.8f, 6.0f, 26.0f, 4.2f, 1.00f, 0.35f, 0.0f, 3.0f, 0.9f, 0.0f},     /* HIGHLND */
+    {8.0f, 0.8f, 4.5f, 34.0f, 3.0f, 0.90f, 0.18f, 10.0f, 4.0f, 1.1f, 0.8f},     /* UILLEANN */
+    {8.0f, 0.8f, 4.0f, 22.0f, 3.8f, 1.15f, 0.15f, 26.0f, 2.0f, 1.2f, 1.0f},     /* BUTTER */
+    {12.0f, 1.2f, 3.6f, 44.0f, 3.0f, 1.00f, 0.30f, 12.0f, 8.0f, 0.8f, 0.5f},    /* FIELD */
+    {10.0f, 1.4f, 5.0f, 30.0f, 3.0f, 1.00f, 0.40f, 0.0f, 6.0f, 1.0f, 0.0f},     /* MUSETTE */
+    {6.0f, 1.0f, 3.4f, 52.0f, 2.6f, 0.90f, 0.22f, 8.0f, 1.0f, 0.8f, 0.3f},      /* REED */
+    {16.0f, 1.1f, 5.0f, 28.0f, 4.4f, 1.35f, 0.50f, 32.0f, 8.0f, 1.4f, 1.2f},    /* BLOODY */
 };
 
 #define NB 76
 #define NR 6
 #define NS 16
 #define NPL 10
-#define HX 74.0f
-#define HY 84.0f
+#define NF 8
+#define HX 60.0f
+#define HY 64.0f
+#define SX 72.0f
+#define SY 124.0f
+#define BX 172.0f
+#define BY 150.0f
 static f32 bb[NB], bv[NB];                       /* each blade: how far its tip leans, and how fast */
 static f32 rx[NR], ra[NR], rg[NR];               /* ripples through the grass: where, how long ago, how strong */
 static f32 sx[NS], sy[NS], svx[NS], svy[NS], sl[NS];
-static f32 pop, popv, en, ph_p[3], gsm, ghm, hillm, hfm, pwm, hsm, wsm, sunm, wt;
+static f32 po[NF], pov[NF];                      /* each poppy: how open, how fast it opens */
+static f32 pop, popv, en, ph_p[3], gsm, ghm, hillm, hfm, pwm, hsm, wsm, sunm, wt, bag, bagv, hra, nfm, fsm, hzm;
 static int rn;
 static uint32_t seen;
 
@@ -149,6 +157,102 @@ static f32 ridge(f32 x, f32 base, f32 amp, f32 fr, f32 ph)
     return base - amp * (sin_turns(x * 0.0042f * fr + ph) + 0.5f * sin_turns(x * 0.0113f * fr + ph * 2.3f));
 }
 
+/* the sky: a low sun melting into butter (drips off its rim), heat haze over the horizon; no sun, dusk light shafts */
+static APART void blood_sky(f32 t, f32 air)
+{
+    int i;
+    if (sunm > 1.0f) {
+        f32 r = sunm * 0.6f;
+        g_glow(SX, SY, sunm * 2.0f, 0.36f);
+        g_disc(SX, SY, r, 0.85f);
+        for (i = 0; i < 3; i++) {
+            f32 u = fractf(t * 0.1f + 0.33f * (f32)i), x = SX + (f32)(i - 1) * r * 0.55f, y = SY + r * (i == 1 ? 0.95f : 0.8f) - 1.0f;
+            f32 l = (4.0f + 34.0f * u * u) * (0.6f + hashf((uint32_t)i + 9u)), al = 1.0f - u * u * u;
+            g_beam(x, y - 3.0f, x, y + l, 0.28f * r, 0.12f * r, 0.8f * al, 0.45f * al, 0.4f);
+            g_disc(x, y + l + 1.5f, 0.1f * r + 1.0f + 1.2f * u, 0.85f * al);
+        }
+    }
+    if (hzm > 0.05f) {
+        for (i = 0; i < 2; i++) {
+            f32 xy[18], amp = hzm * (1.5f + 3.0f * air);
+            int k;
+            for (k = 0; k < 9; k++) {
+                xy[k * 2] = (f32)k * 30.0f;
+                xy[k * 2 + 1] = SY + sunm * 0.6f + 7.0f + 9.0f * (f32)i + amp * sin_turns(t * 0.35f - (f32)k * 0.17f + (f32)i * 0.4f);
+            }
+            g_poly(xy, 9, 0, 1.0f, 0.2f * sat(hzm));
+        }
+    }
+    if (sunm < 1.5f) {
+        f32 a = 0.14f * sat(1.5f - sunm);
+        g_beam(30.0f, -4.0f, 96.0f, 170.0f, 12.0f, 30.0f, a, a * 0.2f, 1.0f);
+        g_beam(78.0f, -4.0f, 128.0f, 170.0f, 8.0f, 22.0f, a, a * 0.2f, 1.0f);
+    }
+}
+
+/* the bagpipe: the bag (swells with the drone, squeezed by a note), blowpipe, chanter whose finger holes follow the
+ * note, three drones that shake and trail ribbons */
+static APART void blood_pipes(const Vis *vis, f32 w)
+{
+    static const f32 DX[3] = {-13.0f, 0.0f, 13.0f}, PL[3] = {104.0f, 86.0f, 66.0f}, PF[3] = {2.3f, 3.1f, 4.3f};
+    f32 drone = vis->k[0], rx_ = 27.0f * bag, ry = 20.0f * bag, cx = BX - 8.0f, cy = BY + ry * 0.9f, ex = BX - 24.0f, ey = 216.0f;
+    int j, k, fing = (int)vis->last_pitch;
+    g_ellipse(BX, BY, rx_, ry, 0.0f, 0.34f);
+    g_ellipse(BX, BY, rx_, ry, 1.6f, 0.75f);
+    g_ellipse(BX, BY, rx_ * 0.42f, ry, 1.0f, 0.35f);
+    g_line(BX - rx_ * 0.9f, BY - ry * 0.3f, BX + rx_ * 0.9f, BY + ry * 0.3f, 1.0f, 0.3f);
+    g_line(BX - rx_ - 2.0f, BY - ry * 0.2f, BX - rx_ - 15.0f, BY - ry - 10.0f, 2.4f, 0.7f);   /* the blowpipe */
+    g_disc(BX - rx_ - 16.0f, BY - ry - 11.0f, 2.6f, 0.85f);
+    g_line(cx, cy, ex, ey, 3.2f, 0.7f);
+    g_disc(ex, ey, 4.4f, 0.8f);
+    for (k = 0; k < 6; k++) {
+        f32 u = 0.3f + 0.11f * (f32)k;
+        g_disc(cx + (ex - cx) * u, cy + (ey - cy) * u, 1.5f, ((fing >> k) & 1) && en > 0.08f ? 0.2f : 1.0f);
+    }
+    for (j = 0; j < 3; j++) {
+        f32 L = PL[j] * (0.78f + 0.3f * drone), sh = (0.8f + 8.0f * drone * (0.25f + en)) * (0.5f + 0.5f * (f32)(j + 1) / 3.0f);
+        f32 xy[6], rb[6], bx = BX + DX[j] * bag, by = BY - ry * 0.8f, tx, ty;
+        ph_p[j] += vis->dt * PF[j] * (1.0f + 3.0f * en);
+        tx = bx - 0.3f * L + sh * sin_turns(ph_p[j]);
+        ty = by - L;
+        xy[0] = bx; xy[1] = by;
+        xy[2] = bx - 0.15f * L + 0.4f * sh * sin_turns(ph_p[j] - 0.1f); xy[3] = by - 0.5f * L;
+        xy[4] = tx; xy[5] = ty;
+        g_poly(xy, 3, 0, w, 0.6f);
+        g_disc(xy[2], xy[3], w * 0.9f, 0.85f);                       /* a bead on each pipe */
+        g_disc(bx - 0.04f * L, by - 0.2f * L, w, 0.85f);
+        g_ring(tx, ty - 2.0f, w * 1.2f + 6.0f * en, 1.2f, 0.7f);     /* the bell */
+        rb[0] = tx; rb[1] = ty;                                      /* a ribbon in the wind */
+        rb[2] = tx + 5.0f * sin_turns(wt + (f32)j * 0.3f); rb[3] = ty + 12.0f;
+        rb[4] = tx + 9.0f * sin_turns(wt * 1.3f + (f32)j * 0.3f - 0.2f); rb[5] = ty + 24.0f;
+        g_poly(rb, 3, 0, 2.0f, 0.9f);
+    }
+}
+
+/* poppies standing in the grass: they open and nod at notes */
+static APART void blood_poppies(f32 wind, f32 dt)
+{
+    int i;
+    for (i = 0; i < NF; i++) {
+        f32 al = sat(nfm - (f32)i), x = 16.0f + 28.0f * (f32)i + 12.0f * hashf((uint32_t)i + 60u), h = 40.0f + 26.0f * hashf((uint32_t)i + 70u);
+        f32 b = wind * 0.9f * sin_turns(wt + x * 0.011f) - 4.0f * pov[i], r, xy[6];
+        spring_z(&po[i], &pov[i], 0.35f + 0.3f * en, 11.0f, 0.3f, dt);
+        if (al <= 0.0f) continue;
+        r = fsm * (3.2f + 5.0f * clampf(po[i], 0.0f, 1.3f));
+        xy[0] = x; xy[1] = 218.0f;
+        xy[2] = x + 0.3f * b; xy[3] = 218.0f - 0.55f * h;
+        xy[4] = x + b; xy[5] = 218.0f - h;
+        g_dim(al);
+        g_poly(xy, 3, 0, 1.3f, 0.55f);
+        g_disc(xy[4], xy[5], r, 0.97f);
+        g_disc(xy[4] - 0.6f * r, xy[5] - 0.3f * r, 0.6f * r, 1.0f);
+        g_mode(G_PAINT);
+        g_disc(xy[4], xy[5], 0.25f * r + 0.3f, 0.12f);                /* the dark eye */
+        g_mode(G_MAX);
+        g_dim(1.0f);
+    }
+}
+
 static SMALL void blood_draw(const Vis *vis)
 {
     const VAlgo *a = &VA[iclamp(vis->algo, 0, 7)];
@@ -160,15 +264,20 @@ static SMALL void blood_draw(const Vis *vis)
         seen = vis->notes;
         pop = popv = en = 0.0f;
         rn = 0;
+        hra = 9.0f; bag = 0.9f; bagv = 0.0f;
         for (i = 0; i < NR; i++) ra[i] = 99.0f;
         for (i = 0; i < NS; i++) sl[i] = 0.0f;
+        for (i = 0; i < NF; i++) po[i] = pov[i] = 0.0f;
         for (i = 0; i < NB; i++) bb[i] = bv[i] = 0.0f;
         gsm = a->gs; ghm = a->gh; hillm = a->hill; hfm = a->hf; pwm = a->pw; hsm = a->heart; wsm = a->ws; sunm = a->sun;
+        nfm = a->nf; fsm = a->fs; hzm = a->hz;
     }
     gsm += (a->gs - gsm) * ease; ghm += (a->gh - ghm) * ease; hillm += (a->hill - hillm) * ease;
     hfm += (a->hf - hfm) * ease; pwm += (a->pw - pwm) * ease; hsm += (a->heart - hsm) * ease;
     wsm += (a->ws - wsm) * ease; sunm += (a->sun - sunm) * ease;
+    nfm += (a->nf - nfm) * ease; fsm += (a->fs - fsm) * ease; hzm += (a->hz - hzm) * ease;
     wt += dt * wsm;
+    hra += dt * 1.3f;
     for (i = 0; i < NVOICE; i++)
         if (vis->v[i].on) lvl = maxf(lvl, vis->v[i].env);
     en += (lvl - en) * minf(1.0f, dt * 6.0f);
@@ -178,6 +287,9 @@ static SMALL void blood_draw(const Vis *vis)
         uint32_t k = vis->notes;
         seen = vis->notes;
         popv += 3.0f;
+        hra = 0.0f;
+        bagv -= 1.6f;                            /* the piper squeezes the bag */
+        pov[k % NF] += 7.0f; pov[(k + 3u) % NF] += 4.0f;
         rx[rn] = 16.0f + 208.0f * sat((vis->last_pitch - 36.0f) * (1.0f / 60.0f));
         ra[rn] = 0.0f;
         rg[rn] = 0.6f + 0.4f * lvl;
@@ -194,15 +306,12 @@ static SMALL void blood_draw(const Vis *vis)
         }
     }
     spring_z(&pop, &popv, 0.0f, 18.0f, 0.3f, dt);
+    spring_z(&bag, &bagv, 0.9f + 0.22f * drone + 0.06f * en, 14.0f, 0.35f, dt);
     for (i = 0; i < NR; i++) ra[i] += dt;
     wind = 3.0f + 9.0f * air + 3.0f * en;
 
-    /* the sky and the hills: a low sun, three ridges */
-    if (sunm > 1.0f) {
-        g_glow(176.0f, 54.0f, sunm * 1.6f, 0.30f);
-        g_disc(176.0f, 54.0f, sunm * 0.45f, 0.55f);
-    }
-    for (j = 0; j < 3; j++) {
+    blood_sky(t, air);
+    for (j = 0; j < 3; j++) {                    /* three ridges */
         f32 xy[26], base = 128.0f + 22.0f * (f32)j, amp = hillm * (1.0f - 0.2f * (f32)j);
         for (i = 0; i < 13; i++) {
             f32 x = (f32)i * 20.0f;
@@ -211,23 +320,7 @@ static SMALL void blood_draw(const Vis *vis)
         }
         g_poly(xy, 13, 0, 1.4f, 0.3f + 0.15f * (f32)j);
     }
-
-    /* the drone pipes: three, leaning back, shaking with the drone */
-    for (j = 0; j < 3; j++) {
-        static const f32 PX[3] = {150.0f, 166.0f, 182.0f}, PL[3] = {118.0f, 96.0f, 74.0f}, PF[3] = {2.3f, 3.1f, 4.3f};
-        f32 L = PL[j] * (0.78f + 0.3f * drone), by = 200.0f, shake = (0.8f + 8.0f * drone * (0.25f + en)) * (0.5f + 0.5f * (f32)(j + 1) / 3.0f);
-        f32 xy[6], tx, ty, w = pwm;
-        ph_p[j] += dt * PF[j] * (1.0f + 3.0f * en);
-        tx = PX[j] - 0.3f * L + shake * sin_turns(ph_p[j]);
-        ty = by - L;
-        xy[0] = PX[j]; xy[1] = by;
-        xy[2] = PX[j] - 0.15f * L + 0.4f * shake * sin_turns(ph_p[j] - 0.1f); xy[3] = by - 0.5f * L;
-        xy[4] = tx; xy[5] = ty;
-        g_poly(xy, 3, 0, w, 0.6f);
-        g_disc(xy[2], xy[3], w * 0.9f, 0.85f);                       /* a bead on each pipe */
-        g_disc(PX[j] - 0.05f * L, by - 0.18f * L, w * 1.0f, 0.85f);
-        g_ring(tx, ty - 2.0f, w * 1.2f + 1.5f * en * 4.0f, 1.2f, 0.7f); /* the bell */
-    }
+    blood_pipes(vis, pwm);
 
     /* the grass: three rows deep, each blade a spring that the wind and the ripples push */
     nb = (int)(240.0f / gsm) + 1;
@@ -251,12 +344,14 @@ static SMALL void blood_draw(const Vis *vis)
         al = 0.35f + 0.2f * row + 0.15f * sat(absf(bend) * 0.15f);
         g_poly(xy, 3, 0, w, al);
     }
+    blood_poppies(wind, dt);
 
-    /* the heart: the blood of it */
+    /* the heart: the blood of it, and a pulse that leaves it at every note */
     beat = sin_turns(t * 0.9f);
     beat = beat > 0.0f ? beat * beat * beat * beat : 0.0f;
     hr = 18.0f * hsm * (1.0f + 0.2f * pop + 0.04f * beat);
     if (pop > 0.02f) g_glow(HX, HY, hr * 1.9f, 0.25f * sat(pop * 1.5f));
+    if (hra < 1.0f) g_ring(HX, HY, hr + 70.0f * hra, 1.4f, 0.5f * (1.0f - hra));
     g_disc(HX - 0.52f * hr, HY - 0.28f * hr, 0.58f * hr, 0.9f);
     g_disc(HX + 0.52f * hr, HY - 0.28f * hr, 0.58f * hr, 0.9f);
     {
@@ -267,7 +362,7 @@ static SMALL void blood_draw(const Vis *vis)
         g_fill(tri, 3, 0.9f);
     }
 
-    /* sparks off the heart (the cuts), and seeds on the breeze */
+    /* sparks off the heart (the cuts), and dandelion seeds on the breeze */
     for (i = 0; i < NS; i++) {
         if (sl[i] <= 0.0f) continue;
         svy[i] += 140.0f * dt;
@@ -279,7 +374,9 @@ static SMALL void blood_draw(const Vis *vis)
     for (i = 0; i < (int)(air * (f32)NPL + 0.5f); i++) {
         f32 sp = 8.0f + 20.0f * hashf((uint32_t)i + 300u), x = fractf(hashf((uint32_t)i + 400u) + t * sp * 0.004f) * 260.0f - 10.0f;
         f32 y = 70.0f + 90.0f * hashf((uint32_t)i + 500u) + 8.0f * sin_turns(t * 0.3f + hashf((uint32_t)i));
-        g_disc(x, y, 1.3f, 0.6f);
+        g_disc(x, y, 1.1f, 0.7f);
+        g_line(x, y, x - 4.0f, y - 3.0f, 0.8f, 0.4f);
+        g_line(x, y, x - 4.5f, y + 0.5f, 0.8f, 0.3f);
     }
 }
 
