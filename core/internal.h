@@ -242,8 +242,8 @@ typedef struct InstDef {
     void (*draw)(const Vis *vis);
 } InstDef;
 
-extern const InstDef inst_pip, inst_bonk, inst_urchin, inst_twang, inst_lava, inst_knot, inst_ink, inst_tide, inst_haunt,
-                     inst_bard, inst_turbo, inst_orbit, inst_cozy, inst_koi, inst_tilt, inst_plunk,
+extern const InstDef inst_bunny, inst_bonk, inst_urchin, inst_twang, inst_smoke, inst_knot, inst_ink, inst_tide, inst_haunt,
+                     inst_bard, inst_fly, inst_believe, inst_pretty, inst_koi, inst_tilt, inst_plunk,
                      inst_island, inst_sunset, inst_blood, inst_butterfly, inst_billions;
 extern const InstDef *const insts[NINST];
 /* how many algorithms an instrument has: eight, or nine where it names a ninth */

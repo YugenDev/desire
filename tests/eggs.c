@@ -31,7 +31,7 @@ static void go(int msec)                         /* the sound and the frames, as
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void key(int k, int down_ms, int up_ms) { h1_key(k, 1); go(down_ms); h1_key(k, 0); go(up_ms); }
 static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
-enum { COZY, ORBIT, KOI, HAUNT, TIDE, PIP, BONK, URCHIN, TWANG, LAVA, KNOT, INK, BARD, TURBO, TILT, PLUNK };
+enum { PRETTY, BELIEVE, KOI, HAUNT, TIDE, BUNNY, BONK, URCHIN, TWANG, SMOKE, KNOT, INK, BARD, FLY, TILT, PLUNK };
 
 static void run_up(void)                         /* eight notes, each higher than the last */
 {
@@ -49,11 +49,11 @@ int main(void)
     go(200);
 
     /* the cues themselves, on an instrument that is silent when nothing is played */
-    inst(PIP);
+    inst(BUNNY);
     go(3000);
     peak = 0;
     go(500);
-    CHECK(peak == 0, "PIP is silent with nothing played");
+    CHECK(peak == 0, "BUNNY is silent with nothing played");
     for (c = 0; c < NCUE; c++) {
         peak = 0;
         eng_cue(c);
@@ -80,7 +80,7 @@ int main(void)
     go(300);
     CHECK(peak == 0, "silencing everything silences a cue");
 
-    /* PIP: a run of eight rising notes */
+    /* BUNNY: a run of eight rising notes */
     n = eng_cues();
     for (i = 0; i < 7; i++)
         key(2 * i, 90, 20);
@@ -89,7 +89,7 @@ int main(void)
     go(3200);
     run_up();
     go(200);
-    CHECK(eng_cues() == n + 1, "PIP: eight rising notes, one up");
+    CHECK(eng_cues() == n + 1, "BUNNY: eight rising notes, one up");
     go(500);
     run_up();
     go(200);
@@ -127,33 +127,33 @@ int main(void)
     tap(H1_BTN_REC);                             /* (REC again: all of it) */
     go(200);
 
-    /* TURBO: fast, for long enough */
-    inst(TURBO);
+    /* FLY: fast, for long enough */
+    inst(FLY);
     n = eng_cues();
     for (i = 0; i < 16; i++)
         key(i % 12, 150, 100);                   /* four notes a second is not fast */
-    CHECK(eng_cues() == n, "TURBO: ordinary playing is not noticed");
+    CHECK(eng_cues() == n, "FLY: ordinary playing is not noticed");
     for (i = 0; i < 60 && eng_cues() == n; i++)
         key(i % 12, 40, 25);                     /* fifteen a second is */
-    CHECK(eng_cues() == n + 1, "TURBO: fast enough for long enough is");
+    CHECK(eng_cues() == n + 1, "FLY: fast enough for long enough is");
     for (i = 0; i < 60; i++)
         key(i % 12, 40, 25);
     CHECK(eng_cues() == n + 1, "and once");
 
-    /* ORBIT: one note, alone, held */
-    inst(ORBIT);
+    /* BELIEVE: one note, alone, held */
+    inst(BELIEVE);
     n = eng_cues();
     h1_key(5, 1); h1_key(9, 1);
     go(6000);
-    CHECK(eng_cues() == n, "ORBIT: two notes held are not one");
+    CHECK(eng_cues() == n, "BELIEVE: two notes held are not one");
     h1_key(9, 0);
     h1_key(5, 0);
     go(300);
     h1_key(5, 1);
     go(19000);
-    CHECK(eng_cues() == n, "ORBIT: nineteen seconds is not long enough (#62)");
+    CHECK(eng_cues() == n, "BELIEVE: nineteen seconds is not long enough (#62)");
     go(1500);
-    CHECK(eng_cues() == n + 1, "ORBIT: one note held twenty seconds is answered");
+    CHECK(eng_cues() == n + 1, "BELIEVE: one note held twenty seconds is answered");
     go(8000);
     CHECK(eng_cues() == n + 1, "and once, however long it is held");
     h1_key(5, 0);
@@ -162,33 +162,33 @@ int main(void)
     go(21000);
     h1_key(5, 0);
     go(300);
-    CHECK(eng_cues() == n + 1, "ORBIT: not again within ten minutes (#62)");
+    CHECK(eng_cues() == n + 1, "BELIEVE: not again within ten minutes (#62)");
     /* SETUP EGGS OFF: none of them, however they are asked for */
     opt[OPT_EGGS] = 1;
-    inst(TURBO);
+    inst(FLY);
     n = eng_cues();
     for (i = 0; i < 80; i++)
         key(i % 12, 40, 25);
-    CHECK(eng_cues() == n, "EGGS OFF: TURBO's siren stays away");
-    inst(ORBIT);
+    CHECK(eng_cues() == n, "EGGS OFF: FLY's siren stays away");
+    inst(BELIEVE);
     h1_key(5, 1);
     go(21000);
     h1_key(5, 0);
     go(300);
-    CHECK(eng_cues() == n, "EGGS OFF: nothing comes to ORBIT");
+    CHECK(eng_cues() == n, "EGGS OFF: nothing comes to BELIEVE");
     opt[OPT_EGGS] = 0;
 
-    /* COZY: the same note, over and over */
-    inst(COZY);
+    /* PRETTY: the same note, over and over */
+    inst(PRETTY);
     n = eng_cues();
     for (i = 0; i < 20; i++)
         key(i & 1 ? 7 : 9, 80, 60);
     go(1000);
-    CHECK(eng_cues() == n, "COZY: two notes in turn move nothing");
+    CHECK(eng_cues() == n, "PRETTY: two notes in turn move nothing");
     for (i = 0; i < 14; i++)
         key(7, 80, 60);
     go(1000);
-    CHECK(eng_cues() == n + 1, "COZY: the same note enough times, and the pot goes");
+    CHECK(eng_cues() == n + 1, "PRETTY: the same note enough times, and the pot goes");
 
     /* KOI: five notes down at once */
     inst(KOI);

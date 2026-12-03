@@ -24,16 +24,16 @@ wait 200
 # a screen reader hears where it is, then each change
 listen
 wait 100
-said HOME. DUST. WOW. MUFFLE. SWAY
+said HOME. HAZE. VOICE. WOBBLE. SHINE
 turn PRESET 1
 wait 200
-said ORBIT. NEBULA
+said BELIEVE. BELIEVE
 turn ALGO 1
 wait 200
-said ORBIT. DRIFT
+said BELIEVE. HALO
 turn K1 3
 wait 600
-said SWEEP
+said GLOW
 tap FX
 wait 100
 said PAGE
@@ -51,7 +51,7 @@ reboot
 wait 600
 turn ALGO 1
 wait 200
-said ORBIT. PULSAR
+said BELIEVE. ANTHEM
 # the sequencer has the white keys while it runs: REC arms the loop, a key starts the take
 tap REC
 wait 100
@@ -112,12 +112,12 @@ reboot
 wait 600
 where
 wait 100
-said h1. COZY. TINE
+said h1. PRETTY. DREAM
 reboot
 wait 600
 where
 wait 100
-said h1. ORBIT
+said h1. BELIEVE
 # the loop survives a power-off: record one, stop it with PLAY, let the tails go (it is written then), cut
 # the power, and PLAY after the start plays it (held REC clears what any earlier part of this left first)
 press REC
