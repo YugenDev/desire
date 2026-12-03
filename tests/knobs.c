@@ -260,7 +260,7 @@ int main(void)
                 for (k = 0; k < 4; k++)
                     ok &= st.knob[i][a][k] == insts[i]->def.knob0[k];
         }
-        CHECK(ok, "TILT and PLUNK come up as new");
+        CHECK(ok, "FEAR and DISK come up as new");
         CHECK(h1_state_load(blob6 + 1, 1879u) != 0, "a version 6 state of the wrong size is refused");
 
         /* and version 8, the same fourteen with each step note's velocity and layer and the layers after */
@@ -280,7 +280,7 @@ int main(void)
         ok = st.version == H1_VERSION;
         for (i = (int)H1_OLD_NINST; i < NINST; i++)
             ok &= st.ip[i].algo == 0 && st.knob[i][3][2] == insts[i]->def.knob0[2];
-        CHECK(ok, "and TILT and PLUNK as new");
+        CHECK(ok, "and FEAR and DISK as new");
     }
 
     /* ---- hold SAVE: the algorithm, then the instrument, then everything ---- */
@@ -335,7 +335,7 @@ int main(void)
         int j, n = 0, most = 0;
         h1_init(44100);
         go(100);
-        h1_control_set(H1_ENC_PRESET, 8);        /* TWANG: plucked, every note its own voice */
+        h1_control_set(H1_ENC_PRESET, 8);        /* ANGEL: plucked, every note its own voice */
         hold(H1_BTN_SEQ, 700);                   /* the sequencer to STEP */
         tap(H1_BTN_REC);                         /* step-write */
         for (j = 0; j < 9; j++) {                /* nine keys down together on the first step */
@@ -372,10 +372,10 @@ int main(void)
 
     /* ---- a recorded part keeps its own algorithm's knobs ---- */
     /* What the instrument keeps for all its voices goes with the algorithm in hand, as its effects do:
-     * the post stage of KOI and BARD. There a loop hears both. */
+     * an instrument's post stage. There a loop hears both. */
     for (i = 0; i < NINST; i++) {
         const char *nm = insts[i]->name;
-        int shared = !strcmp(nm, "KOI") || !strcmp(nm, "BARD");
+        int shared = insts[i]->post != 0;
         h1 = loop_heard(i, K1, K2);
         h2 = loop_heard(i, K1, K3);
         h3 = loop_heard(i, K3, K2);

@@ -31,7 +31,7 @@ static void go(int msec)                         /* the sound and the frames, as
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void key(int k, int down_ms, int up_ms) { h1_key(k, 1); go(down_ms); h1_key(k, 0); go(up_ms); }
 static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
-enum { PRETTY, BELIEVE, KOI, HAUNT, TIDE, BUNNY, BONK, URCHIN, TWANG, SMOKE, KNOT, INK, BARD, FLY, TILT, PLUNK };
+enum { PRETTY, BELIEVE, ROMANCE, VAMPIRE, TUNNEL, BUNNY, IMAGE, KILLING, ANGEL, SMOKE, LOVE, TV, FLOOR, FLY, FEAR, DISK };
 
 static void run_up(void)                         /* eight notes, each higher than the last */
 {
@@ -190,42 +190,42 @@ int main(void)
     go(1000);
     CHECK(eng_cues() == n + 1, "PRETTY: the same note enough times, and the pot goes");
 
-    /* KOI: five notes down at once */
-    inst(KOI);
+    /* ROMANCE: five notes down at once */
+    inst(ROMANCE);
     n = eng_cues();
     for (i = 0; i < 4; i++) h1_key(3 * i, 1);
     go(600);
-    CHECK(eng_cues() == n, "KOI: four notes are not five");
+    CHECK(eng_cues() == n, "ROMANCE: four notes are not five");
     h1_key(13, 1);
     go(300);
-    CHECK(eng_cues() == n + 1, "KOI: five notes down at once");
+    CHECK(eng_cues() == n + 1, "ROMANCE: five notes down at once");
     for (i = 0; i < 4; i++) h1_key(3 * i, 0);
     h1_key(13, 0);
     go(300);
 
-    /* HAUNT: a tritone, bare */
-    inst(HAUNT);
+    /* VAMPIRE: a tritone, bare */
+    inst(VAMPIRE);
     n = eng_cues();
     h1_key(0, 1); h1_key(7, 1);
     go(2000);
-    CHECK(eng_cues() == n, "HAUNT: a fifth is only a fifth");
+    CHECK(eng_cues() == n, "VAMPIRE: a fifth is only a fifth");
     h1_key(7, 0); h1_key(6, 1);
     go(1500);
-    CHECK(eng_cues() == n + 1, "HAUNT: a tritone held");
+    CHECK(eng_cues() == n + 1, "VAMPIRE: a tritone held");
     h1_key(0, 0); h1_key(6, 0);
     go(300);
 
-    /* TILT: hammered */
-    inst(TILT);
+    /* FEAR: hammered */
+    inst(FEAR);
     n = eng_cues();
     for (i = 0; i < 16; i++)
         key(7 + (i & 3), 60, 190);               /* a beat */
-    CHECK(eng_cues() == n, "TILT: a beat does not tilt the table");
+    CHECK(eng_cues() == n, "FEAR: a beat does not tilt the table");
     for (i = 0; i < 40 && eng_cues() == n; i++) {
         h1_key(7, 1); h1_key(9, 1); h1_key(11, 1); h1_key(0, 1); go(30);
         h1_key(7, 0); h1_key(9, 0); h1_key(11, 0); h1_key(0, 0); go(20);
     }
-    CHECK(eng_cues() == n + 1, "TILT: hammering does, and the buzzer goes");
+    CHECK(eng_cues() == n + 1, "FEAR: hammering does, and the buzzer goes");
 
     printf("eggs: %d checks, %d failed\n", checks, fails);
     return fails != 0;
