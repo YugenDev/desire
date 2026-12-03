@@ -12,6 +12,8 @@
 #include "internal.h"
 #include "dsp.h"
 
+static f32 flr(f32 x) { return (f32)(int)x; }                           /* x >= 0 */
+
 /* ---- sound ------------------------------------------------------------------------------ */
 typedef struct BAlgo {
     f32 duty;                                    /* reed pulse width at REED = 0.5 */
@@ -139,9 +141,16 @@ static f32 bb[NB], bv[NB];                       /* each blade: how far its tip 
 static f32 rx[NR], ra[NR], rg[NR];               /* ripples through the grass: where, how long ago, how strong */
 static f32 sx[NS], sy[NS], svx[NS], svy[NS], sl[NS];
 static f32 po[NF], pov[NF];                      /* each poppy: how open, how fast it opens */
-static f32 pop, popv, en, ph_p[3], gsm, ghm, hillm, hfm, pwm, hsm, wsm, sunm, wt, bag, bagv, hra, nfm, fsm, hzm;
-static int rn;
+static f32 pop, popv, en, ph_p[3], gsm, ghm, hillm, hfm, pwm, hsm, wsm, sunm, wt, bag, bagv, hra, nfm, fsm, hzm, wq, eq;   /* wq, eq: wind phase and level, stepped so a still scene stays still */
+static int rn, lastalgo;
 static uint32_t seen;
+
+/* ease toward a target, and land on it, so a settled scene stops changing */
+static void ez(f32 *x, f32 to, f32 k)
+{
+    *x += (to - *x) * k;
+    if (absf(to - *x) < 0.02f) *x = to;
+}
 
 static f32 hashf(uint32_t i)
 {
@@ -163,10 +172,11 @@ static APART void blood_sky(f32 t, f32 air)
     int i;
     if (sunm > 1.0f) {
         f32 r = sunm * 0.6f;
-        g_glow(SX, SY, sunm * 2.0f, 0.36f);
+        g_ring(SX, SY, sunm * 1.0f, 1.2f, 0.4f);
+        g_ring(SX, SY, sunm * 1.5f, 1.0f, 0.2f);
         g_disc(SX, SY, r, 0.85f);
         for (i = 0; i < 3; i++) {
-            f32 u = fractf(t * 0.1f + 0.33f * (f32)i), x = SX + (f32)(i - 1) * r * 0.55f, y = SY + r * (i == 1 ? 0.95f : 0.8f) - 1.0f;
+            f32 u = fractf(flr(t * 1.6f) * 0.0625f + 0.33f * (f32)i), x = SX + (f32)(i - 1) * r * 0.55f, y = SY + r * (i == 1 ? 0.95f : 0.8f) - 1.0f;
             f32 l = (4.0f + 34.0f * u * u) * (0.6f + hashf((uint32_t)i + 9u)), al = 1.0f - u * u * u;
             g_beam(x, y - 3.0f, x, y + l, 0.28f * r, 0.12f * r, 0.8f * al, 0.45f * al, 0.4f);
             g_disc(x, y + l + 1.5f, 0.1f * r + 1.0f + 1.2f * u, 0.85f * al);
@@ -178,7 +188,7 @@ static APART void blood_sky(f32 t, f32 air)
             int k;
             for (k = 0; k < 9; k++) {
                 xy[k * 2] = (f32)k * 30.0f;
-                xy[k * 2 + 1] = SY + sunm * 0.6f + 7.0f + 9.0f * (f32)i + amp * sin_turns(t * 0.35f - (f32)k * 0.17f + (f32)i * 0.4f);
+                xy[k * 2 + 1] = SY + sunm * 0.6f + 7.0f + 9.0f * (f32)i + amp * sin_turns(flr(t * 1.5f) * 0.25f - (f32)k * 0.17f + (f32)i * 0.4f);
             }
             g_poly(xy, 9, 0, 1.0f, 0.2f * sat(hzm));
         }
@@ -195,7 +205,7 @@ static APART void blood_sky(f32 t, f32 air)
 static APART void blood_pipes(const Vis *vis, f32 w)
 {
     static const f32 DX[3] = {-13.0f, 0.0f, 13.0f}, PL[3] = {104.0f, 86.0f, 66.0f}, PF[3] = {2.3f, 3.1f, 4.3f};
-    f32 drone = vis->k[0], rx_ = 27.0f * bag, ry = 20.0f * bag, cx = BX - 8.0f, cy = BY + ry * 0.9f, ex = BX - 24.0f, ey = 216.0f;
+    f32 drone = vis->k[0], bg = flr(bag * 20.0f) * 0.05f, rx_ = 27.0f * bg, ry = 20.0f * bg, cx = BX - 8.0f, cy = BY + ry * 0.9f, ex = BX - 24.0f, ey = 216.0f;
     int j, k, fing = (int)vis->last_pitch;
     g_ellipse(BX, BY, rx_, ry, 0.0f, 0.34f);
     g_ellipse(BX, BY, rx_, ry, 1.6f, 0.75f);
@@ -207,24 +217,24 @@ static APART void blood_pipes(const Vis *vis, f32 w)
     g_disc(ex, ey, 4.4f, 0.8f);
     for (k = 0; k < 6; k++) {
         f32 u = 0.3f + 0.11f * (f32)k;
-        g_disc(cx + (ex - cx) * u, cy + (ey - cy) * u, 1.5f, ((fing >> k) & 1) && en > 0.08f ? 0.2f : 1.0f);
+        g_disc(cx + (ex - cx) * u, cy + (ey - cy) * u, 1.5f, ((fing >> k) & 1) && eq > 0.08f ? 0.2f : 1.0f);
     }
     for (j = 0; j < 3; j++) {
-        f32 L = PL[j] * (0.78f + 0.3f * drone), sh = (0.8f + 8.0f * drone * (0.25f + en)) * (0.5f + 0.5f * (f32)(j + 1) / 3.0f);
-        f32 xy[6], rb[6], bx = BX + DX[j] * bag, by = BY - ry * 0.8f, tx, ty;
-        ph_p[j] += vis->dt * PF[j] * (1.0f + 3.0f * en);
-        tx = bx - 0.3f * L + sh * sin_turns(ph_p[j]);
+        f32 L = PL[j] * (0.78f + 0.3f * drone), sh = (0.8f + 8.0f * drone * (0.25f + eq)) * (0.5f + 0.5f * (f32)(j + 1) / 3.0f);
+        f32 xy[6], rb[6], bx = BX + DX[j] * bg, by = BY - ry * 0.8f, tx, ty;
+        ph_p[j] += vis->dt * PF[j] * (1.0f + 3.0f * eq);
+        tx = bx - 0.3f * L + sh * sin_turns(flr(ph_p[j] * 5.0f) * 0.2f);
         ty = by - L;
         xy[0] = bx; xy[1] = by;
-        xy[2] = bx - 0.15f * L + 0.4f * sh * sin_turns(ph_p[j] - 0.1f); xy[3] = by - 0.5f * L;
+        xy[2] = bx - 0.15f * L + 0.4f * sh * sin_turns(flr(ph_p[j] * 5.0f) * 0.2f - 0.1f); xy[3] = by - 0.5f * L;
         xy[4] = tx; xy[5] = ty;
         g_poly(xy, 3, 0, w, 0.6f);
         g_disc(xy[2], xy[3], w * 0.9f, 0.85f);                       /* a bead on each pipe */
         g_disc(bx - 0.04f * L, by - 0.2f * L, w, 0.85f);
-        g_ring(tx, ty - 2.0f, w * 1.2f + 6.0f * en, 1.2f, 0.7f);     /* the bell */
+        g_ring(tx, ty - 2.0f, w * 1.2f + 6.0f * eq, 1.2f, 0.7f);     /* the bell */
         rb[0] = tx; rb[1] = ty;                                      /* a ribbon in the wind */
-        rb[2] = tx + 5.0f * sin_turns(wt + (f32)j * 0.3f); rb[3] = ty + 12.0f;
-        rb[4] = tx + 9.0f * sin_turns(wt * 1.3f + (f32)j * 0.3f - 0.2f); rb[5] = ty + 24.0f;
+        rb[2] = tx + 5.0f * sin_turns(wq + (f32)j * 0.3f); rb[3] = ty + 12.0f;
+        rb[4] = tx + 9.0f * sin_turns(wq * 1.3f + (f32)j * 0.3f - 0.2f); rb[5] = ty + 24.0f;
         g_poly(rb, 3, 0, 2.0f, 0.9f);
     }
 }
@@ -235,8 +245,8 @@ static APART void blood_poppies(f32 wind, f32 dt)
     int i;
     for (i = 0; i < NF; i++) {
         f32 al = sat(nfm - (f32)i), x = 16.0f + 28.0f * (f32)i + 12.0f * hashf((uint32_t)i + 60u), h = 40.0f + 26.0f * hashf((uint32_t)i + 70u);
-        f32 b = wind * 0.9f * sin_turns(wt + x * 0.011f) - 4.0f * pov[i], r, xy[6];
-        spring_z(&po[i], &pov[i], 0.35f + 0.3f * en, 11.0f, 0.3f, dt);
+        f32 b = wind * 0.9f * sin_turns(wq + x * 0.011f) - 4.0f * pov[i], r, xy[6];
+        spring_z(&po[i], &pov[i], 0.35f + 0.3f * eq, 11.0f, 0.3f, dt);
         if (al <= 0.0f) continue;
         r = fsm * (3.2f + 5.0f * clampf(po[i], 0.0f, 1.3f));
         xy[0] = x; xy[1] = 218.0f;
@@ -257,7 +267,7 @@ static SMALL void blood_draw(const Vis *vis)
 {
     const VAlgo *a = &VA[iclamp(vis->algo, 0, 7)];
     f32 dt = vis->dt, t = vis->t, drone = vis->k[0], grace = vis->k[1], reed = vis->k[2], air = vis->k[3];
-    f32 lvl = 0.0f, e, wind, ease = minf(1.0f, dt * 4.0f), hr, beat, gh;
+    f32 lvl = 0.0f, e, wind, ease = vis->algo != lastalgo ? 1.0f : 0.0f, hr, beat, gh;
     int i, j, nb;
 
     if (vis->fresh) {
@@ -272,15 +282,18 @@ static SMALL void blood_draw(const Vis *vis)
         gsm = a->gs; ghm = a->gh; hillm = a->hill; hfm = a->hf; pwm = a->pw; hsm = a->heart; wsm = a->ws; sunm = a->sun;
         nfm = a->nf; fsm = a->fs; hzm = a->hz;
     }
-    gsm += (a->gs - gsm) * ease; ghm += (a->gh - ghm) * ease; hillm += (a->hill - hillm) * ease;
-    hfm += (a->hf - hfm) * ease; pwm += (a->pw - pwm) * ease; hsm += (a->heart - hsm) * ease;
-    wsm += (a->ws - wsm) * ease; sunm += (a->sun - sunm) * ease;
-    nfm += (a->nf - nfm) * ease; fsm += (a->fs - fsm) * ease; hzm += (a->hz - hzm) * ease;
+    lastalgo = vis->algo;
+    ez(&gsm, a->gs, ease); ez(&ghm, a->gh, ease); ez(&hillm, a->hill, ease);
+    ez(&hfm, a->hf, ease); ez(&pwm, a->pw, ease); ez(&hsm, a->heart, ease);
+    ez(&wsm, a->ws, ease); ez(&sunm, a->sun, ease);
+    ez(&nfm, a->nf, ease); ez(&fsm, a->fs, ease); ez(&hzm, a->hz, ease);
     wt += dt * wsm;
     hra += dt * 1.3f;
     for (i = 0; i < NVOICE; i++)
         if (vis->v[i].on) lvl = maxf(lvl, vis->v[i].env);
     en += (lvl - en) * minf(1.0f, dt * 6.0f);
+    eq = flr(en * 6.0f) * (1.0f / 6.0f);
+    wq = flr(wt * 10.0f) * 0.1f;
 
     if (vis->notes != seen) {                    /* a note: the heart beats, the grass ripples, sparks fly */
         int nsp = (int)(grace * 6.0f + 0.5f);
@@ -306,9 +319,9 @@ static SMALL void blood_draw(const Vis *vis)
         }
     }
     spring_z(&pop, &popv, 0.0f, 18.0f, 0.3f, dt);
-    spring_z(&bag, &bagv, 0.9f + 0.22f * drone + 0.06f * en, 14.0f, 0.35f, dt);
+    spring_z(&bag, &bagv, 0.9f + 0.22f * drone + 0.06f * eq, 14.0f, 0.35f, dt);
     for (i = 0; i < NR; i++) ra[i] += dt;
-    wind = 3.0f + 9.0f * air + 3.0f * en;
+    wind = 3.0f + 9.0f * air + 3.0f * eq;
 
     blood_sky(t, air);
     for (j = 0; j < 3; j++) {                    /* three ridges */
@@ -329,7 +342,7 @@ static SMALL void blood_draw(const Vis *vis)
     for (i = 0; i < nb; i++) {
         f32 x0 = (f32)i * gsm + 3.0f * hashf((uint32_t)i), row = (f32)(i % 3), yb = 210.0f + 12.0f * row + 3.0f * sin_turns(x0 * 0.013f);
         f32 h = gh * (0.7f + 0.3f * hashf((uint32_t)i + 99u)) * (0.75f + 0.12f * row), tgt, bend, xy[6], w = 1.5f - 0.7f * reed * 0.8f, al;
-        tgt = wind * sin_turns(wt + x0 * 0.011f + 0.3f * row) * (0.6f + 0.4f * hashf((uint32_t)i + 7u));
+        tgt = wind * sin_turns(wq + x0 * 0.011f + 0.3f * row) * (0.6f + 0.4f * hashf((uint32_t)i + 7u));
         for (j = 0; j < NR; j++) {
             f32 dx = x0 - rx[j], d = (absf(dx) - 150.0f * ra[j]) * (1.0f / 16.0f);
             if (ra[j] < 3.0f)
@@ -337,6 +350,7 @@ static SMALL void blood_draw(const Vis *vis)
         }
         spring_z(&bb[i], &bv[i], tgt, 15.0f, 0.3f, dt);
         bend = clampf(bb[i], -h * 0.9f, h * 0.9f);
+        bend = 2.0f * (flr(bend * 0.5f + 64.5f) - 64.0f);          /* steps of 2 px */
         e = bend / h;
         xy[0] = x0; xy[1] = yb;
         xy[2] = x0 + bend * 0.3f; xy[3] = yb - h * 0.55f;
@@ -347,7 +361,7 @@ static SMALL void blood_draw(const Vis *vis)
     blood_poppies(wind, dt);
 
     /* the heart: the blood of it, and a pulse that leaves it at every note */
-    beat = sin_turns(t * 0.9f);
+    beat = sin_turns(flr(t * 7.2f) * 0.125f);
     beat = beat > 0.0f ? beat * beat * beat * beat : 0.0f;
     hr = 18.0f * hsm * (1.0f + 0.2f * pop + 0.04f * beat);
     if (pop > 0.02f) g_glow(HX, HY, hr * 1.9f, 0.25f * sat(pop * 1.5f));
