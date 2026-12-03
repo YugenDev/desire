@@ -193,8 +193,7 @@ static void wing(f32 x, f32 y, f32 ca, f32 sa, f32 side, f32 ext, f32 sz, f32 pt
         hw[2 * i] = x + u * ca - w * sa;
         hw[2 * i + 1] = y + u * sa + w * ca;
     }
-    g_fill(fw, 5, a * (0.4f + 0.3f * glow));
-    g_fill(hw, 5, a * (0.3f + 0.25f * glow));
+    g_fill(fw, 5, a * 0.5f);                     /* (fore wing only filled, and steady: the outline carries the glow) */
     g_poly(fw, 5, 1, 1.0f, a * (0.65f + 0.35f * glow));
     g_poly(hw, 5, 1, 1.0f, a * (0.5f + 0.35f * glow));
 }
@@ -300,10 +299,12 @@ static SMALL void butterfly_draw(const Vis *vis)
 
     /* the chapel window: shafts of light, an arch, motes in the air */
     light = (0.35f + 0.65f * swell) * p[5] * (0.5f + 0.5f * air);
+    light = (f32)(int)(light * 6.0f + 0.5f) * (1.0f / 6.0f);        /* the shafts stand still and step */
+    lvl = (f32)(int)(lvl * 3.0f + 0.5f) * (1.0f / 3.0f);
     g_dim(1.0f);
     for (i = 0; i < 3; i++) {
-        f32 x0 = 52.0f + 68.0f * (f32)i + 2.0f * sin_turns(t * 0.04f + (f32)i * 0.3f);
-        g_beam(x0, -6.0f, x0 + 34.0f, 246.0f, 7.0f, 30.0f + 18.0f * swell, (0.2f + 0.2f * lvl) * light, 0.0f, 1.0f);
+        f32 x0 = 52.0f + 68.0f * (f32)i;
+        g_beam(x0, -6.0f, x0 + 34.0f, 246.0f, 5.0f, 20.0f + 5.0f * (f32)(int)(3.0f * swell), (0.2f + 0.2f * lvl) * light, 0.0f, 1.0f);
     }
     if (p[4] > 0.03f) {
         f32 aa = 0.3f * p[4];
@@ -313,7 +314,7 @@ static SMALL void butterfly_draw(const Vis *vis)
         g_line(120.0f, 16.0f, 120.0f, 215.0f, 1.0f, aa * 0.5f);
         g_ring(120.0f, 74.0f, 14.0f + 3.0f * swell, 1.0f, aa * 0.9f);
     }
-    for (i = 0; i < 4 + (int)(10.0f * air); i++) {          /* dust turning in the light */
+    for (i = 0; i < 3 + (int)(6.0f * air); i++) {          /* dust turning in the light */
         f32 ph = (f32)i * 0.173f, yy = 240.0f - fractf(t * (0.012f + 0.004f * (f32)(i & 3)) + ph) * 250.0f;
         f32 xx = 40.0f + 160.0f * fractf(ph * 7.3f) + 8.0f * sin_turns(t * 0.1f + ph * 5.0f);
         g_disc(xx, yy, 1.1f, 0.3f + 0.3f * air);
@@ -323,18 +324,18 @@ static SMALL void butterfly_draw(const Vis *vis)
     r = 26.0f * (0.8f + 0.3f * p[1]);
     nrx = r;
     nry = r * 0.82f;
-    nm = 6 + (int)(4.0f * p[7]);
+    nm = 4 + (int)(2.0f * p[7]);
     hx = cx_ + tipx;
     hy = cy_ + tipy;
     for (i = 0; i < nm; i++) {
         f32 u = (f32)i / (f32)nm;
         g_line(cx_ + nrx * cos_turns(u), cy_ + nry * sin_turns(u), hx, hy, 1.0f, 0.4f);
     }
-    for (i = 1; i < 3 + (int)p[7]; i++) {
-        f32 u = (f32)i / (f32)(3 + (int)p[7]), rr = 1.0f - u;
+    for (i = 1; i < 2 + (int)p[7]; i++) {
+        f32 u = (f32)i / (f32)(2 + (int)p[7]), rr = 1.0f - u;
         g_ellipse(lerpf(cx_, hx, u), lerpf(cy_, hy, u), nrx * rr, nry * rr, 1.0f, 0.3f);
     }
-    g_ellipse(cx_, cy_, nrx, nry, 2.2f, 0.95f);
+    g_ellipse(cx_, cy_, nrx, nry, 2.0f, 0.95f);
     pvx = 150.0f + 0.3f * (cx_ - 120.0f) - cx_;
     pvy = 275.0f - cy_;
     dl = sqrtfx(pvx * pvx + pvy * pvy);
@@ -356,8 +357,8 @@ static SMALL void butterfly_draw(const Vis *vis)
         wing(bx[i], by[i], ca, sa, 1.0f, ext, sz, vow, al, bglow[i]);
         wing(bx[i], by[i], ca, sa, -1.0f, ext, sz, vow, al, bglow[i]);
         g_line(bx[i] - sa * sz * 0.35f, by[i] - ca * sz * 0.35f, bx[i] + sa * sz * 0.65f, by[i] + ca * sz * 0.65f, 1.8f, al);
-        if (bglow[i] > 0.05f)
-            g_glow(bx[i], by[i], sz * (1.6f + 1.2f * swell), al * bglow[i] * 0.5f);
+        if (bglow[i] > 0.25f)
+            g_glow(bx[i], by[i], sz * (1.2f + 0.8f * swell), al * bglow[i] * 0.5f);
     }
 }
 
