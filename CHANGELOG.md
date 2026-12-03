@@ -1,5 +1,13 @@
 # Changelog
 
+## desire 0.2.0
+
+Five album instruments in place of h1's COZY, ORBIT, PIP, LAVA and TURBO: PRETTY, BELIEVE, BUNNY, SMOKE (nine
+algorithms) and FLY, each keeping its slot's easter egg. BLOOD has a new picture. The splash is a subway car with a
+cave-painting map, and the name flash shows the instruments as a subway line. Fixes BILLIONS drawing past its
+particles on SILK, HARP, BASS and CHOIR (0.1.0). A state saved by 0.1.0 loads, but the five replaced slots keep
+0.1.0's knob settings.
+
 ## desire 0.1.0 (unreleased)
 
 Identity `FM-1_214...`. A fork of h1 0.4.0 themed on *Desire, I Want to Turn Into You*: five new instruments

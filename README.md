@@ -5,22 +5,31 @@ Polachek's album *Desire, I Want to Turn Into You* (2023). Not affiliated with C
 M-VAVE. Everything below the next heading is h1's own guide and still applies: the controls are the same.
 
 What desire changes:
-- **Five new instruments, one per song**, after h1's sixteen (PRESETS goes on past PLUNK):
+- **Ten instruments from the album.** Five replace h1 instruments in their slots (their easter eggs moved with
+  them); five more come after PLUNK:
 
-| | Song | Sound | Knobs | Algorithms |
+| | Song | In place of | Sound | Picture |
 |---|---|---|---|---|
-| **ISLAND** | Welcome to My Island | formant vocal lead that scoops and flips into head voice | VOWEL, FLIP, BREATH, GRIT | YELP, AH, OOH, YODEL, BRAT, SIREN, CHOIR, ROBOT |
-| **SUNSET** | Sunset | nylon guitar: strums, rasgueado, tremolo, western slap, palmas, a whistle | PLUCK, BODY, STRUM, DUST | NYLON, RASGUEO, TREMOLO, WESTERN, HARMON, PALMAS, DESERT, WHISTLE |
-| **BLOOD** | Blood and Butter | bagpipe chanter over two drones, with piping cuts | DRONE, GRACE, REED, AIR | SMALL, HIGHLND, UILLEANN, BUTTER, FIELD, MUSETTE, REED, BLOODY |
-| **BUTTERFLY** | Butterfly Net | choir pad of detuned singers through vowel formants | VOWEL, CHOIR, SWELL, AIR | AAH, OOH, CHILD, HYMN, HUM, CATHED, WALTZ, NET |
-| **BILLIONS** | Billions | glassy sky-blue FM plucks and bells with shimmer | SHINE, SHIMMR, DECAY, SWAY | GLASS, SKY, GLINT, SILK, SALT, BASS, HARP, CHOIR |
+| **PRETTY** | Pretty in Possible | COZY | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
+| **BELIEVE** | I Believe | ORBIT | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
+| **BUNNY** | Bunny Is a Rider | PIP | whistle, scorching bass, slap, steel drum | the video's maze of taped cardboard boxes, a hopping bunny |
+| **SMOKE** | Smoke | LAVA | smoky pads, chant, siren, nine algorithms (INFERNO the ninth) | a volcano, rising smoke, glowing sigils |
+| **FLY** | Fly to You | TURBO | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
+| **ISLAND** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
+| **SUNSET** | Sunset | (new) | nylon guitar: strums, rasgueado, palmas, whistle | a banded sun sinking into the desert |
+| **BLOOD** | Blood and Butter | (new) | bagpipe chanter over two drones | a bagpipe, poppies, a melting butter sun |
+| **BUTTERFLY** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
+| **BILLIONS** | Billions | (new) | glassy sky-blue FM plucks | billions of particles rising off the sea |
 
-- **The album's palette** on all sixteen of h1's instruments: butter, sky blue, sea glass, blood, smoke lilac,
-  pearl, coral, honey.
-- **A splash** at start: a butterfly over DESIRE / I WANT TO TURN INTO YOU (any key, button or encoder skips it).
+- **The album's palette** on the instruments h1 keeps.
+- **A splash** at start: a subway car, its map drawn like a cave painting, a butterfly, DESIRE / I WANT TO TURN
+  INTO YOU (any key, button or encoder skips it). Under each instrument's name, the instruments as a subway line
+  with the one in hand lit.
 - **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "desire FM-1". Saved state
   has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: desire starts fresh. Back up h1's presets
   and loops before installing.
+- **To fit the FM-1**: every picture is built small, the platform at -Oz, and four sustained sample zones of
+  BARD's SHAWM, REBEC and GURDY are gone (their neighbours play those notes).
 
 Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Docker. The firmware needs JieLi's
 Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does. Install the `.fwsc` with
