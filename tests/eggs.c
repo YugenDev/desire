@@ -31,7 +31,7 @@ static void go(int msec)                         /* the sound and the frames, as
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void key(int k, int down_ms, int up_ms) { h1_key(k, 1); go(down_ms); h1_key(k, 0); go(up_ms); }
 static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
-enum { PRETTY, BELIEVE, ROMANCE, VAMPIRE, TUNNEL, BUNNY, IMAGE, KILLING, ANGEL, SMOKE, LOVE, TV, FLOOR, FLY, FEAR, DISK };
+enum { PRETTY, BELIEVE, FERRIS, VAMPIRE, TUNNEL, COMPUTER, IMAGE, KILLING, ANGEL, DANGEROUS, LOVE, TV, FLOOR, FLY, FEAR, CHANGE };
 
 static void run_up(void)                         /* eight notes, each higher than the last */
 {
@@ -49,11 +49,11 @@ int main(void)
     go(200);
 
     /* the cues themselves, on an instrument that is silent when nothing is played */
-    inst(BUNNY);
+    inst(COMPUTER);
     go(3000);
     peak = 0;
     go(500);
-    CHECK(peak == 0, "BUNNY is silent with nothing played");
+    CHECK(peak == 0, "COMPUTER is silent with nothing played");
     for (c = 0; c < NCUE; c++) {
         peak = 0;
         eng_cue(c);
@@ -80,7 +80,7 @@ int main(void)
     go(300);
     CHECK(peak == 0, "silencing everything silences a cue");
 
-    /* BUNNY: a run of eight rising notes */
+    /* COMPUTER: a run of eight rising notes */
     n = eng_cues();
     for (i = 0; i < 7; i++)
         key(2 * i, 90, 20);
@@ -89,7 +89,7 @@ int main(void)
     go(3200);
     run_up();
     go(200);
-    CHECK(eng_cues() == n + 1, "BUNNY: eight rising notes, one up");
+    CHECK(eng_cues() == n + 1, "COMPUTER: eight rising notes, one up");
     go(500);
     run_up();
     go(200);
@@ -190,15 +190,15 @@ int main(void)
     go(1000);
     CHECK(eng_cues() == n + 1, "PRETTY: the same note enough times, and the pot goes");
 
-    /* ROMANCE: five notes down at once */
-    inst(ROMANCE);
+    /* FERRIS: five notes down at once */
+    inst(FERRIS);
     n = eng_cues();
     for (i = 0; i < 4; i++) h1_key(3 * i, 1);
     go(600);
-    CHECK(eng_cues() == n, "ROMANCE: four notes are not five");
+    CHECK(eng_cues() == n, "FERRIS: four notes are not five");
     h1_key(13, 1);
     go(300);
-    CHECK(eng_cues() == n + 1, "ROMANCE: five notes down at once");
+    CHECK(eng_cues() == n + 1, "FERRIS: five notes down at once");
     for (i = 0; i < 4; i++) h1_key(3 * i, 0);
     h1_key(13, 0);
     go(300);

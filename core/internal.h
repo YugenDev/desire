@@ -242,9 +242,9 @@ typedef struct InstDef {
     void (*draw)(const Vis *vis);
 } InstDef;
 
-extern const InstDef inst_bunny, inst_image, inst_killing, inst_angel, inst_smoke, inst_love, inst_tv, inst_tunnel, inst_vampire,
-                     inst_floor, inst_fly, inst_believe, inst_pretty, inst_romance, inst_fear, inst_disk,
-                     inst_island, inst_sunset, inst_blood, inst_butterfly, inst_billions;
+extern const InstDef inst_computer, inst_image, inst_killing, inst_angel, inst_dangerous, inst_love, inst_tv, inst_tunnel, inst_vampire,
+                     inst_floor, inst_fly, inst_believe, inst_pretty, inst_ferris, inst_fear, inst_change,
+                     inst_island, inst_earrings, inst_organillo, inst_butterfly, inst_diablo;
 extern const InstDef *const insts[NINST];
 /* how many algorithms an instrument has: eight, or nine where it names a ninth */
 #define NALGOS(i) (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1)

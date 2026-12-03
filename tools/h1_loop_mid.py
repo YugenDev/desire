@@ -11,8 +11,8 @@ import struct
 import sys
 import zlib
 
-INSTRUMENTS = ["PRETTY", "BELIEVE", "ROMANCE", "VAMPIRE", "TUNNEL", "BUNNY", "IMAGE", "KILLING", "ANGEL", "SMOKE", "LOVE", "TV",
-               "FLOOR", "FLY", "FEAR", "DISK", "ISLAND", "SUNSET", "BLOOD", "BUTTERFLY", "BILLIONS"]
+INSTRUMENTS = ["PRETTY", "BELIEVE", "FERRIS", "VAMPIRE", "TUNNEL", "COMPUTER", "IMAGE", "KILLING", "ANGEL", "DANGEROUS", "LOVE", "TV",
+               "FLOOR", "FLY", "FEAR", "CHANGE", "ISLAND", "EARRINGS", "ORGANILLO", "BUTTERFLY", "DIABLO"]
 METERS = [(4, 4), (3, 4), (5, 4), (6, 8), (7, 8)]
 LOOP_MAGIC = 0x504C3148                         # "H1LP", synth.c
 

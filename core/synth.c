@@ -14,35 +14,35 @@ Voice voices[NVOICE];
 f32 ks_line[NVOICE][2][KS_LEN] H1_POOL;
 uint32_t eng_rng = 0x2F6E2B1u;
 
-const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_romance, &inst_vampire, &inst_tunnel,
-                                     &inst_bunny, &inst_image, &inst_killing, &inst_angel, &inst_smoke,
-                                     &inst_love, &inst_tv, &inst_floor, &inst_fly, &inst_fear, &inst_disk,
-                                     &inst_island, &inst_sunset, &inst_blood, &inst_butterfly, &inst_billions};
+const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_ferris, &inst_vampire, &inst_tunnel,
+                                     &inst_computer, &inst_image, &inst_killing, &inst_angel, &inst_dangerous,
+                                     &inst_love, &inst_tv, &inst_floor, &inst_fly, &inst_fear, &inst_change,
+                                     &inst_island, &inst_earrings, &inst_organillo, &inst_butterfly, &inst_diablo};
 
 /* Each algorithm against the rest, so that turning the encoder through the instruments is not a ride on
  * the volume: measured on the same phrase played on every one of them (the order is insts[]'s). */
 static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the instrument does not have) */
     /* PRETTY */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* BELIEV */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* ROMANC */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* FERRIS */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* VAMPIR */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* TUNNEL */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* BUNNY  */ {1.000f, 0.970f, 1.500f, 1.500f, 2.300f, 1.300f, 0.900f, 1.400f, 0.000f},
+    /* COMPUTE*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* IMAGE  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* KILLIN */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* ANGEL  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* SMOKE  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
+    /* DANGERO*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
     /* LOVE   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* TV     */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* FLOOR  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* FLY    */ {1.289f, 1.915f, 0.947f, 1.125f, 1.957f, 1.837f, 0.947f, 0.776f, 0.000f},
     /* FEAR   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* DISK   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* CHANGE */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* ISLAND */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* SUNSET */ {1.600f, 1.250f, 0.760f, 1.400f, 0.930f, 2.080f, 1.380f, 0.600f, 0.000f},
-    /* BLOOD  */ {1.000f, 0.950f, 1.000f, 0.950f, 1.000f, 1.000f, 1.050f, 1.400f, 0.000f},
+    /* EARRING*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* ORGANIL*/ {1.050f, 1.210f, 1.360f, 1.790f, 1.050f, 1.090f, 1.290f, 1.110f, 0.000f},
     /* BUTTERF*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* BILLION*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* DIABLO */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
 };
 
 static f32 SR = 44100.0f, ISR = 1.0f / 44100.0f;
