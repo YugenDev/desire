@@ -254,8 +254,8 @@ static SMALL void fly_draw(const Vis *vis)
     /* the sun, low, and the haze round it */
     sx = 78.0f; sy = 158.0f - (14.0f + 38.0f * sky) * fv[1] - 10.0f * sky;
     g_mode(G_ADD);
-    g_glow(sx, sy, 60.0f + 40.0f * sky, 0.35f + 0.3f * sky + 0.2f * lev);
-    g_glow(120.0f, 188.0f, 150.0f, 0.1f + 0.3f * air);
+    g_glow(sx, sy, 36.0f + 24.0f * sky, 0.35f + 0.3f * sky + 0.2f * lev);
+    g_glow(120.0f, 188.0f, 64.0f, 0.1f + 0.3f * air);
     g_mode(G_MAX);
     g_disc(sx, sy, 15.0f + 6.0f * sky, 0.9f);
     g_ring(sx, sy, 22.0f + 8.0f * sky + 4.0f * pop, 1.0f, 0.4f);
@@ -267,7 +267,7 @@ static SMALL void fly_draw(const Vis *vis)
     }
 
     /* the subway route, and its stations */
-    q = scr * 0.35f * (1.0f / 30.0f);
+    q = (f32)ifloor(scr * 0.35f * (1.0f / 30.0f) * 4.0f) * 0.25f;   /* stepped drift: still between steps */
     k = ifloor(q);
     for (j = 0; j < 10; j++) {
         route[2 * j] = ((f32)j - (q - (f32)k)) * 30.0f - 15.0f;
@@ -294,20 +294,17 @@ static SMALL void fly_draw(const Vis *vis)
 
     /* the cloud bands, far to near, each slower to pass the nearer it is */
     for (i = 0; i < 4; i++) {
-        f32 r = 9.0f + 5.0f * (f32)i, gap = r * 1.7f, y0 = 160.0f + 22.0f * (f32)i, qq = scr * (0.25f + 0.5f * (f32)i) / gap;
+        f32 r = 9.0f + 5.0f * (f32)i, gap = r * 2.3f, y0 = 160.0f + 22.0f * (f32)i, qq = (f32)ifloor(scr * (0.25f + 0.5f * (f32)i) / gap * 4.0f) * 0.25f;
         f32 a = (0.85f - 0.2f * (f32)i) * (0.6f + 0.4f * air) * (i == 3 ? fv[6] : 1.0f);
         int b0 = ifloor(qq);
         if (a < 0.03f) continue;
         for (j = 0; j < 2; j++) {                /* the bank's body first (it hides what is behind), then its edge */
             g_mode(j ? G_MAX : G_PAINT);
-            if (!j) g_rect(0.0f, y0 + 2.0f, 240.0f, 240.0f, 0.05f + 0.06f * (f32)(3 - i));
+            if (!j) g_rect(0.0f, y0 + 2.0f, 240.0f, i < 3 ? 22.0f : 76.0f, 0.05f + 0.06f * (f32)(3 - i));
             for (k = -1; k * gap < 250.0f; k++) {
                 f32 h = hsh((uint32_t)(b0 + k), (uint32_t)i), cx = ((f32)k - (qq - (f32)b0)) * gap, rr = r * (0.75f + 0.5f * h), cy = y0 + (h - 0.5f) * 6.0f;
-                if (!j) g_disc(cx, cy, rr, 0.05f + 0.06f * (f32)(3 - i));
-                else {
-                    g_arc(cx, cy, rr, 0.5f, 1.0f, 1.6f + 0.5f * (f32)i, a);
-                    g_arc(cx + 2.0f, cy + 4.0f, rr * 0.6f, 0.55f, 0.95f, 1.0f, a * 0.4f);
-                }
+                if (!j) { if (i) g_disc(cx, cy, rr, 0.05f + 0.06f * (f32)(3 - i)); }
+                else g_arc(cx, cy, rr, 0.5f, 1.0f, 1.6f + 0.5f * (f32)i, a);
             }
         }
     }
