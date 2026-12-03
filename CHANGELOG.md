@@ -1,5 +1,11 @@
 # Changelog
 
+## desire 0.4.1
+
+EARRINGS (Malcolm Todd, *Sweet Boy*) has no guitar strings any more: its eight algorithms are patches of a Roland
+Juno-106 (the JU-06A shown in a breakdown of "Art House") and a Wurlitzer 120 electric piano, the gear community
+sources tie to his records. Knobs CUTOFF, CHORUS, LFO and DRIVE; the picture swaps the strings for the two keyboards.
+
 ## desire 0.4.0
 
 Seven instruments are replaced in their slots by instruments built from seven more albums: FERRIS (Sylvan Esso,

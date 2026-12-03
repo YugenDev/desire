@@ -29,7 +29,7 @@ What desire changes:
 | 14 | **FEAR** | Fear, Sex | TILT | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
 | 15 | **CHANGE** | Djo, *DECIDE* | PLUNK | '80s synthwave: distorted saws, vocoder voice, chiptune arps, lush pads | a silhouette holding out a Magic 8 Ball over a neon grid |
 | 16 | **ISLAND** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
-| 17 | **EARRINGS** | Malcolm Todd, *Sweet Boy* | (new) | clean fingerpicked and strummed guitar, electric piano, round bass, tape flutter | a sunny bedroom, a hoop earring glinting |
+| 17 | **EARRINGS** | Malcolm Todd, *Sweet Boy* | (new) | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (ARTHOUS); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
 | 18 | **ORGANILLO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | (new) | an out-of-tune Mexico City street organ, piano trap and 808, a rumbling synth | a street crowd seen from above around an organ cart |
 | 19 | **BUTTERFLY** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
 | 20 | **DIABLO** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | (new) | screaming synths, glitches, trap 808, dembow stabs, punk chords, industrial crashes | an angel and a devil in a red bathtub |
