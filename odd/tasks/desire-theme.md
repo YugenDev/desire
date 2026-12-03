@@ -31,7 +31,7 @@ New instruments (S2), appended after PLUNK:
 - T10..T14 [S6,S7,S8] delegated (writer trigger a, disjoint `core/inst_<name>.c`): PRETTY, BELIEVE, BUNNY, SMOKE, FLY — status: done, 6e77b0b 41ef2e1 6dfffc3 07bd84f bdb76f4 75fb5bc
 - T15 [S6,S8] delegated: BLOOD picture upgrade (`core/inst_blood.c`) — status: done, 9654ae4
 - T16 [S8] inline: splash as a subway car with a cave-painting subway map; subway-map motif in UI — status: done, 99bb972
-- T17 [S5,S7] inline: gains, docs, suite, device build, install on the FM-1 — status: built (desire-0.2.0.fwsc, image 561840 B, SRAM free 16872 B); install pending
+- T17 [S5,S7] inline: gains, docs, suite, device build, install on the FM-1 — status: built (desire-0.2.0.fwsc, image 561840 B, SRAM free 16872 B); installed on the FM-1 2026-12-03, device reports FM-1_214000200
 - T18.. [S3] remaining reskins of h1 instruments — status: not started
 
 ## Log
