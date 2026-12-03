@@ -1,35 +1,49 @@
 # desire (an unofficial h1 fork)
 
-A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on Caroline
-Polachek's album *Desire, I Want to Turn Into You* (2023). Not affiliated with Caroline Polachek, Jake Handy or
-M-VAVE. Everything below the next heading is h1's own guide and still applies: the controls are the same.
+A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on two albums:
+Caroline Polachek's *Desire, I Want to Turn Into You* (2023) and Magdalena Bay's *Imaginal Disk* (2024). Not
+affiliated with Caroline Polachek, Magdalena Bay, Jake Handy or M-VAVE. Everything below the next heading is h1's
+own guide and still applies: the controls are the same, but every instrument is new.
 
 What desire changes:
-- **Ten instruments from the album.** Five replace h1 instruments in their slots (their easter eggs moved with
-  them); five more come after PLUNK:
+- **Twenty-one instruments, one per song.** Every h1 instrument is replaced in its slot (the easter eggs of COZY,
+  ORBIT, KOI, HAUNT, PIP, TURBO and TILT moved to the instruments in their slots); five more come after slot 15.
+  All are synthesized: h1's recorded samples are gone.
 
-| | Song | In place of | Sound | Picture |
-|---|---|---|---|---|
-| **PRETTY** | Pretty in Possible | COZY | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
-| **BELIEVE** | I Believe | ORBIT | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
-| **BUNNY** | Bunny Is a Rider | PIP | whistle, scorching bass, slap, steel drum | the video's maze of taped cardboard boxes, a hopping bunny |
-| **SMOKE** | Smoke | LAVA | smoky pads, chant, siren, nine algorithms (INFERNO the ninth) | a volcano, rising smoke, glowing sigils |
-| **FLY** | Fly to You | TURBO | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
-| **ISLAND** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
-| **SUNSET** | Sunset | (new) | nylon guitar: strums, rasgueado, palmas, whistle | a banded sun sinking into the desert |
-| **BLOOD** | Blood and Butter | (new) | bagpipe chanter over two drones | a bagpipe, poppies, a melting butter sun |
-| **BUTTERFLY** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
-| **BILLIONS** | Billions | (new) | glassy sky-blue FM plucks | billions of particles rising off the sea |
+| Slot | | Song | In place of | Sound | Picture |
+|---|---|---|---|---|---|
+| 0 | **PRETTY** | Pretty in Possible | COZY | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
+| 1 | **BELIEVE** | I Believe | ORBIT | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
+| 2 | **ROMANCE** | Death & Romance | KOI | bright pop piano, twinkly synths, groovy bass | an aquamarine bedroom, a being of light, a portal, a UFO |
+| 3 | **VAMPIRE** | Vampire in the Corner | HAUNT | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
+| 4 | **TUNNEL** | Tunnel Vision | TIDE | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
+| 5 | **BUNNY** | Bunny Is a Rider | PIP | whistle, scorching bass, slap, steel drum | the video's maze of taped cardboard boxes, a hopping bunny |
+| 6 | **IMAGE** | Image | BONK | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
+| 7 | **KILLING** | Killing Time | URCHIN | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
+| 8 | **ANGEL** | Angel on a Satellite | TWANG | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
+| 9 | **SMOKE** | Smoke | LAVA | smoky pads, chant, siren, nine algorithms (INFERNO the ninth) | a volcano, rising smoke, glowing sigils |
+| 10 | **LOVE** | Love Is Everywhere | KNOT | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
+| 11 | **TV** | Watching T.V. | INK | wobbly tape synth that burns into fuzz | rolling hills, a CRT television, blue birds that catch fire |
+| 12 | **FLOOR** | That's My Floor | BARD | overdriven synth guitar, power chords, wails | a fisheye dance floor that shakes on the beat, an elevator indicator |
+| 13 | **FLY** | Fly to You | TURBO | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
+| 14 | **FEAR** | Fear, Sex | TILT | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
+| 15 | **DISK** | Feeling DiskInserted? | PLUNK | FM bells, drive seeks, CD-skip glitches | the cover: a clawed hand sliding a disk into a forehead, a progress bar |
+| 16 | **ISLAND** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
+| 17 | **SUNSET** | Sunset | (new) | nylon guitar: strums, rasgueado, palmas, whistle | a banded sun sinking into the desert |
+| 18 | **BLOOD** | Blood and Butter | (new) | bagpipe chanter over two drones | a bagpipe, poppies, a melting butter sun |
+| 19 | **BUTTERFLY** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
+| 20 | **BILLIONS** | Billions | (new) | glassy sky-blue FM plucks | billions of particles rising off the sea |
 
-- **The album's palette** on the instruments h1 keeps.
+Slots 0-1, 5, 9, 13 and 16-20 are from *Desire, I Want to Turn Into You*; 2-4, 6-8, 10-12, 14 and 15 from
+*Imaginal Disk*.
 - **A splash** at start: a subway car, its map drawn like a cave painting, a butterfly, DESIRE / I WANT TO TURN
   INTO YOU (any key, button or encoder skips it). Under each instrument's name, the instruments as a subway line
   with the one in hand lit.
+- **Pictures built for the panel**: each one keeps its background still between notes and steps slow motion, so
+  a frame sends about 7-41 KB on average to the screen.
 - **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "desire FM-1". Saved state
   has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: desire starts fresh. Back up h1's presets
   and loops before installing.
-- **To fit the FM-1**: every picture is built small, the platform at -Oz, and four sustained sample zones of
-  BARD's SHAWM, REBEC and GURDY are gone (their neighbours play those notes).
 
 Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Docker. The firmware needs JieLi's
 Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does. Install the `.fwsc` with

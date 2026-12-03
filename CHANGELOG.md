@@ -1,5 +1,14 @@
 # Changelog
 
+## desire 0.3.0
+
+The eleven h1 instruments desire still had are replaced in their slots by instruments from Magdalena Bay's
+*Imaginal Disk*: ROMANCE (KOI's egg), VAMPIRE (HAUNT's egg), TUNNEL, IMAGE, KILLING, ANGEL, LOVE, TV, FLOOR,
+FEAR (TILT's egg and BOUNCE knob) and DISK. Every instrument is synthesized now: h1's recorded samples and
+BARD's drone are gone. The pictures of PRETTY, BELIEVE, BUNNY, FLY, ISLAND, BLOOD and BUTTERFLY send far less to
+the panel (PRETTY 82 to 30 KB a frame, BUNNY 70 to 7 KB). A state saved by 0.2.0 loads, but the eleven replaced
+slots keep its knob settings and colours until they are reset.
+
 ## desire 0.2.0
 
 Five album instruments in place of h1's COZY, ORBIT, PIP, LAVA and TURBO: PRETTY, BELIEVE, BUNNY, SMOKE (nine
