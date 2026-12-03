@@ -1,5 +1,15 @@
 # Changelog
 
+## desire 0.4.0
+
+Seven instruments are replaced in their slots by instruments built from seven more albums: FERRIS (Sylvan Esso,
+*Free Love*; KOI's egg), COMPUTER (Ninajirachi, *I Love My Computer*; PIP's egg), DANGEROUS (Michael Jackson,
+*Dangerous*; nine algorithms, DANGER the ninth), CHANGE (Djo, *DECIDE*), EARRINGS (Malcolm Todd, *Sweet Boy*),
+ORGANILLO (LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA*) and DIABLO (CA7RIEL & Paco Amoroso, *BAÑO MARÍA*), in
+place of ROMANCE, BUNNY, SMOKE, DISK, SUNSET, BLOOD and BILLIONS. Their algorithms are named after the albums'
+tracks, and their pictures send 3-17 KB a frame on average. A state saved by 0.3.0 loads, but the seven replaced
+slots keep its knob settings and colours until they are reset.
+
 ## desire 0.3.0
 
 The eleven h1 instruments desire still had are replaced in their slots by instruments from Magdalena Bay's
