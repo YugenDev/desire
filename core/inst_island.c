@@ -189,7 +189,7 @@ static void palm(f32 bx, f32 by, f32 h, f32 ln, f32 spread, int nf, f32 t, f32 g
     g_disc(cx + 3.0f, cy + 5.0f, 2.6f, a);
 }
 
-static void island_draw(const Vis *vis)
+static SMALL void island_draw(const Vis *vis)
 {
     const IScene *s = &SC[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
     f32 dt = vis->dt, t = vis->t, vowel = vis->k[0], fl = vis->k[1], br = vis->k[2], gr = vis->k[3];

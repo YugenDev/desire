@@ -9,6 +9,7 @@ o2_cflags = ["-DH1_DEVICE=1"]
 words = "words.tsv"
 # one SRAM budget for RAM code, .data/.bss and the pool (base/device/app_packed.ld): h1's pool is big (the
 # framebuffer and its copy, the echo, the reverb, the string lines) and its .data/.bss small
+unity_opt = "z"
 ram_layout = "packed"
 # app/hw/panel.h asks the panel's SPI whether a transfer is done (the BSP can only wait for it): the one
 # place h1 reads a register, kept apart so the build's register check holds for the rest of the app

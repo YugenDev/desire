@@ -199,7 +199,7 @@ static void wing(f32 x, f32 y, f32 ca, f32 sa, f32 side, f32 ext, f32 sz, f32 pt
     g_poly(hw, 5, 1, 1.0f, a * (0.5f + 0.35f * glow));
 }
 
-static void butterfly_draw(const Vis *vis)
+static SMALL void butterfly_draw(const Vis *vis)
 {
     const PAlgo *pa = &PA[vis->algo];
     f32 dt = vis->dt, t = vis->t, vow = vis->k[0], choir = vis->k[1], swell = vis->k[2], air = vis->k[3];

@@ -149,7 +149,7 @@ static f32 ridge(f32 x, f32 base, f32 amp, f32 fr, f32 ph)
     return base - amp * (sin_turns(x * 0.0042f * fr + ph) + 0.5f * sin_turns(x * 0.0113f * fr + ph * 2.3f));
 }
 
-static void blood_draw(const Vis *vis)
+static SMALL void blood_draw(const Vis *vis)
 {
     const VAlgo *a = &VA[iclamp(vis->algo, 0, 7)];
     f32 dt = vis->dt, t = vis->t, drone = vis->k[0], grace = vis->k[1], reed = vis->k[2], air = vis->k[3];

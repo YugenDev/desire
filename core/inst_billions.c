@@ -170,7 +170,7 @@ static void billions_render(Voice *v, const Blk *b, f32 *out, int n)
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
-#define NPT 160
+#define NPT 96
 #define HOR 198.0f                               /* the sea's line */
 typedef struct BV {
     f32 rise, size, burst, bspd, wave;
@@ -207,7 +207,7 @@ static void respawn(Pt *p, uint32_t *r, int scatter, int col)
     p->fl = 0.0f;
 }
 
-static void billions_draw(const Vis *vis)
+static SMALL void billions_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nd, burst;
     const BV *a = &BVL[algo];
