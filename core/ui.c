@@ -116,6 +116,7 @@ static uint32_t vrng = 0x9E3779B9u;
 static f32 name_t = 0.0f;                        /* seconds since the instrument came up */
 static f32 boot_t = 9.0f;                        /* desire: seconds since start, while the splash is up (any input ends it) */
 #define BOOT_LEN 2.4f
+static void draw_route(f32 y, f32 a);
 static f32 page_t = 9.0f;                        /* seconds since the page opened */
 static f32 knob_touch[4] = {9.0f, 9.0f, 9.0f, 9.0f};
 static int active_col = 0;
@@ -1174,19 +1175,21 @@ static void draw_name(void)
     g_dim(a);
     g_text(120.0f, y, name, size, maxf(3.0f, size * 0.13f), 1.0f, 1);
     g_dim(1.0f);
+    draw_route(y + size + 16.0f, a);
 }
 
-/* desire's splash: a butterfly over the album's title, flapping, then gone into the first instrument */
-static void wing(f32 cx, f32 cy, f32 side, f32 flap, const f32 *pt, int n, f32 fill)
+/* desire's splash: the album's commute. A subway car, tunnel lights running past its windows, a map above them
+ * drawn like a cave painting (as the cover's maps look to its maker), a butterfly between, then the title */
+static void wing(f32 cx, f32 cy, f32 side, f32 flap, f32 sc, const f32 *pt, int n, f32 fill)
 {
     f32 xy[16];
     int i;
     for (i = 0; i < n; i++) {
-        xy[2 * i] = cx + side * flap * pt[2 * i];
-        xy[2 * i + 1] = cy + pt[2 * i + 1];
+        xy[2 * i] = cx + side * flap * sc * pt[2 * i];
+        xy[2 * i + 1] = cy + sc * pt[2 * i + 1];
     }
     g_fill(xy, n, fill);
-    g_poly(xy, n, 1, 2.2f, 1.0f);
+    g_poly(xy, n, 1, 1.6f, 1.0f);
 }
 
 static APART void draw_splash(void)
@@ -1195,20 +1198,70 @@ static APART void draw_splash(void)
                              -30.0f, 6.0f};
     static const f32 lo[] = {0.0f, 4.0f, -30.0f, 8.0f, -46.0f, 22.0f, -42.0f, 38.0f, -26.0f, 44.0f, -8.0f, 30.0f};
     f32 t = boot_t, a = smooth01(t / 0.4f) * (1.0f - smooth01((t - (BOOT_LEN - 0.5f)) / 0.5f));
-    f32 flap = 0.3f + 0.7f * absf(cos_turns(t * 0.67f)), cy = 84.0f + 4.0f * sin_turns(t * 0.67f), s;
-    int i;
+    f32 flap = 0.3f + 0.7f * absf(cos_turns(t * 0.67f)), sway = 0.6f * sin_turns(t * 0.45f), x, y, px = 0.0f, py = 0.0f;
+    f32 reveal = 16.0f + 208.0f * smooth01(t / 1.3f), s;
+    int i, w;
     g_dim(a);
-    for (i = 0; i < 4; i++)                      /* rings, opening out from the wings */
-        g_ring(120.0f, cy, 30.0f + 26.0f * (f32)i + 20.0f * t, 1.2f, 0.18f - 0.04f * (f32)i);
-    for (s = -1.0f; s <= 1.0f; s += 2.0f) {
-        wing(120.0f, cy, s, flap, up, 7, 0.45f);
-        wing(120.0f, cy, s, flap, lo, 6, 0.3f);
-        g_line(120.0f, cy - 14.0f, 120.0f + s * 14.0f, cy - 38.0f, 1.6f, 0.9f);
-        g_disc(120.0f + s * 14.0f, cy - 38.0f, 2.4f, 1.0f);
+    /* the map: a wobbly hand-drawn line, its stations rings, a few figures stood at them */
+    for (x = 16.0f; x <= reveal; x += 8.0f) {
+        y = 22.0f + 4.0f * sin_turns(x * 0.011f) + 1.5f * sin_turns(x * 0.043f + 0.3f);
+        if (x > 16.0f)
+            g_line(px, py, x, y, 2.2f, 0.75f);
+        if (((int)x - 16) % 40 == 0) {
+            g_ring(x, y, 3.4f, 1.4f, 0.9f);
+            if (((int)x - 16) % 80 == 40) {      /* a stick figure, as on a cave wall */
+                g_line(x, y - 6.0f, x, y - 13.0f, 1.2f, 0.6f);
+                g_line(x - 3.0f, y - 10.0f, x + 3.0f, y - 10.0f, 1.0f, 0.6f);
+                g_disc(x, y - 15.0f, 1.6f, 0.6f);
+            }
+        }
+        px = x; py = y;
     }
-    g_line(120.0f, cy - 16.0f, 120.0f, cy + 26.0f, 4.0f, 1.0f);
-    fit_text(120.0f, 160.0f, "DESIRE", 42.0f, 200.0f, 1.0f);
-    fit_text(120.0f, 214.0f, "I WANT TO TURN INTO YOU", 11.0f, 200.0f, 0.6f);
+    /* the car: two windows, tunnel lights running past inside them, straps swaying, a seat line */
+    for (w = 0; w < 2; w++) {
+        f32 x0 = 14.0f + 112.0f * (f32)w, x1 = x0 + 100.0f;
+        f32 box[8] = {x0, 40.0f, x1, 40.0f, x1, 108.0f, x0, 108.0f};
+        g_poly(box, 4, 1, 2.0f, 0.55f);
+        for (i = 0; i < 4; i++) {
+            f32 lx = x1 - fractf((f32)i * 0.29f + (f32)w * 0.13f + t * 1.7f) * 140.0f, ly = 56.0f + 13.0f * (f32)i;
+            f32 l0 = maxf(x0 + 4.0f, lx), l1 = minf(x1 - 4.0f, lx + 34.0f);
+            if (l1 > l0)
+                g_line(l0, ly, l1, ly, 1.4f, 0.32f);
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        f32 hx = 28.0f + 46.0f * (f32)i, ang = sway * (0.8f + 0.1f * (f32)i);
+        g_line(hx, 34.0f, hx + 10.0f * ang, 46.0f, 1.2f, 0.5f);
+        g_ring(hx + 13.0f * ang, 50.0f, 4.0f, 1.2f, 0.5f);
+    }
+    g_line(14.0f, 122.0f, 226.0f, 122.0f, 2.0f, 0.45f);
+    for (s = -1.0f; s <= 1.0f; s += 2.0f) {      /* the butterfly, small, between the windows */
+        wing(120.0f, 76.0f, s, flap, 0.42f, up, 7, 0.45f);
+        wing(120.0f, 76.0f, s, flap, 0.42f, lo, 6, 0.3f);
+    }
+    g_line(120.0f, 69.0f, 120.0f, 87.0f, 2.4f, 1.0f);
+    fit_text(120.0f, 150.0f, "DESIRE", 42.0f, 200.0f, 1.0f);
+    fit_text(120.0f, 208.0f, "I WANT TO TURN INTO YOU", 11.0f, 200.0f, 0.6f);
+    g_dim(1.0f);
+}
+
+/* the instruments as a subway line under the name: a station each, the one in hand lit */
+static void draw_route(f32 y, f32 a)
+{
+    f32 step = 180.0f / (f32)(NINST - 1), x;
+    int i;
+    y = minf(y, 226.0f);
+    g_dim(a);
+    g_line(30.0f, y, 210.0f, y, 1.6f, 0.55f);
+    for (i = 0; i < NINST; i++) {
+        x = 30.0f + step * (f32)i;
+        if (i == st.inst) {
+            g_disc(x, y, 4.6f, 1.0f);
+            g_ring(x, y, 7.5f, 1.2f, 0.7f);
+        } else {
+            g_disc(x, y, 1.8f, 0.7f);
+        }
+    }
     g_dim(1.0f);
 }
 

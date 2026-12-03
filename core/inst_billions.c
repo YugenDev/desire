@@ -181,11 +181,11 @@ static const BV BVL[NALGO] = {
     {26.0f, 1.0f, 14.0f, 1.0f, 1.0f, SH_STAR, NPT},      /* GLASS */
     {16.0f, 1.3f, 12.0f, 0.9f, 0.8f, SH_DOT, NPT},       /* SKY */
     {30.0f, 1.0f, 18.0f, 1.1f, 1.0f, SH_STAR, NPT},      /* GLINT */
-    {34.0f, 1.0f, 12.0f, 1.0f, 1.0f, SH_STREAK, 120},    /* SILK */
+    {34.0f, 1.0f, 12.0f, 1.0f, 1.0f, SH_STREAK, 72},     /* SILK */
     {40.0f, 0.7f, 26.0f, 1.2f, 1.2f, SH_SALT, NPT},      /* SALT */
-    {12.0f, 2.2f, 8.0f, 0.7f, 1.8f, SH_RING, 70},        /* BASS */
-    {24.0f, 1.0f, 10.0f, 1.0f, 1.0f, SH_STREAK, 120},    /* HARP */
-    {10.0f, 2.5f, 9.0f, 0.8f, 0.7f, SH_GLOW, 60},        /* CHOIR */
+    {12.0f, 2.2f, 8.0f, 0.7f, 1.8f, SH_RING, 42},        /* BASS */
+    {24.0f, 1.0f, 10.0f, 1.0f, 1.0f, SH_STREAK, 72},     /* HARP */
+    {10.0f, 2.5f, 9.0f, 0.8f, 0.7f, SH_GLOW, 36},        /* CHOIR */
 };
 
 typedef struct Pt { f32 x, y, vx, vy, sz, tw, ph, fl; } Pt;
@@ -224,6 +224,7 @@ static SMALL void billions_draw(const Vis *vis)
         inited = 1;
     }
     nd = 30 + (int)((f32)(a->maxn - 30) * dens);
+    if (nd > NPT) nd = NPT;                      /* (the table is never more than the particles there are) */
     rise = a->rise * (1.25f - 0.8f * dec);
     drag = 3.5f - 2.5f * dec;
     fdec = 4.0f - 3.0f * dec;
