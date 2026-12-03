@@ -6,7 +6,7 @@ Five album instruments in place of h1's COZY, ORBIT, PIP, LAVA and TURBO: PRETTY
 algorithms) and FLY, each keeping its slot's easter egg. BLOOD has a new picture. The splash is a subway car with a
 cave-painting map, and the name flash shows the instruments as a subway line. Fixes BILLIONS drawing past its
 particles on SILK, HARP, BASS and CHOIR (0.1.0). A state saved by 0.1.0 loads, but the five replaced slots keep
-0.1.0's knob settings.
+0.1.0's knob settings and colours until they are reset.
 
 ## desire 0.1.0 (unreleased)
 
