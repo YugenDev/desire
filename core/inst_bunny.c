@@ -99,7 +99,7 @@ static void bunny_render(Voice *v, const Blk *b, f32 *out, int n)
 #define NSEG 7
 static const char *const LAB[8] = {"GEESE", "ROCKET", "CRYSTALS", "BUNNY", "MOON", "MAPS", "SUMMER", "ROCKS"};
 static struct { f32 vx, vy, S, tilt, jx, jy, t; } P;     /* the camera: vanishing point, scale, lean, shake, time */
-static f32 cam, surge, vxo, vxv, hop, hopv, kick, kickv, shake, bxo, flash;
+static f32 camt, cam, vxo, vxv, hop, hopv, kick, kickv, shake, bxo, flash;
 static f32 run_p, run_t, up_t;
 static int run_n;
 static uint32_t seen, run_seen;
@@ -192,13 +192,13 @@ static APART void gap(int side, f32 za, f32 zb, f32 fa, f32 lw, f32 sun)
     g_mode(G_MAX);
 }
 
-static APART void bunny_pic(const Vis *vis, f32 ink)
+static APART void bunny_pic(const Vis *vis, f32 ink, f32 twi)
 {
     f32 bx, by, u, z = 2.6f, ear = 0.0f;
     int pass;
     pj(0.0f, 0.55f, z, &bx, &by);
     u = 0.024f * P.S / z;
-    bx += bxo;
+    bx += bxo + twi * shake * 3.0f * sin_turns(shake * 3.0f);
     ear = clampf(hopv * 0.0025f, -0.4f, 0.4f);
     g_ellipse(bx, by + 2.0f, 10.0f * u, 2.6f * u, 0.0f, 0.25f * ink);        /* its shadow on the floor */
     by += hop - 9.0f * u;                       /* (hop < 0: up) */
@@ -218,21 +218,20 @@ static APART void bunny_pic(const Vis *vis, f32 ink)
 static SMALL void bunny_draw(const Vis *vis)
 {
     f32 dt = vis->dt, t = vis->t, bre = vis->k[0], bite = vis->k[1], twi = vis->k[2], sun = vis->k[3], mt = vis->algo_t;
-    f32 lvl = vis->level, sa = 0.35f + 0.65f * absf(2.0f * mt - 1.0f), f, fogk, lw, tgt = 0.0f, ink, glow_r, glow_a;
+    f32 lvl = vis->level, sa = 1.0f, f, fogk, lw, tgt = 0.0f, ink, glow_r, glow_a;
     int style = mt < 0.5f ? vis->algo_prev : vis->algo, i, base, k, side;
 
-    if (mt >= 1.0f) sa = 1.0f;
     if (vis->fresh) {
         seen = vis->notes;
         run_seen = vis->hand;
         run_n = 0;
-        hop = hopv = kick = kickv = shake = surge = up_t = flash = 0.0f;
+        hop = hopv = kick = kickv = shake = up_t = flash = 0.0f;
     }
     if (vis->notes != seen) {                    /* a note: the bunny hops, the camera lurches */
         seen = vis->notes;
         hopv = -(200.0f + 180.0f * sat(vis->v[0].vel * (1.0f / 127.0f)));
         kickv += 2.5f;
-        surge += 1.4f;
+        camt += 0.5f;                            /* the maze jumps one step per note */
         shake = 1.0f;
         bxo = clampf((vis->last_pitch - 60.0f) * 0.9f, -16.0f, 16.0f);
     }
@@ -256,9 +255,9 @@ static SMALL void bunny_draw(const Vis *vis)
     spring_z(&hop, &hopv, 0.0f, 15.0f, 0.4f, dt);
     spring_z(&kick, &kickv, 0.0f, 18.0f, 0.3f, dt);
     shake -= shake * minf(1.0f, dt * 6.0f);
-    surge -= surge * minf(1.0f, dt * 3.0f);
     flash = maxf(0.0f, flash - dt * 1.5f);
-    cam += dt * ((0.45f + 1.1f * lvl) * (style == 6 ? 0.7f : 1.0f) + surge);
+    camt += dt * ((0.05f + 0.15f * lvl) * (style == 6 ? 0.7f : 1.0f));
+    cam = (f32)ifloor(camt * 4.0f) * 0.25f;      /* the maze steps, it does not glide: still frames cost nothing */
     f = fractf(cam);
     base = ifloor(cam);
 
@@ -270,22 +269,21 @@ static SMALL void bunny_draw(const Vis *vis)
         }
     }
     spring_z(&vxo, &vxv, tgt, 3.0f, 0.8f, dt);
-    P.t = t;
-    P.S = 110.0f * (1.0f + 0.03f * kick + (style == 2 ? 0.07f * kick : 0.0f));
-    P.vx = 120.0f + vxo + (style == 1 ? 10.0f * sin_turns(t * 0.25f) : 0.0f);
-    P.vy = 108.0f + (style == 1 ? 5.0f * sin_turns(t * 0.5f) : 0.0f);
-    P.jx = twi * shake * 4.0f * sin_turns(t * 13.0f);
-    P.jy = twi * shake * 4.0f * sin_turns(t * 17.0f + 0.3f);
-    P.tilt = style == 3 ? 0.07f * sin_turns(t * 0.15f) + 0.1f * kick : 0.0f;
+    P.t = (f32)ifloor(t * 0.5f) * 2.0f;
+    P.S = 110.0f;
+    P.vx = 120.0f + (f32)ifloor(vxo * 0.125f) * 8.0f + (style == 1 ? (f32)ifloor(5.0f * sin_turns(t * 0.25f)) * 2.0f : 0.0f);
+    P.vy = 108.0f + (style == 1 ? (f32)ifloor(2.5f * sin_turns(t * 0.5f)) * 2.0f : 0.0f);
+    P.jx = P.jy = 0.0f;                          /* the maze stays still; the bunny takes the shake */
+    P.tilt = style == 3 ? (f32)ifloor(1.4f * sin_turns(t * 0.15f)) * 0.05f : 0.0f;
     fogk = 0.25f + 0.7f * bre + (style == 6 ? 0.3f : 0.0f) - (style == 7 ? 0.12f : 0.0f);
-    lw = 0.8f + 1.0f * bite + (style == 2 ? 0.5f * sat(kick) : 0.0f);
+    lw = 0.8f + 1.0f * bite;
     ink = sa;
 
     g_mode(G_MAX);
     for (i = NSEG - 1; i >= 0; i--) {            /* far to near */
         f32 za = 1.0f + (f32)i - f, zb = za + 1.0f, fa = sa * sat(1.15f / (1.0f + fogk * ((za + zb) * 0.5f - 0.5f)));
         int idx = base + i, jd = jct(idx, style);
-        f32 ax, ay, bx, by, wob = style == 5 ? 0.03f * sin_turns(t * 0.5f + za * 0.3f) : 0.0f;
+        f32 ax, ay, bx, by, wob = style == 5 ? (f32)ifloor(1.8f * sin_turns(t * 0.5f + za * 0.3f)) / 60.0f : 0.0f;
         pj(-1.0f, 0.55f + wob, za, &ax, &ay);
         pj(1.0f, 0.55f + wob, za, &bx, &by);
         g_line(ax, ay, bx, by, lw * 0.8f, fa * 0.5f);
@@ -310,14 +308,14 @@ static SMALL void bunny_draw(const Vis *vis)
     g_glow(P.vx, P.vy, glow_r + 60.0f * flash, glow_a + flash);
     if (style == 7)                              /* a sunny way out: shafts of it */
         for (i = 0; i < 6; i++) {
-            f32 an = 0.5f + 0.1f * (f32)i + 0.01f * sin_turns(t * 0.3f);
+            f32 an = 0.5f + 0.1f * (f32)i;
             g_beam(P.vx, P.vy, P.vx + 190.0f * cos_turns(an), P.vy + 190.0f * sin_turns(an), 2.0f, 16.0f, 0.4f * sun, 0.0f, 1.0f);
         }
     if (bre > 0.02f)                             /* mist */
         g_glow(P.vx, P.vy + 40.0f, 90.0f, 0.3f * bre * sa);
     g_mode(G_MAX);
 
-    bunny_pic(vis, ink);
+    bunny_pic(vis, ink, twi);
 
     if (up_t > 0.0f) {                           /* one up */
         f32 u = 1.0f - up_t;
