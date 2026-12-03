@@ -1,5 +1,11 @@
 # Changelog
 
+## desire 0.1.0 (unreleased)
+
+Identity `FM-1_214...`. A fork of h1 0.4.0 themed on *Desire, I Want to Turn Into You*: five new instruments
+(ISLAND, SUNSET, BLOOD, BUTTERFLY, BILLIONS), the album's palette on the sixteen, and a butterfly splash at start.
+The saved state holds 21 instruments (3656 bytes), so h1 0.3/0.4 states are not loaded.
+
 ## 0.4.0
 
 Identity `FM-1_481000400`. What the GitHub issues and Reddit asked for most, USB audio stems, and the

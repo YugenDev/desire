@@ -1,3 +1,31 @@
+# desire (an unofficial h1 fork)
+
+A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on Caroline
+Polachek's album *Desire, I Want to Turn Into You* (2023). Not affiliated with Caroline Polachek, Jake Handy or
+M-VAVE. Everything below the next heading is h1's own guide and still applies: the controls are the same.
+
+What desire changes:
+- **Five new instruments, one per song**, after h1's sixteen (PRESETS goes on past PLUNK):
+
+| | Song | Sound | Knobs | Algorithms |
+|---|---|---|---|---|
+| **ISLAND** | Welcome to My Island | formant vocal lead that scoops and flips into head voice | VOWEL, FLIP, BREATH, GRIT | YELP, AH, OOH, YODEL, BRAT, SIREN, CHOIR, ROBOT |
+| **SUNSET** | Sunset | nylon guitar: strums, rasgueado, tremolo, western slap, palmas, a whistle | PLUCK, BODY, STRUM, DUST | NYLON, RASGUEO, TREMOLO, WESTERN, HARMON, PALMAS, DESERT, WHISTLE |
+| **BLOOD** | Blood and Butter | bagpipe chanter over two drones, with piping cuts | DRONE, GRACE, REED, AIR | SMALL, HIGHLND, UILLEANN, BUTTER, FIELD, MUSETTE, REED, BLOODY |
+| **BUTTERFLY** | Butterfly Net | choir pad of detuned singers through vowel formants | VOWEL, CHOIR, SWELL, AIR | AAH, OOH, CHILD, HYMN, HUM, CATHED, WALTZ, NET |
+| **BILLIONS** | Billions | glassy sky-blue FM plucks and bells with shimmer | SHINE, SHIMMR, DECAY, SWAY | GLASS, SKY, GLINT, SILK, SALT, BASS, HARP, CHOIR |
+
+- **The album's palette** on all sixteen of h1's instruments: butter, sky blue, sea glass, blood, smoke lilac,
+  pearl, coral, honey.
+- **A splash** at start: a butterfly over DESIRE / I WANT TO TURN INTO YOU (any key, button or encoder skips it).
+- **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "desire FM-1". Saved state
+  has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: desire starts fresh. Back up h1's presets
+  and loops before installing.
+
+Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Docker. The firmware needs JieLi's
+Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does. Install the `.fwsc` with
+`python3 base/tools/fm1_install.py app/build/desire.fwsc` or a firmware hub's manual upload.
+
 # h1 (or handy-1)
 
 Custom firmware for the M-VAVE FM-1. Sixteen instruments with dynamic visuals. Eight algorithms 
