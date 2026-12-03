@@ -20,9 +20,9 @@ New instruments (S2), appended after PLUNK:
 
 ## Tasks
 - T1 [S4,S5] inline: identity (fm1.toml, firmware.json/fmhub.json, magic/version), register 5 slots (NINST/NSLOT 21, tables, asserts, tests, loop-mid tool), stub instruments — status: done (suite green)
-- T2 [S2] inline: DIWTTIY palette for the 16 existing instruments + splash/boot screen — status: pending
-- T3..T7 [S2] delegated (writer trigger a: 5 independent units, disjoint files `core/inst_<name>.c`): ISLAND, SUNSET, BLOOD, BUTTERFLY, BILLIONS — status: pending
-- T8 [S2,S5] inline: algo_gain rows, docs (README, CHANGELOG), full suite, renders — status: pending
+- T2 [S2] inline: DIWTTIY palette for the 16 existing instruments + splash/boot screen — status: done, be65f36
+- T3..T7 [S2] delegated (writer trigger a: 5 independent units, disjoint files `core/inst_<name>.c`): ISLAND, SUNSET, BLOOD, BUTTERFLY, BILLIONS — status: done, 17fdead eb820ce c82e0cd c73fef6 2285d18
+- T8 [S2,S5] inline: algo_gain rows, docs (README, CHANGELOG), full suite, renders — status: done (suite + fuzz green, 0 warnings), 6440f4b; device .fwsc build pending
 - T9.. [S3] phase 1: per-instrument reskins of the 16 — status: not started (planned after phase 2)
 
 ## Log
@@ -30,3 +30,4 @@ New instruments (S2), appended after PLUNK:
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
 - L3: h1 v0.4.0 (MIT, commit d239dbf) cloned to `h1/`. Device `.fwsc` needs JieLi toolchain + AC79 SDK (not available locally); host build + tests run in Docker image `h1dev` (python:3.12-bookworm + clang/gcc + pillow). Album facts from Wikipedia: bagpipes (Blood and Butter), Trinity Choir (Butterfly Net, Billions), Morricone-style guitar (Sunset), "sky-blue synths" (AllMusic).
 - L4: T1 done. Files were checked out CRLF by Git for Windows; repo set to `core.autocrlf false` and re-checked out (scripts must be LF for the container). NSLOT 16→21 makes the v9 state 3656 bytes, so an h1 v9 save (3344) is refused and desire starts fresh with its own inks; h1 v4-v8 states are still read (same magic, kept so the old-state tests hold). Build name `desire`, id prefix `FM-1_214`. The JieLi Linux toolchain and AC79 SDK are public downloads (see `.github/workflows/ci.yml`), so the `.fwsc` can be built in Docker. tests/knobs.c "it hears its own" requires every instrument's sound to move with its knobs.
+- L5: Writers delivered all five (previews in build/preview/<name>/). SUNSET gain 0.45→0.32 (tests/volume.c "at 50 it is a quarter as loud" failed: soft clip at full); BILLIONS gain 0.4→0.5. BUTTERFLY sends ~62 KB/frame to the panel (KNOT ~33 KB): trim its light beams if the device frame rate drops. Nothing was listened to by ear; levels are RMS-matched to KNOT. Engram unavailable this session: mirror `odd/desire-theme/tasks` pending.
