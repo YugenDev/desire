@@ -1,13 +1,13 @@
-/* DANGEROUS's ninth algorithm, DANGER, and what it took: an instrument may have nine algorithms, so a part
+/* DANGEROUS's ninth algorithm, SCREAM, and what it took: an instrument may have nine algorithms, so a part
  * (an instrument and its algorithm, what a recorded note remembers) is counted, not packed in bits, the
  * state is version 9 and a loop saved is version 2. Run by tests/run_tests.sh: the core alone.
  *
  *   ALGORITHM     DANGEROUS turns through nine, every other instrument through eight
- *   DANGER        sounds, about as loud as DANGEROUS's other algorithms
+ *   SCREAM        sounds, about as loud as DANGEROUS's other algorithms
  *   version 8     a 0.2.2 state loads: its knobs, its steps' and layers' parts read the old way
  *   slots         a version 9 state saved with fewer instruments: the ones after come up as new
  *   loop v1       a 0.2.2 loop loads, its notes' parts read the old way
- *   round trip    DANGER, its knobs and a loop played on it come back from a save */
+ *   round trip    SCREAM, its knobs and a loop played on it come back from a save */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,15 +70,15 @@ int main(void)
 
     /* ---- ALGORITHM ---- */
     h1_init(44100);
-    CHECK(NALGOS(DANGEROUS) == 9 && !strcmp(insts[DANGEROUS]->algo[8], "DANGER"), "DANGEROUS has nine algorithms, the ninth DANGER");
+    CHECK(NALGOS(DANGEROUS) == 9 && !strcmp(insts[DANGEROUS]->algo[8], "SCREAM"), "DANGEROUS has nine algorithms, the ninth SCREAM");
     for (i = 0; i < NINST; i++)
         if (i != DANGEROUS)
             CHECK(NALGOS(i) == 8, "every other instrument has eight");
     to(DANGEROUS, 7);
     h1_encoder(H1_ENC_ALGO, 1);
-    CHECK(h1_algorithm() == 8, "on DANGEROUS ALGORITHM turns on from THERE to DANGER");
+    CHECK(h1_algorithm() == 8, "on DANGEROUS ALGORITHM turns on from BLACK to SCREAM");
     h1_encoder(H1_ENC_ALGO, 1);
-    CHECK(h1_algorithm() == 0, "and from DANGER round to JAM");
+    CHECK(h1_algorithm() == 0, "and from SCREAM round to ROCKWYU");
     to(2, 7);
     h1_encoder(H1_ENC_ALGO, 1);
     CHECK(h1_algorithm() == 0, "on another instrument it goes round after the eighth");
@@ -88,7 +88,7 @@ int main(void)
           "a part fits sixteen instruments of nine in a byte, and 0 is none");
     CHECK(!part_ok(PART(2, 8)) && part_ok(PART(DANGEROUS, 8)), "a ninth algorithm is a part only where there is one");
 
-    /* ---- DANGER sounds, as loud as the rest ---- */
+    /* ---- SCREAM sounds, as loud as the rest ---- */
     for (a = 0; a < NALGO; a++) {
         e[a] = phrase(a);
         if (a == 8)
@@ -96,7 +96,7 @@ int main(void)
         if (e[a] < lo) lo = e[a];
         if (e[a] > hi) hi = e[a];
     }
-    CHECK(peak > 400000, "DANGER is heard");
+    CHECK(peak > 400000, "SCREAM is heard");
     CHECK(e[8] > lo * 0.5 && e[8] < hi * 2.0, "and sits among DANGEROUS's others, within 3 dB of their range");
 
     /* ---- a version 8 state (0.2.2): fourteen instruments of eight algorithms, its parts in bits ---- */
@@ -131,7 +131,7 @@ int main(void)
     CHECK(KNOBS(DANGEROUS, 3)[0] == 100, "its knobs kept");
     CHECK(st.step_part[5][0] == PART(4, 6), "a step's part read the old way");
     CHECK(st.layer[2].part == PART(DANGEROUS, 3), "a layer's part read the old way");
-    CHECK(!memcmp(st.knob[DANGEROUS][8], insts[DANGEROUS]->def.knob0, 4), "DANGER's knobs as new");
+    CHECK(!memcmp(st.knob[DANGEROUS][8], insts[DANGEROUS]->def.knob0, 4), "SCREAM's knobs as new");
     CHECK(st.knob[13][7][2] == 42, "the knob table read across, instrument by instrument");
     CHECK(st.knob[14][1][0] == (NINST > 14 ? insts[NINST > 14 ? 14 : 0]->def.knob0[0] : 0) && st.ninst == NINST,
           "the slot past the fourteen as new (or empty), and the count saved");
@@ -165,7 +165,7 @@ int main(void)
         CHECK(n > 0 && ok, "its notes' parts read the old way");
     }
 
-    /* ---- DANGER saved and back ---- */
+    /* ---- SCREAM saved and back ---- */
     h1_init(44100);
     to(DANGEROUS, 8);
     h1_midi(0xB0, 21, 127);                      /* HEAT */
@@ -182,13 +182,13 @@ int main(void)
     memcpy(lblob, p, lsize);
     h1_init(44100);
     CHECK(h1_state_load(blob + 0, size) == 0 && h1_loop_load(lblob, lsize) == 0, "both load again");
-    CHECK(h1_instrument() == DANGEROUS && h1_algorithm() == 8 && st.knob[DANGEROUS][8][1] == 100, "on DANGER, its knobs where they were");
+    CHECK(h1_instrument() == DANGEROUS && h1_algorithm() == 8 && st.knob[DANGEROUS][8][1] == 100, "on SCREAM, its knobs where they were");
     p = (const uint8_t *)h1_loop(&lsize);
     {
         int n = 0, ok = 1;
         for (i = 12; i + 8 <= (int)lsize; i += 8, n++)
             ok &= p[i + 4] == PART(DANGEROUS, 8) || p[i + 4] == 0;
-        CHECK(n > 0 && ok, "and the loop's notes still on DANGER");
+        CHECK(n > 0 && ok, "and the loop's notes still on SCREAM");
     }
     energy = 0.0;
     tap(H1_BTN_PLAY);
