@@ -1,5 +1,13 @@
 # Changelog
 
+## desire 0.9.0
+
+SPIRAL replaces TV in slot 11 and is built on Nine Inch Nails. It has eight algorithms, each rebuilt from a sound
+the sources document, from "Closer" to The Social Network's "In Motion". The sources are Wikipedia, Sound On Sound
+(Alan Moulder), MusicRadar and Soundtoys; the file's header marks what is inferred. Its knobs are CUTOFF, GRIT,
+CRUSH and SQUASH. The picture is three see-through LED dot layers swept by a scan line, with a different scene for
+each algorithm.
+
 ## desire 0.8.0
 
 DISCOVERY replaces FLOOR in slot 12 and is built on Daft Punk. It has eight algorithms, each rebuilt from a
