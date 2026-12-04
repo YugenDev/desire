@@ -1,5 +1,12 @@
 # Changelog
 
+## desire 0.6.0
+
+DANGEROUS now spans Michael Jackson's solo albums, not only *Dangerous*: nine algorithms, each rebuilt from a
+documented sound (Sound On Sound, MusicRadar, Wikipedia; the file's header marks what is inferred) from "Rock with
+You" to "Scream", and a picture that changes scene with the algorithm. Its knobs are CUTOFF, DECAY, SWING and DRIVE.
+KILLING's TICK knob now turns the clock click fully off at 0 (it used to keep a tenth of it).
+
 ## desire 0.5.0
 
 Five instruments now emulate the gear their albums were made with, from interviews and credits (each file's

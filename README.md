@@ -21,7 +21,7 @@ What desire changes:
 | 6 | **IMAGE** | Image | BONK | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **KILLING** | Killing Time | URCHIN | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **ANGEL** | Angel on a Satellite | TWANG | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
-| 9 | **DANGEROUS** | Michael Jackson, *Dangerous* | LAVA | new jack swing stabs, metal and glass hits, snaps, metal guitar, gospel organ; nine algorithms (DANGER the ninth) | a gold masquerade mask in a ring of marquee bulbs, pyramids and sand |
+| 9 | **DANGEROUS** | Michael Jackson, the solo albums (1979-2001) | LAVA | nine documented sounds: the Rock with You Rhodes, Billie Jean's CS-80 and dead kit, Thriller's ARP 2600 bass, Beat It's Synclavier gong, Human Nature's Emulator voice, a P.Y.T. vocoder, Smooth Criminal's heartbeat, Black or White's loops, Scream's noise and sub (SCREAM the ninth) | one era a scene: a laser, light-up tiles, a graveyard, a diner and gong, glove and loafers, a 45-degree lean, a court, a spaceship corridor |
 | 10 | **LOVE** | Love Is Everywhere | KNOT | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
 | 11 | **TV** | Watching T.V. | INK | wobbly tape synth that burns into fuzz | rolling hills, a CRT television, blue birds that catch fire |
 | 12 | **FLOOR** | That's My Floor | BARD | overdriven synth guitar, power chords, wails | a fisheye dance floor that shakes on the beat, an elevator indicator |
