@@ -1,5 +1,8 @@
-/* CHANGE: Djo, "DECIDE" (2022). The picture is the cover: a silhouetted figure holds out a Magic 8 Ball, window
- * out, on a neon Tron-like grid (generic shapes, no lettering). The sound emulates the gear the record is
+/* CHANGE: Djo, "DECIDE" (2022). The picture is the cover's Magic 8 Ball, large and in detail: a glossy black
+ * sphere (specular spot, rim light) with a white circle and a round window facing out, dark liquid inside and
+ * an indigo die floating in it; each note the die tumbles and turns up a new face (short answers), with
+ * bubbles. A still neon grid is the floor (generic shapes, no album lettering). The sound emulates the gear the
+ * record is
  * documented to use, each algorithm one piece of it, named for the track whose character it takes. All of it
  * is synthesized here; nothing is sampled.
  *
@@ -14,10 +17,10 @@
  * Approximations: a chorus here is detuned copies drifting with two slow LFOs, not a delay line; the Moog and
  * u-he filters are two cascaded state-variable stages (24 dB, resonant) into a soft clipper, not circuit models.
  *
- *   K1 SPREAD  chorus / ensemble / layer / VCO2 detune   the halo's edge gets jagged
+ *   K1 SPREAD  chorus / ensemble / layer / VCO2 detune   more bubbles in the window
  *   K2 SNAP    Melodyne retune: 0 = a human scoop and vibrato, 1 = the pitch zips onto the semitone
- *   K3 CUTOFF  filter cutoff (formant shift on the vocal ones)   neon glow of halo and ball
- *   K4 MOD     the gear's own depth, see below                   the halo loses sides
+ *   K3 CUTOFF  filter cutoff (formant shift on the vocal ones)   neon glow of the ball
+ *   K4 MOD     the gear's own depth, see below                   more studs round the window
  *
  * CHANGE   u-he Diva: two drifting VA saws, ladder-ish filter that falls, falsetto sine; MOD = drift + falsetto
  * CLIMAX   Melodyne / Auto-Tune: six stacked saws (vocal layers) through two walking vowel formants; MOD = walk
@@ -174,105 +177,106 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
-#define HY 146.0f                                /* the horizon */
-#define HX 112.0f                                /* the halo's centre */
-#define HYC 104.0f
-#define BX 172.0f                                /* the 8 ball */
-#define BY 108.0f
-static f32 jag[24], pc[10], pop, popv, fa_, fv_, ft_, ray, lev_s;
+#define BX 120.0f                                /* the ball's centre and radius */
+#define BY 114.0f
+#define BR 88.0f
+#define WX 120.0f                                /* the window: white circle, bezel, liquid */
+#define WY 124.0f
+#define WR 40.0f
+static const char *const ANS[6] = {"YES", "NO", "MAYBE", "ASK", "SURE", "WAIT"};   /* what the die turns up */
+static f32 pop, popv, fa_, fv_, ft_, ray, lev_s, bph;
 static int inited, hits;
 static uint32_t seen_n;
 
-/* the neon halo behind the figure: n sides, edge pushed by FUZZ */
-static APART void halo(int n, f32 fz, f32 gl, f32 a)
-{
-    f32 pts[48], r;
-    int i;
-    for (i = 0; i < n; i++) {
-        r = 48.0f * (1.0f + 0.25f * fz * (jag[i] - 0.5f) * 2.0f);
-        pts[i * 2] = HX + r * cos_turns((f32)i / (f32)n);
-        pts[i * 2 + 1] = HYC + r * sin_turns((f32)i / (f32)n);
-    }
-    g_disc(HX, HYC, 46.0f, (0.3f + 0.3f * gl) * a);
-    g_poly(pts, n, 1, 1.5f, (0.75f + 0.25f * gl) * a);
-    g_ellipse(HX, HYC, 41.0f, 41.0f, 1.2f, (0.2f + 0.25f * gl) * a);
-}
-
-/* a perspective floor: lines go to the vanishing point on the horizon, the rest slide towards us in steps */
-static APART void grid(f32 t, f32 a)
+/* a still floor under the ball: lines to the vanishing point, rows that step one place a note */
+static APART void grid(f32 a)
 {
     int i;
-    f32 off = (f32)(int)(t * 3.0f) * (1.0f / 24.0f);
-    g_line(0.0f, HY, 240.0f, HY, 1.4f, 0.8f * a);
+    f32 off = (f32)(hits & 3) * 0.25f;
+    g_line(0.0f, 204.0f, 240.0f, 204.0f, 1.2f, 0.8f * a);
     for (i = -4; i <= 4; i++)
-        g_line(HX + (f32)i * 6.0f, HY, HX + (f32)i * 50.0f, 244.0f, 1.1f, 0.4f * a);
-    for (i = 0; i < 6; i++) {
-        f32 p = fractf(off + (f32)i * (1.0f / 6.0f));
-        g_line(0.0f, HY + 98.0f * p * p, 240.0f, HY + 98.0f * p * p, 1.1f, (0.2f + 0.45f * p) * a);
+        g_line(BX + (f32)i * 8.0f, 204.0f, BX + (f32)i * 56.0f, 244.0f, 1.0f, 0.4f * a);
+    for (i = 0; i < 3; i++) {
+        f32 p = fractf(off * 0.33f + (f32)i * 0.33f);
+        g_line(0.0f, 204.0f + 40.0f * p * p, 240.0f, 204.0f + 40.0f * p * p, 1.0f, (0.25f + 0.4f * p) * a);
     }
 }
 
-/* the silhouette, cut out of whatever is behind it, and the ball it holds out */
-static APART void figure(f32 gl, f32 a)
+/* the ball: always the same pixels; only the neon glow follows CUTOFF. A glossy black sphere with a soft
+ * gloss, a specular spot, a rim light low on the right, and the white circle holding the window. */
+static APART void ball(f32 gl, f32 a)
 {
-    static const f32 coat[] = {86, 200, 94, 118, 104, 104, 116, 104, 126, 118, 134, 200};
     int i;
-    f32 by = BY + pop * 2.0f;
-    g_mode(G_PAINT);
-    g_disc(110.0f, 90.0f, 9.5f, 0.0f);
-    g_fill(coat, 6, 0.0f);
-    g_line(122.0f, 118.0f, 154.0f, 110.0f, 6.0f, 0.0f);
-    g_mode(G_MAX);
-    g_glow(BX, by, 30.0f, (0.2f + 0.3f * gl + 0.3f * sat(ray)) * a);
-    g_disc(BX, by, 16.0f, 0.14f * a);
-    g_ring(BX, by, 16.0f, 1.6f, 0.9f * a);
-    g_disc(BX - 7.0f, by - 8.0f, 2.0f, 0.6f * a);
-    g_ring(BX, by, 7.5f, 1.3f, 0.9f * a);
-    {
-        f32 tr[6];
-        for (i = 0; i < 3; i++) {
-            tr[i * 2] = BX + 5.0f * cos_turns(fa_ + 0.25f + (f32)i * (1.0f / 3.0f));
-            tr[i * 2 + 1] = by + 5.0f * sin_turns(fa_ + 0.25f + (f32)i * (1.0f / 3.0f));
-        }
-        g_fill(tr, 3, 0.85f * a);
+    g_ring(BX, BY, BR + 4.0f, 7.0f, (0.1f + 0.2f * gl) * a);          /* neon haze round the black */
+    g_ring(BX, BY, BR + 10.0f, 7.0f, (0.04f + 0.1f * gl) * a);
+    g_glow(BX - 34.0f, BY - 36.0f, 48.0f, 0.3f * a);                  /* gloss over the shoulder */
+    g_arc(BX, BY, BR - 3.0f, 0.02f, 0.3f, 3.0f, (0.65f + 0.35f * gl) * a);   /* rim light, lower right */
+    g_arc(BX, BY, BR - 3.0f, 0.52f, 0.68f, 1.4f, 0.45f * a);          /* a thin one, upper left */
+    g_ring(BX, BY, BR, 1.6f, 0.8f * a);
+    g_ellipse(BX - 38.0f, BY - 44.0f, 13.0f, 7.0f, 0.0f, 0.9f * a);    /* the specular spot */
+    g_disc(BX - 26.0f, BY - 55.0f, 2.2f, 0.8f * a);
+    g_ring(WX, WY, WR + 8.0f, 14.0f, 0.9f * a);                       /* the white circle, a band round the window */
+    g_ring(WX, WY, WR + 1.0f, 1.5f, 0.95f * a);                        /* bezel */
+    for (i = 0; i < 12; i++)
+        g_disc(WX + (WR + 8.0f) * cos_turns((f32)i * (1.0f / 12.0f)), WY + (WR + 8.0f) * sin_turns((f32)i * (1.0f / 12.0f)), 0.9f, 0.5f * a);
+}
+
+/* the window: dark liquid, bubbles, and the die turning up a face. Only this moves between notes. */
+static SMALL void window(f32 gl, f32 fz, f32 cr, f32 t, f32 a)
+{
+    f32 tr[6], inn[6], sc, mv, dy = 1.3f * tsin(t * 0.7f) + pop * 2.0f, c, s;
+    int i, nb = 2 + (int)(fz * 8.0f), ns = 3 + (int)(cr * 9.0f);
+    g_glow(WX, WY, WR, (0.18f + 0.22f * gl + 0.4f * sat(ray)) * a);   /* indigo liquid, lit from behind */
+    g_arc(WX, WY, WR - 4.0f, 0.55f, 0.68f, 1.2f, 0.45f * a);          /* glass glare */
+    for (i = 0; i < ns; i++)                                         /* MOD: studs on the liquid's edge */
+        g_disc(WX + (WR - 2.5f) * cos_turns(0.8f + (f32)i / (f32)ns), WY + (WR - 2.5f) * sin_turns(0.8f + (f32)i / (f32)ns), 0.8f, 0.55f * a);
+    mv = absf(ft_ - fa_);
+    sc = 30.0f * (1.0f - 0.3f * sat(mv * 3.0f));
+    c = cos_turns(fa_); s = sin_turns(fa_);
+    for (i = 0; i < 3; i++) {                                        /* up, then turned by the spring */
+        f32 an = 0.75f + (f32)i * (1.0f / 3.0f), x = sc * cos_turns(an), y = sc * sin_turns(an);
+        tr[i * 2] = WX + x * c - y * s;
+        tr[i * 2 + 1] = WY + dy + x * s + y * c;
+        inn[i * 2] = WX + 0.5f * (x * c - y * s);
+        inn[i * 2 + 1] = WY + dy + 0.5f * (x * s + y * c);
     }
-    g_line(122.0f, 118.0f, 154.0f, 110.0f, 1.0f, 0.0f);
+    g_fill(tr, 3, 0.28f * a);
+    g_poly(tr, 3, 1, 1.6f, 0.95f * a);
+    g_poly(inn, 3, 1, 1.0f, 0.4f * a);                               /* the next faces round the edge */
+    if (mv < 0.04f)
+        g_text(WX, WY + dy - 4.5f, ANS[hits % 6], 9.0f, 1.6f, 1.0f * a, 1);
+    for (i = 0; i < nb; i++) {                                       /* bubbles rise, faster on a note */
+        f32 p = fractf(bph * 0.3f + (f32)i * 0.211f), x = WX + (fractf((f32)i * 0.618034f) - 0.5f) * 56.0f, y = WY + 34.0f - 68.0f * p;
+        if ((x - WX) * (x - WX) + (y - WY) * (y - WY) < 33.0f * 33.0f) g_disc(x, y, 0.8f + 0.9f * fractf((f32)i * 0.37f), 0.8f * a);
+    }
 }
 
 static SMALL void change_draw(const Vis *vis)
 {
-    int algo = (vis->algo_t < 0.5f ? vis->algo_prev : vis->algo) & 7, i, n;
+    int algo = (vis->algo_t < 0.5f ? vis->algo_prev : vis->algo) & 7, i;
     f32 dt = vis->dt, t = vis->t, fz = vis->k[0], sn = vis->k[1], gl = vis->k[2], cr = vis->k[3];
     f32 a = 0.3f + 0.7f * absf(2.0f * vis->algo_t - 1.0f), lev;
-    uint32_t *rg = vis->rng;
 
     if (vis->fresh || !inited) {
-        inited = 1; seen_n = vis->notes; hits = 0; ray = 0.0f; fa_ = fv_ = ft_ = 0.0f;
-        for (i = 0; i < 24; i++) jag[i] = rng_f(rg);
-        for (i = 0; i < 10; i++) pc[i] = 0.5f;
+        inited = 1; seen_n = vis->notes; hits = 0; ray = 0.0f; fa_ = fv_ = ft_ = bph = 0.0f;
     }
     lev_s += (vis->level - lev_s) * minf(1.0f, dt * 8.0f);
     lev = sat(lev_s * 2.0f);
     if (vis->notes != seen_n) {
         seen_n = vis->notes; popv += 1.6f; ray = 1.0f; ft_ += 0.5f; hits++;
-        for (i = 0; i < 24; i++) jag[i] = rng_f(rg);
-        for (i = 9; i > 0; i--) pc[i] = pc[i - 1];
-        pc[0] = fractf(vis->last_pitch * (1.0f / 12.0f));
     }
     spring_z(&pop, &popv, 0.0f, 18.0f, 0.3f, dt);
     spring_z(&fa_, &fv_, ft_, 6.0f + 16.0f * sn, 0.35f, dt);
     ray = maxf(0.0f, ray - dt * 1.2f);
-    n = iclamp(24 - (int)(cr * 19.0f), 5, 24);
+    bph += dt * (0.4f + 3.0f * ray);
 
-    halo(n, fz, gl, 1.0f);
-    grid(t, 1.0f);
-    figure(gl, 1.0f);
-    switch (algo) {
-    case 0:                                      /* rays burst out of the halo on a note */
+    grid(1.0f);
+    switch (algo) {                                  /* the extras, behind the ball */
+    case 0:                                      /* rays burst out of the ball on a note */
         if (ray > 0.02f)
             for (i = 0; i < 8; i++) {
-                f32 an = (f32)i * 0.125f + 0.0625f, r0 = 54.0f, r1 = 54.0f + 16.0f * ray;
-                g_line(HX + r0 * cos_turns(an), HYC + r0 * sin_turns(an), HX + r1 * cos_turns(an), HYC + r1 * sin_turns(an), 1.3f, 0.7f * ray * a);
+                f32 an = (f32)i * 0.125f + 0.0625f, r0 = BR + 4.0f, r1 = r0 + 14.0f * ray;
+                g_line(BX + r0 * cos_turns(an), BY + r0 * sin_turns(an), BX + r1 * cos_turns(an), BY + r1 * sin_turns(an), 1.3f, 0.7f * ray * a);
             }
         break;
     case 1:                                      /* vocoder bars */
@@ -284,51 +288,44 @@ static SMALL void change_draw(const Vis *vis)
     case 2:                                      /* rain */
         for (i = 0; i < 14; i++) {
             f32 p = fractf(t * 0.9f + (f32)i * 0.37f), x = fractf((f32)i * 0.618034f) * 240.0f;
+            if ((x - BX) * (x - BX) + (p * 244.0f - BY) * (p * 244.0f - BY) < BR * BR) continue;   /* none over the ball */
             g_line(x, p * 244.0f - 6.0f, x - 3.0f, p * 244.0f + 4.0f, 1.0f, 0.3f * a);
         }
         break;
     case 3:                                      /* a boss bar that loses a segment a note */
-        g_poly((const f32[]){40.0f, 12.0f, 200.0f, 12.0f, 200.0f, 24.0f, 40.0f, 24.0f}, 4, 1, 1.3f, 0.6f * a);
-        for (i = 0; i < 12 - hits % 13; i++) g_rect(43.0f + 13.0f * (f32)i, 15.0f, 11.0f, 6.0f, 0.8f * a);
+        g_poly((const f32[]){40.0f, 4.0f, 200.0f, 4.0f, 200.0f, 16.0f, 40.0f, 16.0f}, 4, 1, 1.3f, 0.6f * a);
+        for (i = 0; i < 12 - hits % 13; i++) g_rect(43.0f + 13.0f * (f32)i, 7.0f, 11.0f, 6.0f, 0.8f * a);
         break;
     case 4: {                                    /* invaders marching in two steps */
         int sp2 = ((int)(t * 2.0f)) & 1;
         for (i = 0; i < 5; i++) {
             f32 x = 50.0f + 28.0f * (f32)i + 6.0f * (f32)sp2;
-            g_rect(x, 16.0f, 12.0f, 6.0f, 0.75f * a);
-            g_rect(x + 2.0f, 12.0f, 8.0f, 4.0f, 0.75f * a);
-            g_rect(x + (sp2 ? 0.0f : 2.0f), 22.0f, 3.0f, 4.0f, 0.75f * a);
-            g_rect(x + (sp2 ? 9.0f : 7.0f), 22.0f, 3.0f, 4.0f, 0.75f * a);
+            g_rect(x, 12.0f, 12.0f, 6.0f, 0.75f * a);
+            g_rect(x + 2.0f, 8.0f, 8.0f, 4.0f, 0.75f * a);
+            g_rect(x + (sp2 ? 0.0f : 2.0f), 18.0f, 3.0f, 4.0f, 0.75f * a);
+            g_rect(x + (sp2 ? 9.0f : 7.0f), 18.0f, 3.0f, 4.0f, 0.75f * a);
         }
         break;
     }
     case 5:                                      /* the bass shocks the floor */
         if (ray > 0.02f) {
             f32 rr = 20.0f + (1.0f - ray) * 110.0f;
-            g_ellipse(HX, 196.0f, rr, rr * 0.25f, 1.5f, 0.8f * ray * a);
+            g_ellipse(BX, 222.0f, rr, rr * 0.2f, 1.5f, 0.8f * ray * a);
         }
         break;
     case 6:                                      /* stars */
         for (i = 0; i < 10; i++) {
-            f32 x = fractf((f32)i * 0.7548777f + 0.1f) * 230.0f + 5.0f, y = 8.0f + fractf((f32)i * 0.5698403f) * 40.0f;
-            g_disc(x, y, 1.0f + (f32)(((int)(t * 2.0f) + i) & 3) * 0.4f, 0.8f * a);
+            f32 x = fractf((f32)i * 0.7548777f + 0.1f) * 230.0f + 5.0f, y = 6.0f + fractf((f32)i * 0.5698403f) * 40.0f;
+            if ((x - BX) * (x - BX) + (y - BY) * (y - BY) > BR * BR)
+                g_disc(x, y, 1.0f + (f32)(((int)(t * 2.0f) + i) & 3) * 0.4f, 0.8f * a);
         }
         break;
-    default:                                     /* the auto-tune staircase: every note snaps to a line */
-        for (i = 0; i < 5; i++) g_line(20.0f, 14.0f + 8.0f * (f32)i, 220.0f, 14.0f + 8.0f * (f32)i, 1.0f, 0.2f * a);
-        {
-            f32 pts[40];
-            for (i = 0; i < 10; i++) {
-                f32 y = 14.0f + 8.0f * (f32)(int)(pc[9 - i] * 4.99f);
-                pts[i * 4] = 20.0f + 20.0f * (f32)i;
-                pts[i * 4 + 1] = y;
-                pts[i * 4 + 2] = 40.0f + 20.0f * (f32)i;
-                pts[i * 4 + 3] = y;
-            }
-            g_poly(pts, 20, 0, 1.6f, 0.85f * a);
-        }
+    default:                                     /* the auto-tune staircase: five steps down the left */
+        for (i = 0; i < 5; i++) g_line(4.0f, 30.0f + 12.0f * (f32)i, 30.0f + 6.0f * (f32)i, 30.0f + 12.0f * (f32)i, 1.4f, (0.3f + 0.12f * (f32)((hits + i) % 5)) * a);
         break;
     }
+    ball(gl, 1.0f);
+    window(gl, fz, cr, t, 1.0f);
 }
 
 const InstDef inst_change = {
