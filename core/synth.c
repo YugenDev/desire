@@ -15,7 +15,7 @@ f32 ks_line[NVOICE][2][KS_LEN] H1_POOL;
 uint32_t eng_rng = 0x2F6E2B1u;
 
 const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_frequency, &inst_vampire, &inst_tunnel,
-                                     &inst_computer, &inst_image, &inst_killing, &inst_angel, &inst_dangerous,
+                                     &inst_computer, &inst_image, &inst_killing, &inst_angel, &inst_currents,
                                      &inst_love, &inst_tv, &inst_floor, &inst_fly, &inst_fear, &inst_change,
                                      &inst_island, &inst_earrings, &inst_organillo, &inst_butterfly, &inst_diablo};
 
@@ -31,7 +31,7 @@ static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the i
     /* IMAGE  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* KILLIN */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* ANGEL  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* DANGERO*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
+    /* CURRENT*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
     /* LOVE   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* TV     */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* FLOOR  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
