@@ -1,5 +1,12 @@
 # Changelog
 
+## desire 0.8.0
+
+DISCOVERY replaces FLOOR in slot 12 and is built on Daft Punk. It has eight algorithms, each rebuilt from a
+documented sound, from "Da Funk" to "Get Lucky" and the TRON: Legacy score. The sources are Wikipedia, Sound On
+Sound and MusicRadar, and the file's header marks what is inferred. Its knobs are CUTOFF, RESO, PUMP and VOCODE.
+The picture is a pyramid of light bars above a scrolling LED strip, with a different scene for each algorithm.
+
 ## desire 0.7.0
 
 CURRENTS replaces DANGEROUS in slot 9 and is built on Tame Impala. Its nine algorithms each rebuild a documented
