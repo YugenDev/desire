@@ -16,7 +16,7 @@ uint32_t eng_rng = 0x2F6E2B1u;
 
 const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_frequency, &inst_vampire, &inst_tunnel,
                                      &inst_computer, &inst_image, &inst_killing, &inst_angel, &inst_currents,
-                                     &inst_love, &inst_tv, &inst_floor, &inst_fly, &inst_fear, &inst_change,
+                                     &inst_love, &inst_tv, &inst_discovery, &inst_fly, &inst_fear, &inst_change,
                                      &inst_island, &inst_earrings, &inst_organillo, &inst_butterfly, &inst_diablo};
 
 /* Each algorithm against the rest, so that turning the encoder through the instruments is not a ride on
@@ -34,7 +34,7 @@ static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the i
     /* CURRENT*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
     /* LOVE   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* TV     */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* FLOOR  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* DISCOVE*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* FLY    */ {1.289f, 1.915f, 0.947f, 1.125f, 1.957f, 1.837f, 0.947f, 0.776f, 0.000f},
     /* FEAR   */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* CHANGE */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},

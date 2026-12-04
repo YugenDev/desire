@@ -243,7 +243,7 @@ typedef struct InstDef {
 } InstDef;
 
 extern const InstDef inst_computer, inst_image, inst_killing, inst_angel, inst_currents, inst_love, inst_tv, inst_tunnel, inst_vampire,
-                     inst_floor, inst_fly, inst_believe, inst_pretty, inst_frequency, inst_fear, inst_change,
+                     inst_discovery, inst_fly, inst_believe, inst_pretty, inst_frequency, inst_fear, inst_change,
                      inst_island, inst_earrings, inst_organillo, inst_butterfly, inst_diablo;
 extern const InstDef *const insts[NINST];
 /* how many algorithms an instrument has: eight, or nine where it names a ninth */
