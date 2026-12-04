@@ -1,39 +1,60 @@
-/* COMPUTER: inspired by Ninajirachi, "I Love My Computer" (2025). Made in Ableton: EDM, trance, complextro, hardstyle,
- * bloghouse and hyperpop. One voice chain for every algorithm: supersaw chords with a sidechain pump on the beat, crunchy
- * distorted bass, chopped and warped pitched vocal chops (a stepped formant band and pitch), a sped-up PC-Music bubble
- * ("iPod Touch"), a trance freefall ("Infohazard"), a dubstep wall ("CSIRAC"), and maximalism into industrial noise
- * ("Battery Death"). The picture is the cover: her own room, a cluttered desk with CRTs, cables, game cartridges, a
- * keyboard, a cat on a monitor, a battery and a progress bar. A hidden thing is ported from PIP's slot: eight notes
- * rising, in a run, and one up. The ink is a CRT monitor's cool blue-white glow.
+/* COMPUTER: Ninajirachi, "I Love My Computer" (2025). Every algorithm is a piece of the gear she is documented to use,
+ * named after a track. Gear and confidence (research L21, T45):
+ *   Ableton Live stock Wavetable, Operator and Simpler; FabFilter Pro-L 2; iPhone Voice Memos as a vocal mic and for
+ *     sampling ("the gear behind I Love My Computer", MusicTech: search summary only, page not read)
+ *   Ableton Wavetable, Auto Pan, Auto Filter and Xfer Serum on "F*ck My Computer" (Mix with the Masters: search summary)
+ *   Sonic Charge Synplant as her softsynth pick (podcast show notes: inference)
+ *   Universal Audio Apollo Twin (Equipboard citing a podcast: not emulated, it is an interface)
+ *   "I can manipulate my own voice and make it sound like anything" (Bandcamp Daily, her words).
+ * That these plugins made each track's sound is inference: the sources name the gear, not the patches. The picture is the
+ * cover, her room: CRTs, cables, cartridges, keyboard, a cat on a monitor, a battery and a progress bar. A hidden thing is
+ * ported from PIP's slot: eight notes rising, in a run, and one up. The ink is a CRT's cool blue-white glow.
  *
- *   K1 PUMP    sidechain duck on the beat                the right screen pulses with it
- *   K2 CRUNCH  drive, and bit-crush where noise rules     the left screen turns to big pixels
- *   K3 CHOP    stuttering gate, warped pitch, formant     the picture is cut into more pieces
- *   K4 SHINE   supersaw spread, brightness, sparkle       a brighter glow around the screens
+ *   IPOD     Operator: 3-op FM chain plus a ratio-2 carrier, sped-up bubble (the track name is inference)
+ *   SING     Simpler: voice slices re-pitched per chop, two vowel formants jump per slice ("manipulate my voice")
+ *   INFOHAZ  Wavetable: five-voice style unison saws morphing to a pulse as the table position scans, freefall dive
+ *   CSIRAC   Serum: reese (two detuned saws and a sub), hard-sync warp, Auto Filter LFO growl
+ *   BATTERY  Serum: noise oscillator and bend warp (phase distortion), crushed
+ *   DELETE   Simpler on a Voice Memos mic: sliced, retriggered, stepped pitch, sample-rate reduced, band-limited
+ *   LONDON   Wavetable: pulse width scan and sub, Auto Filter wobble at the tempo, bloghouse bass
+ *   ILOVEMY  Wavetable: five-saw hyperpop supersaw and an octave sparkle
+ * Every note is slightly mutated (Synplant): a seeded random for pitch, FM or detune ratio and filter cutoff. The last
+ * stage is Pro-L 2's idea: a soft-knee brickwall at 0.92. Auto Pan is the gate, a sidechain duck is the pump.
+ *
+ *   K1 PUMP    sidechain duck on the beat (a sidechain is how the genre sounds)   the right screen pulses with it
+ *   K2 CRUNCH  drive into the limiter, warp amount (sync, bend, FM) and crush     the left screen turns to big pixels
+ *   K3 CHOP    Auto Pan gate, Simpler chop rate and re-pitch, Auto Filter depth   the picture is cut into more pieces
+ *   K4 SHINE   unison spread, FM index, filter opening and sparkle                a brighter glow around the screens
  */
 #include "internal.h"
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
 typedef struct CAlgo {
-    f32 w, sw, sq, sb, fm, rat, nz;              /* sine, saw (a pair of detuned ones more), pulse, sub, FM and its ratio, noise */
     f32 oct, cut, env, fe, q, drv;               /* octave; low-pass Hz, its envelope in octaves and rate; Q; drive */
-    f32 dec, sc, scr, wob, fv;                   /* amp decay s (0 = held); pitch scoop st and rate; cutoff wobble oct; formant jump oct */
-    f32 pd, gd, gr, cr;                          /* pump beats per duck; gate depth, Hz; crush */
+    f32 dec, sc, scr, wob, lr;                   /* amp decay s (0 = held); pitch scoop st and rate; Auto Filter oct and cycles per beat */
+    f32 pd, gd, gr, cr, rp;                      /* pump beats per duck; gate depth, Hz; crush; Simpler re-pitch st */
 } CAlgo;
 
 static const CAlgo CA[NALGO] = {
-    {0.7f, 0, 0, 0, 1.0f, 3.0f, 0, 1, 9000.0f, 0, 0, 0.7f, 0.3f, 0.30f, 7.0f, 25.0f, 0, 0.6f, 1, 0.5f, 8.0f, 0},        /* IPOD */
-    {0, 1.0f, 0, 0.4f, 0, 0, 0, 0, 3500.0f, 2.5f, 4.0f, 1.0f, 0.3f, 0, 0, 0, 0.3f, 0.6f, 1, 0.3f, 4.0f, 0},            /* SING */
-    {0, 0.9f, 0.3f, 0, 0, 0, 0, 0, 2500.0f, 3.0f, 0.8f, 2.2f, 0.8f, 0, 24.0f, 0.9f, 0, 0.6f, 2, 0.4f, 6.0f, 0},        /* INFOHAZ */
-    {0, 0.8f, 0.6f, 0.7f, 0, 0, 0, -1, 500.0f, 4.0f, 2.0f, 3.0f, 2.5f, 0, 0, 0, 1.5f, 0.6f, 2, 0.8f, 4.0f, 0},         /* CSIRAC */
-    {0, 0.6f, 0, 0, 0, 0, 0.8f, 0, 7000.0f, 0, 0, 1.2f, 3.0f, 0.5f, 0, 0, 0.3f, 0.6f, 1, 0.6f, 11.0f, 1.0f},           /* BATTERY */
-    {0, 0.8f, 0.3f, 0, 0, 0, 0, 0, 1800.0f, 1.0f, 6.0f, 4.0f, 0.4f, 0, 0, 0, 0, 2.0f, 1, 0.7f, 9.0f, 0},               /* DELETE */
-    {0, 0.7f, 0.5f, 0.8f, 0, 0, 0, -1, 320.0f, 4.0f, 10.0f, 2.6f, 2.2f, 0.6f, 0, 0, 0.5f, 0.6f, 1, 0.5f, 6.0f, 0},     /* LONDON */
-    {0, 0.5f, 0.6f, 0, 0, 0, 0, 1, 6000.0f, 1.5f, 8.0f, 1.2f, 1.0f, 0.5f, -3.0f, 20.0f, 0, 0.6f, 1, 0.6f, 12.0f, 0.3f}, /* ILOVEMY */
+    {1, 9000.0f, 0, 0, 0.7f, 0.3f, 0.30f, 7.0f, 25.0f, 0.3f, 2.0f, 1, 0.5f, 8.0f, 0, 0.3f},       /* IPOD */
+    {0, 3500.0f, 2.5f, 4.0f, 1.0f, 0.3f, 0, 0, 0, 0.8f, 0.5f, 1, 0.3f, 4.0f, 0, 12.0f},           /* SING */
+    {0, 2500.0f, 3.0f, 0.8f, 2.2f, 0.8f, 0, 24.0f, 0.9f, 0.6f, 0.5f, 2, 0.4f, 6.0f, 0, 0},        /* INFOHAZ */
+    {-1, 500.0f, 4.0f, 2.0f, 3.0f, 2.5f, 0, 0, 0, 1.5f, 2.0f, 2, 0.8f, 4.0f, 0, 0},               /* CSIRAC */
+    {0, 7000.0f, 0, 0, 1.2f, 3.0f, 0.5f, 0, 0, 0.5f, 1.0f, 1, 0.6f, 11.0f, 1.0f, 0},              /* BATTERY */
+    {0, 1800.0f, 1.0f, 6.0f, 4.0f, 0.4f, 0, 0, 0, 0.4f, 0.5f, 1, 0.7f, 9.0f, 0.6f, 14.0f},        /* DELETE */
+    {-1, 320.0f, 4.0f, 10.0f, 2.6f, 2.2f, 0.6f, 0, 0, 1.8f, 2.0f, 1, 0.5f, 6.0f, 0, 0},           /* LONDON */
+    {1, 6000.0f, 1.5f, 8.0f, 1.2f, 1.0f, 0.5f, -3.0f, 20.0f, 0.5f, 1.0f, 1, 0.6f, 12.0f, 0.3f, 5.0f}, /* ILOVEMY */
 };
 
 static void computer_block(const Blk *b) { (void)b; }
+
+static f32 step_r(uint32_t seed, int32_t k)      /* one stable random 0..1 per step (a chop, or a mutation) */
+{
+    uint32_t h = (uint32_t)k * 2654435761u ^ seed;
+    h = (h ^ (h >> 15)) * 2246822519u;
+    return (f32)((h ^ (h >> 13)) >> 8) * (1.0f / 16777216.0f);
+}
 
 static void computer_note(Voice *v, const Blk *b)
 {
@@ -44,46 +65,53 @@ static void computer_note(Voice *v, const Blk *b)
         int i;
         for (i = 0; i < 6; i++)
             v->ph[i] = 0.0f;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < 14; i++)
             v->s[i] = 0.0f;
     }
-    v->s[3] = 0.75f;                             /* the gate starts open */
+    v->u[1] = v->u[1] * 1664525u + 1013904223u + (uint32_t)v->note;      /* Synplant: each note, a new seed */
+    v->s[10] = step_r(v->u[1], 1001) - 0.5f;                             /* mutation: pitch, ratio, cutoff */
+    v->s[11] = step_r(v->u[1], 1002) - 0.5f;
+    v->s[12] = step_r(v->u[1], 1003) - 0.5f;
 }
 
-static f32 step_r(uint32_t seed, int32_t k)      /* one stable random 0..1 per step of the chop */
+static f32 prol(f32 x)                           /* Pro-L 2: soft knee at 0.7, a brickwall under 0.92 */
 {
-    uint32_t h = (uint32_t)k * 2654435761u ^ seed;
-    h = (h ^ (h >> 15)) * 2246822519u;
-    return (f32)((h ^ (h >> 13)) >> 8) * (1.0f / 16777216.0f);
+    f32 a = absf(x), s = a > 0.7f ? 0.7f + 0.22f * softclip((a - 0.7f) * (1.0f / 0.22f)) : a;
+    return x < 0.0f ? -s : s;
 }
 
 static void computer_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     const CAlgo *a = &CA[b->algo];
+    int al = b->algo, i, hold = 1 + (int)(a->cr * (1.5f + 6.0f * b->k[1]));
     f32 age = v->age, pk = b->k[0], cr = b->k[1], ch = b->k[2], sh = b->k[3], isr = b->isr;
-    f32 rate = 3.0f + 13.0f * ch, cs = age * rate, r1, r2;
+    f32 rate = 3.0f + 13.0f * ch, cs = age * rate, m1 = 1.0f + 0.6f * v->s[11], lf, pos;
     int32_t ci = ifloor(cs);
-    f32 semi, f, f2, f3, fm, idx, am, dam, g, nrm, grate, gdep, fc, det, pp, pr, pdep, fv;
-    int hold = 1 + (int)(a->cr * cr * 7.0f + cr * cr * 1.5f * (a->cr > 0.0f ? 1.0f : 0.0f));
-    Svf sv;
-    int i;
-    r1 = step_r(v->u[1], ci);
-    r2 = step_r(v->u[1] + 77u, ci);
-    semi = v->pitch + b->bend + 12.0f * a->oct + a->sc * exp2fx(-age * a->scr * (a->scr > 10.0f ? 1.0f : 1.0f))
-           + (r1 - 0.5f) * 12.0f * ch;
+    f32 r1 = step_r(v->u[1], ci), r2 = step_r(v->u[1] + 77u, ci), semi, f, f2, f3, idx, am, dam, g, nrm, grate, gdep, fc, det, pp, pr, pdep, rt;
+    Svf sv, fa, fb;
+    if (al == 5 && ci != (int32_t)v->s[13]) {    /* Simpler: each slice retriggers from its start */
+        v->ph[0] = 0.0f;
+        v->s[13] = (f32)ci;
+    }
+    v->s[8] += (f32)n * isr * b->bpm * (1.0f / 60.0f) * a->lr;          /* the Auto Filter / table-scan LFO */
+    v->s[8] -= (f32)ifloor(v->s[8]);
+    lf = tsin(v->s[8]);
+    pos = 0.5f + 0.5f * lf;                      /* the wavetable position */
+    semi = v->pitch + b->bend + 12.0f * a->oct + a->sc * exp2fx(-age * a->scr) + v->s[10] * 0.6f + (r1 - 0.5f) * a->rp * ch;
     f = minf(mtof(semi) * isr, 0.2f);
     det = 0.003f + 0.016f * sh;
     f2 = f * (1.0f + det);
     f3 = f * (1.0f - det);
-    fm = f * a->rat;
-    idx = a->fm * (0.3f + 2.0f * sh) * VEL_FM(v) * (0.25f + 0.75f * exp2fx(-age * 6.0f));
+    idx = (0.3f + 2.0f * sh) * VEL_FM(v) * m1 * (0.25f + 0.75f * exp2fx(-age * 6.0f));
+    rt = 1.0f + 3.0f * pos * (0.3f + 0.7f * cr);                         /* Serum sync ratio */
     am = a->dec > 0.0f ? exp2fx(-age * 1.4427f / a->dec) : 1.0f;
     dam = (a->dec > 0.0f ? exp2fx(-(age + (f32)n * isr) * 1.4427f / a->dec) : 1.0f) - am;
     dam /= (f32)n;
-    fv = a->fv * (0.1f + 1.4f * ch) * (r2 - 0.5f);
-    fc = a->cut * exp2fx(clampf((sh - 0.5f) * 2.5f + fv + a->env * (0.5f + 0.5f * sh) * exp2fx(-age * a->fe * 1.4427f)
-                                + a->wob * tsin(v->s[3]), -3.0f, 4.0f));
+    fc = a->cut * exp2fx(clampf((sh - 0.5f) * 2.5f + v->s[12] + (r2 - 0.5f) * 1.2f * ch * (al == 5 ? 2.0f : 0.5f)
+                                + a->env * (0.5f + 0.5f * sh) * exp2fx(-age * a->fe * 1.4427f) + a->wob * (0.3f + ch) * lf, -3.0f, 4.0f));
     svf_set(&sv, fc, a->q * (0.8f + 0.5f * sh), isr);
+    svf_set(&fa, 300.0f + 500.0f * r2, 6.0f, isr);                      /* the slice's two vowel formants */
+    svf_set(&fb, 900.0f + 1700.0f * step_r(v->u[1], ci + 55), 7.0f, isr);
     g = 1.0f + a->drv * 0.6f + 7.0f * cr * cr + 2.0f * cr;
     nrm = 1.0f / (1.0f + 0.45f * (g - 1.0f));
     grate = a->gr * (0.6f + 0.8f * ch) * isr;
@@ -92,39 +120,79 @@ static void computer_render(Voice *v, const Blk *b, f32 *out, int n)
     pp = fractf(age * pr * (f32)(1.0f / isr));
     pdep = 0.9f * pk;
     for (i = 0; i < n; i++) {
-        f32 x = 0.0f, lp, bp, y, gate, pump;
-        if (a->w > 0.0f) x += a->w * tsin(v->ph[0]);
-        if (a->sw > 0.0f) x += a->sw * 0.42f * (saw_bl(v->ph[0], f) + 0.7f * saw_bl(v->ph[1], f2) + 0.7f * saw_bl(v->ph[2], f3));
-        if (a->sq > 0.0f) x += a->sq * 0.5f * pulse_bl(v->ph[0], f, 0.5f);
-        if (a->sb > 0.0f) x += a->sb * tsin(v->ph[3]);
-        if (a->fm > 0.0f) x += tsin(v->ph[0] + idx * tsin(v->ph[4]));
-        if (a->nz > 0.0f) x += a->nz * noise_s(&v->u[0]) * 0.6f;
-        SVF_TICK(sv, v->s, softclip(x * g) * nrm, lp, bp);
-        y = lp + bp * ch * 0.45f + sh * 0.25f * tsin(v->ph[5]);
-        if (hold > 1) {                          /* crush: sample and hold */
-            if (v->s[4] <= 0.0f) {
-                v->s[5] = y;
-                v->s[4] = (f32)hold;
-            }
-            v->s[4] -= 1.0f;
-            y = v->s[5];
+        f32 x, lp, bp, y, gate, pump, l1, b1, b2;
+        switch (al) {
+        case 0:                                  /* Operator: op3 -> op2 -> op1 and a second carrier */
+            x = tsin(v->ph[2]);
+            x = 0.55f * tsin(v->ph[0] + idx * tsin(v->ph[1] + 0.5f * idx * x)) + 0.3f * tsin(v->ph[3] + 0.6f * idx * x);
+            v->ph[1] += f * 2.0f * m1;  v->ph[2] += f * 3.5f * m1;  v->ph[3] += f * 2.0f;
+            break;
+        case 1:                                  /* Simpler: a buzzy source, filtered below into vowels */
+            x = 0.45f * (saw_bl(v->ph[0], f) + 0.7f * saw_bl(v->ph[1], f2) + 0.7f * saw_bl(v->ph[2], f3));
+            break;
+        case 2:                                  /* Wavetable: unison saws to pulse along the position */
+            x = (1.0f - pos) * 0.42f * (saw_bl(v->ph[0], f) + 0.7f * saw_bl(v->ph[1], f2) + 0.7f * saw_bl(v->ph[2], f3))
+                + pos * 0.5f * pulse_bl(v->ph[0], f, 0.5f - 0.35f * pos);
+            break;
+        case 3:                                  /* Serum: reese, hard-synced slave, sub */
+            x = 0.35f * (saw_bl(v->ph[0], f) + saw_bl(v->ph[1], f2)) + 0.4f * saw_bl(v->ph[2], minf(f * rt, 0.45f)) + 0.5f * tsin(v->ph[3]);
+            v->ph[3] += f * 0.5f;
+            break;
+        case 4: {                                /* Serum: bend warp (phase distortion) and the noise oscillator */
+            f32 u = v->ph[0], wp = 0.3f + 0.6f * sh;
+            u = u + (u * u * u - u) * wp;
+            x = 0.6f * (2.0f * u - 1.0f) + 0.5f * noise_s(&v->u[0]);
+            break;
         }
-        gate = 1.0f - gdep * sat(0.5f + 1.5f * tsin(v->s[6]));
-        v->s[6] += grate;
-        if (v->s[6] >= 1.0f) v->s[6] -= 1.0f;
-        v->s[3] = v->s[3];
+        case 5:                                  /* Simpler slices on a phone mic: saw and pulse, chopped */
+            x = 0.5f * (saw_bl(v->ph[0], f) + 0.6f * pulse_bl(v->ph[1], f2, 0.5f)) * (1.0f - 0.6f * fractf(cs + (f32)i * rate * isr));
+            break;
+        case 6:                                  /* Wavetable: pulse width scan, saw and a sub */
+            x = 0.5f * pulse_bl(v->ph[0], f, 0.5f - 0.35f * pos) + 0.35f * saw_bl(v->ph[1], f2) + 0.6f * tsin(v->ph[3]);
+            v->ph[3] += f * 0.5f;
+            break;
+        default:                                 /* Wavetable: five detuned saws and an octave sparkle */
+            x = 0.3f * (saw_bl(v->ph[0], f) + 0.7f * saw_bl(v->ph[1], f2) + 0.7f * saw_bl(v->ph[2], f3)
+                        + 0.5f * saw_bl(v->ph[4], f * (1.0f + 2.0f * det)) + 0.5f * saw_bl(v->ph[5], f * (1.0f - 2.3f * det)))
+                + sh * 0.1f * tsin(v->ph[3]);
+            v->ph[3] += f * 2.0f;
+            v->ph[4] = fractf(v->ph[4] + f * (1.0f + 2.0f * det));  v->ph[5] = fractf(v->ph[5] + f * (1.0f - 2.3f * det));
+            break;
+        }
+        x = softclip(x * g) * nrm;
+        SVF_TICK(sv, v->s, x, lp, bp);
+        if (al == 1) {                           /* the two formants */
+            SVF_TICK(fa, (v->s + 2), x, l1, b1);
+            SVF_TICK(fb, (v->s + 4), x, l1, b2);
+            y = 0.3f * lp + 2.7f * (fa.k * b1 + 0.7f * fb.k * b2);
+        } else
+            y = lp + bp * ch * 0.45f + sh * 0.08f * tsin(v->ph[0] * 2.0f);
+        if (hold > 1) {                          /* crush: sample and hold */
+            if (v->s[6] <= 0.0f) {
+                v->s[7] = y;
+                v->s[6] = (f32)hold;
+            }
+            v->s[6] -= 1.0f;
+            y = v->s[7];
+        }
+        gate = 1.0f - gdep * sat(0.5f + 1.5f * tsin(v->s[9]));      /* Auto Pan, as a gate */
+        v->s[9] += grate;
+        if (v->s[9] >= 1.0f) v->s[9] -= 1.0f;
         pump = 1.0f - pdep * (1.0f - smooth01(pp * 3.5f));
         pp += pr;
         if (pp >= 1.0f) pp -= 1.0f;
-        out[i] = y * gate * pump * am * 0.55f;
+        out[i] = prol(y * gate * pump * am * 0.55f);
         am += dam;
         v->ph[0] += f;  if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
         v->ph[1] += f2;  if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
-        v->ph[2] += f3;  if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
-        v->ph[3] += f * 0.5f;  if (v->ph[3] >= 1.0f) v->ph[3] -= 1.0f;
-        v->ph[4] += fm;  if (v->ph[4] >= 1.0f) v->ph[4] -= 1.0f;
-        v->ph[5] += f * 2.0f;  if (v->ph[5] >= 1.0f) v->ph[5] -= 1.0f;
+        v->ph[2] += (al == 0 ? 0.0f : (al == 3 ? f * rt : f3));
+        if (al == 3 && v->ph[0] < f) v->ph[2] = 0.0f;                    /* hard sync */
+        if (al != 0) {
+            if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
+        }
     }
+    for (i = 0; i < 6; i++)
+        v->ph[i] -= (f32)ifloor(v->ph[i]);
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
