@@ -134,7 +134,9 @@ static APART void bloom(const Heart *h, f32 size, f32 a)
 {
     int j;
     for (j = 0; j < 3; j++) {
-        f32 sc = size * (0.4f + 0.3f * (f32)j) * ease_out((h->age - 0.13f * (f32)j) * 0.9f);
+        f32 ag = h->age - 0.13f * (f32)j, sc;
+        ag -= fractf(ag * 6.0f) * (1.0f / 6.0f);          /* the bloom steps, not slides */
+        sc = size * (0.4f + 0.3f * (f32)j) * ease_out(ag * 0.9f);
         if (sc > 1.5f) heart(h->x, h->y, sc, 1.3f, a);
     }
 }
@@ -143,7 +145,7 @@ static SMALL void love_draw(const Vis *vis)
 {
     const LScene *s = &LS[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
     f32 dt = vis->dt, t = vis->t, lv = sat(vis->level * 2.5f), vb = vis->k[1], wm = vis->k[2], ar = vis->k[3];
-    f32 fade = 0.25f + 0.75f * absf(2.0f * vis->algo_t - 1.0f), pn, hx, hy, size = 16.0f + 18.0f * wm;
+    f32 tq, lq, fade = 0.25f + 0.75f * absf(2.0f * vis->algo_t - 1.0f), pn, hx, hy, size = 16.0f + 18.0f * wm;
     int i, j, nr;
 
     if (vis->fresh) {
@@ -170,10 +172,14 @@ static SMALL void love_draw(const Vis *vis)
     }
     spring_z(&hp, &hpv, vis->last_pitch > 30.0f ? vis->last_pitch : 60.0f, 7.0f, 0.5f, dt);
     pn = sat((hp - 36.0f) * (1.0f / 48.0f));
+    pn -= fractf(pn * 24.0f) * (1.0f / 24.0f);
+    tq = t - fractf(t * 8.0f) * 0.125f;               /* slow motion in steps */
     hx = 232.0f - 52.0f * pn;
-    hy = 118.0f + 3.0f * sin_turns(t * 0.9f) + (2.0f + 6.0f * vb) * lv * sin_turns(t * 5.5f);
+    hy = 118.0f + 3.0f * sin_turns(tq * 0.9f) + (2.0f + 6.0f * vb) * lv * sin_turns(tq * 5.5f);
+    lq = lv - fractf(lv * 4.0f) * 0.25f;
 
-    g_dim(fade);
+    fade -= fractf(fade * 3.0f) * (1.0f / 3.0f);   /* the cross-fade in three steps */
+    g_dim(fade < 0.25f ? 0.25f : fade);
     for (i = 0; i < s->stars; i++)               /* purple sky: stars that stay put */
         g_disc((f32)((i * 97 + 13) % 236 + 2), (f32)((i * 53 + 7) % 120 + 4), 0.8f, 0.25f + 0.12f * (f32)(i % 4));
     if (s->sun) {                                /* the red sun, rising behind nested hearts */
@@ -205,10 +211,11 @@ static SMALL void love_draw(const Vis *vis)
     g_ellipse(66.0f, 150.0f, 11.0f, 15.0f, 1.8f, 0.9f);
 
     /* waves out of the rod, louder with the sound; AIR sends more of them */
-    nr = (s->rings + 1) / 2 + (int)(ar * 2.0f + 0.5f);
+    nr = (s->rings + 1) / 2 + (int)(ar * 1.5f + 0.5f);
     for (i = 0; i < nr; i++) {
-        f32 u = fractf(t * 0.45f + (f32)i / (f32)nr);
-        g_arc(AX, AY, 6.0f + u * 62.0f, 0.3f, 0.7f, 1.3f, (1.0f - u) * clampf(0.12f + 1.5f * lv, 0.0f, 0.7f));
+        f32 u = fractf(tq * 0.45f + (f32)i / (f32)nr);
+        u -= fractf(u * 6.0f) * (1.0f / 6.0f);
+        g_arc(AX, AY, 6.0f + u * 62.0f, 0.3f, 0.7f, 1.3f, (1.0f - u) * clampf(0.12f + 1.5f * lq, 0.0f, 0.7f));
     }
 
     /* the hand: its distance from the rod is the pitch */
@@ -221,7 +228,7 @@ static SMALL void love_draw(const Vis *vis)
     g_line(hx, hy - 3.0f, hx - 3.0f, hy - 13.0f, 2.6f, 0.9f);
     if (s->halo) {                               /* HALO: small hearts circle the hand */
         for (i = 0; i < 6; i++) {
-            f32 an = (f32)i / 6.0f + t * 0.06f;
+            f32 an = (f32)i / 6.0f + tq * 0.06f;
             heart(hx - 4.0f + 24.0f * cos_turns(an), hy + 24.0f * sin_turns(an), 4.5f, 1.1f, 0.7f);
         }
         g_ring(hx - 4.0f, hy, 32.0f, 1.1f, 0.35f);
@@ -236,6 +243,7 @@ static SMALL void love_draw(const Vis *vis)
         h->y += h->vy * dt;
         if (h->age > 2.6f) { h->a = 0.0f; continue; }
         k = h->a * sat((2.6f - h->age) * 1.6f);
+        k -= fractf(k * 6.0f) * (1.0f / 6.0f);
         bloom(h, size, k);
         if (s->kal) {                            /* the mirror */
             Heart m = *h;
