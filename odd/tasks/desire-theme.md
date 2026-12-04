@@ -75,10 +75,10 @@ New instruments (S2), appended after PLUNK:
 - T50 [S16] delegated (explorer): gear research for DECIDE and BAÑO MARÍA — status: done (L23)
 - T51..T52 [S16] delegated (writers): CHANGE and DIABLO sound — status: done, d47211c + DIABLO commit; suite exit 0 (stems 8%), bench in budget, docs; 0.5.0 built (image 342488 B, SRAM free 38504 B), installed 2026-12-04, device reports FM-1_214000500
 
-- T53 [S17a] inline: KILLING click knob — status: running
-- T54 [S17b] inline: FLY GATE silent — status: pending
-- T55 [S17c] delegated (explorer): MJ discography research — status: running
-- T56 [S17c] delegated (writer, context backstop): DANGEROUS rework — status: pending
+- T53 [S17a] inline: KILLING click knob — status: done, 068452c (TICK scales the click from 0; default unchanged; knobs, eggs, volume green)
+- T54 [S17b] inline: FLY GATE silent — status: closed, no change: user reports it sounds now (L26); not reproduced on the host (sounds at every knob extreme, low/high keys, short taps, after 2 h uptime; draw cost like the other algorithms); asked the user how it fails
+- T55 [S17c] delegated (explorer): MJ discography research — status: done (L25; references in the scratchpad's mj.md, Sound On Sound, MusicRadar, Wikipedia)
+- T56 [S17c] delegated (writer, context backstop): DANGEROUS rework — status: done, 2b770ef; suite exit 0 (stems 7%), bench avg 12161 B/frame, draw avg 0.035 ms
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
@@ -105,3 +105,6 @@ New instruments (S2), appended after PLUNK:
 - L22 (2026-12-04, user): "Al final haz lo mismo con change y diablo"
 - L23: DECIDE gear from Sound On Sound's interview with Adam Thein (verified); BAÑO MARÍA has no documented gear after two passes, so its producer's general rig is used and labelled as such.
 - L24 (2026-12-04, user): "Cuando termines y instales la nueva version en mi dispositivo quiero que empieces a trabajar en otras cosas: En Killing quiero que el click de reloj que se llega a escuchar con cada nota que se toca sea configurable desde alguno de los knobs, en el instrumento fly el preset de Gate no suena, tambien quiero que a Dangerous le hagas un rework visual y sonoro mas basado en toda la discografia de michael jackson y no solo en ese album, pero haz referencias precisas y detalladas tanto a nivel de sonido como visual"
+- L25: MJ research: Billie Jean (Swedien's dead kit, CS-80 chords, Minimoog doubling, Emulator I voice, light-up tiles), Thriller (ARP 2600 bass, Jupiter-8 + CS-80 pads, LinnDrum LM-1, doors and howls), Beat It (Synclavier II 'Phased Gong'), Smooth Criminal (Synclavier, Holophonic heartbeat, 45-degree lean), Dangerous (Emulator III loops, new jack swing), Scream (noise intro, sub, B&W spaceship set), HIStory statue, Bad subway; unverified: clavinet, bottles, toaster, gold palette.
+- L26 (2026-12-04, user): "Ahora si suena por alguna razon" (FLY GATE). Not reproduced on the host either; no code change.
+- L27: 0.6.0 built (image 347736 B, SRAM free 38440 B) with DANGEROUS's rework and KILLING's TICK fix; installed 2026-12-04, device reports FM-1_214000600.
