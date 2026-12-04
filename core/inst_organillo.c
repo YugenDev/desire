@@ -1,16 +1,28 @@
-/* ORGANILLO: inspired by LATIN MAFIA, "TODOS LOS DIAS TODO EL DIA" (2024); the algorithms are named after its tracks. The record starts from a distorted sample of
- * a Mexico City street organ (organillo) and turns it into angsty punk with garage production ("Siento que merezco
- * mas"), piano-backed trap ("Nunca he sido honesto"), a sudden rumbling synth ("Vivo si me exiges") and peaceful
- * harmonies ("Me estoy cayendo"); pop, R&B, Latin trap. The sound: two ranks of reed pipes that never agree on pitch
- * (a fresh out-of-tune offset every note), a bellows that runs short of wind and wheezes, a tinny small-speaker band,
- * and the sample's distortion (sample-rate reduction, bit crush, clip), under which sit an 808 and, per algorithm, a
- * piano and stacked harmony pipes. The picture is the cover: an overhead view of a crowd in the street (anonymous
- * heads and shoulders in rings) round the organ cart, its bellows, a row of pipes and its crank.
+/* ORGANILLO: inspired by LATIN MAFIA, "TODOS LOS DIAS TODO EL DIA" (2024). The algorithms are named after its tracks.
  *
- *   K1 WHEEZE  how far the bellows runs short           pitch sags, tone dulls; the bellows folds open wider
- *   K2 DETUNE  how out of tune the pipes are            pipes and crowd drift out of line
- *   K3 GRIT    sample crush and distortion              the crowd snaps to a coarser grid
- *   K4 808     the bass under the organ                 rings roll out of the cart and push the crowd
+ * No synth, DAW or plugin of the band is documented anywhere (searched), so none is imitated and no gear is named.
+ * What is documented for the album, and what each algorithm emulates (Rolling Stone en Espanol, Wikipedia, LA Times):
+ *   - "Siento que merezco mas" defined the album's sound; it carries a sample of a Mexico City street organ
+ *     (organillo), distorted (Wikipedia; one fan page also says it): MEREZCO, a sampled barrel organ, resampled,
+ *     crushed, clipped and slightly time-stretched (grains that repeat and slide).
+ *   - Mike (Miguel Angel) de la Rosa produced, and bought a steel drum in Los Angeles, heard at the end of "y como te
+ *     digo que": COMODIG, a modal steel pan (tuned 1:2:3 modes, inharmonic upper modes, mallet knock; the partial
+ *     ratios are general pan acoustics, not album data).
+ *   - Milton sampled bathroom soap from a bar's restroom for "me estoy cayendo": CAYENDO, a foley slap and squeak
+ *     looped as a pitched sampler instrument (a resonator tuned to the key rings the noise burst).
+ *   - Piano-backed trap, "Nunca he sido honesto": HONESTO, a piano with a pitch-dropping 808 under it.
+ *   - A sudden rumbling synth, "Vivo si me exiges" (LA Times): EXIGES, detuned saws an octave down, noise-shaken,
+ *     whose filter opens suddenly.
+ *   - Peaceful harmonies, "Me estoy cayendo": SENTADO, a soft stack of pipes in a major chord.
+ *   - Pop, R&B, Latin trap, garage production: VEN is the organ chopped by a trap gate over a rising 808, RUIDO a
+ *     garage wall of organ, hiss and bit crush. These two track names carry inferred rebuilds, not documented sounds.
+ * The picture is the cover: an overhead view of a crowd round the organ cart, its bellows, pipes and crank; a steel
+ * drum outline (COMODIG) and soap bubbles (CAYENDO) show the source.
+ *
+ *   K1 WARP   the sample's varispeed: wobble and sag of pitch, grain slide    the bellows folds open wider
+ *   K2 BODY   tone: low-pass of the whole, and how long the modes ring        the crowd's idle sway
+ *   K3 GRIT   sample-rate and bit crush, drive                               the crowd snaps to a coarser grid
+ *   K4 808    level of the bass under the sample                             rings roll out of the cart
  */
 #include "internal.h"
 #include "dsp.h"
@@ -19,91 +31,140 @@ static f32 flr(f32 x) { return (f32)ifloor(x); }
 
 /* ---- sound ------------------------------------------------------------------------------ */
 typedef struct OAlgo {
-    f32 org, duty;                               /* organ level, reed pulse width */
-    f32 oct;                                     /* the 4' rank's level */
-    f32 hl, h1, h2;                              /* harmony pipes: level, their semitones above the note */
-    f32 lp;                                      /* low-pass of the whole (Hz) */
-    f32 pno, pdk;                                /* piano level, its decay (octaves a second) */
+    f32 duty, oct;                               /* reed pulse width, the 4' rank's level */
+    f32 hp, lp;                                  /* high-pass, low-pass (Hz) */
+    f32 drv, cr, lv;                             /* drive, base sample-rate reduction, base levels of the bit depth */
     f32 sub, sdk, spd;                           /* 808: level, decay (0: held), pitch drop in semitones */
-    f32 rum;                                     /* second, beating sub and a slow noise on it (rumble) */
-    f32 wz, dt;                                  /* wheeze depth, out-of-tune range in semitones */
-    f32 cr, drive, gain;                         /* base sample-rate reduction, drive */
+    f32 wz, dt;                                  /* WARP depth in semitones, random out-of-tune range in semitones */
+    f32 nz, st, gh, gain;                        /* noise, grain slide (turns), grain rate (Hz), level */
 } OAlgo;
 
 static const OAlgo OA[8] = {
-    {1.00f, 0.35f, 0.35f, 0.0f, 0.0f, 0.0f, 3500.0f, 0.0f, 0.0f, 0.55f, 6.0f, 7.0f, 0.0f, 0.60f, 0.55f, 0.3f, 1.6f, 1.00f},   /* SENTADO */
-    {0.85f, 0.25f, 0.60f, 0.5f, 7.0f, 12.0f, 6000.0f, 0.0f, 0.0f, 0.45f, 4.0f, 4.0f, 0.0f, 0.45f, 0.80f, 1.5f, 4.0f, 0.80f}, /* MEREZCO */
-    {0.45f, 0.40f, 0.20f, 0.0f, 0.0f, 0.0f, 3000.0f, 0.90f, 3.0f, 0.95f, 3.0f, 12.0f, 0.0f, 0.50f, 0.35f, 0.2f, 1.4f, 0.90f}, /* HONESTO */
-    {0.30f, 0.45f, 0.10f, 0.0f, 0.0f, 0.0f, 1100.0f, 0.0f, 0.0f, 0.95f, 0.0f, 0.0f, 0.90f, 0.70f, 0.30f, 0.2f, 2.8f, 0.85f}, /* EXIGES */
-    {0.80f, 0.40f, 0.30f, 0.8f, 4.0f, 7.0f, 2600.0f, 0.0f, 0.0f, 0.30f, 5.0f, 3.0f, 0.0f, 0.60f, 0.30f, 0.0f, 1.0f, 1.00f}, /* CAYENDO */
-    {0.95f, 0.30f, 0.35f, 0.0f, 0.0f, 0.0f, 2200.0f, 0.0f, 0.0f, 0.40f, 5.0f, 5.0f, 0.0f, 1.00f, 0.80f, 0.8f, 1.8f, 1.05f},   /* RUIDO */
-    {0.55f, 0.25f, 0.25f, 0.0f, 0.0f, 0.0f, 4500.0f, 0.55f, 6.0f, 0.80f, 5.0f, 9.0f, 0.0f, 0.50f, 0.40f, 0.5f, 1.8f, 0.90f}, /* VEN */
-    {0.75f, 0.40f, 0.30f, 0.6f, 3.0f, 7.0f, 1700.0f, 0.30f, 2.0f, 0.60f, 4.0f, 5.0f, 0.0f, 0.55f, 0.45f, 0.4f, 2.2f, 0.95f}, /* HACER */
+    {0.5f, 0.0f, 120.0f, 3200.0f, 1.0f, 0.15f, 600.0f, 0.35f, 2.5f, 0.0f, 1.2f, 0.15f, 0.03f, 0.0f, 0.0f, 1.17f},  /* SENTADO */
+    {0.3f, 0.6f, 280.0f, 5000.0f, 3.2f, 1.2f, 90.0f, 0.8f, 3.0f, 6.0f, 4.0f, 0.6f, 0.03f, 0.4f, 11.0f, 0.78f},     /* MEREZCO */
+    {0.5f, 0.0f, 150.0f, 6500.0f, 1.1f, 0.0f, 1500.0f, 0.6f, 1.5f, 3.0f, 1.0f, 0.05f, 0.0f, 0.0f, 0.0f, 1.30f},   /* COMODIG */
+    {0.5f, 0.0f, 80.0f, 3500.0f, 1.2f, 0.1f, 800.0f, 1.1f, 1.1f, 8.0f, 0.6f, 0.08f, 0.0f, 0.0f, 0.0f, 0.65f},     /* HONESTO */
+    {0.5f, 0.0f, 35.0f, 900.0f, 2.4f, 0.3f, 200.0f, 0.8f, 0.0f, 0.0f, 1.0f, 0.1f, 0.0f, 0.0f, 0.0f, 1.24f},       /* EXIGES */
+    {0.5f, 0.0f, 150.0f, 5000.0f, 1.4f, 0.4f, 200.0f, 0.6f, 4.0f, 5.0f, 2.5f, 0.2f, 0.0f, 0.0f, 0.0f, 2.87f},     /* CAYENDO */
+    {0.25f, 0.35f, 220.0f, 4200.0f, 1.8f, 0.6f, 160.0f, 1.0f, 1.4f, 7.0f, 2.5f, 0.3f, 0.03f, 0.25f, 14.0f, 0.92f}, /* VEN */
+    {0.35f, 0.5f, 300.0f, 2400.0f, 3.0f, 2.2f, 60.0f, 0.7f, 6.0f, 4.0f, 3.0f, 0.8f, 0.30f, 0.5f, 7.0f, 0.94f},    /* RUIDO */
 };
+static const f32 PA[2][5] = {{1.0f, 0.7f, 0.6f, 0.35f, 0.2f}, {1.0f, 0.55f, 0.3f, 0.18f, 0.0f}};   /* modes: pan, piano */
+static const f32 PD[2][5] = {{1.4f, 1.4f, 2.4f, 3.6f, 6.0f}, {0.9f, 1.4f, 2.2f, 3.2f, 0.0f}};       /* their decays, octaves a second */
+static const f32 PR[5] = {1.0f, 1.004f, 2.0f, 3.01f, 4.2f};                                         /* the pan's mode ratios */
 
 static void org_block(const Blk *b) { (void)b; }
 
 static void org_note(Voice *v, const Blk *b)
 {
-    int i;
-    (void)b;
+    int i, al = iclamp(b->algo, 0, 7), pi = al == 3;
     if (!v->u[0]) v->u[0] = 0x0A6A1100u + v->idx * 7919u;
     if (!v->u[1]) v->u[1] = 0x5EEDBA55u + v->idx * 104729u;
     if (v->env < 0.001f) {
         for (i = 0; i < 6; i++) v->ph[i] = 0.0f;
-        for (i = 0; i < 10; i++) v->s[i] = 0.0f;
+        for (i = 0; i < 14; i++) v->s[i] = 0.0f;
         v->s[5] = v->r2;                         /* where the bellows is in its stroke */
         v->s[6] = 1.0f;
+        v->ph[1] = v->r1;
+        if (al == 2 || pi)
+            for (i = 0; i < 5; i++) v->s[8 + i] = PA[pi][i];
+        if (al == 2 || pi) v->s[13] = 1.0f;      /* the mallet's, the hammer's knock */
+        if (al == 5) v->s[12] = 1.0f;            /* the slap */
     }
 }
 
 static void org_render(Voice *v, const Blk *b, f32 *out, int n)
 {
-    const OAlgo *a = &OA[iclamp(b->algo, 0, 7)];
-    f32 wz = b->k[0], dt = b->k[1], gr = b->k[2], lo = b->k[3];
+    int al = iclamp(b->algo, 0, 7), pi = al == 3, i, j;
+    const OAlgo *a = &OA[al];
+    f32 wz = b->k[0], bd = b->k[1], gr = b->k[2], lo = b->k[3];
     f32 t = v->age, isr = b->isr, base = v->pitch + b->bend;
-    f32 press = 0.5f + 0.5f * tsin(v->s[5]), starved = (1.0f - press) * wz * a->wz;
-    f32 g0 = v->s[6], g1 = 1.0f - 0.6f * starved, dg = (g1 - g0) * (1.0f / (f32)n);
-    f32 nt = base + (v->r1 - 0.5f) * 2.0f * dt * a->dt - 0.6f * starved;      /* out of tune, and sagging */
-    f32 dd = 1.0f + 0.002f + dt * 0.02f * a->dt;
-    f32 f0 = minf(mtof(nt) * isr, 0.4f), f1 = f0 * dd, f2 = minf(f0 * 2.0f, 0.45f);
-    f32 fa = minf(mtof(nt + a->h1) * isr, 0.45f), fb = minf(mtof(nt + a->h2) * isr, 0.45f);
-    f32 sn = maxf(base - 24.0f, 8.0f) + a->spd * exp2fx(-t * 35.0f);
-    f32 fs = minf(mtof(sn) * isr, 0.45f), fs2 = fs * 1.013f;
-    f32 se = lo * a->sub * (a->sdk > 0.0f ? exp2fx(-minf(t * a->sdk, 30.0f)) : 1.0f);
-    f32 pe = a->pno * exp2fx(-minf(t * a->pdk, 30.0f)), nz = 0.012f + 0.1f * wz;
-    f32 lpk = minf(0.9f, H1_TAU * a->lp * (1.0f - 0.5f * starved) * isr), hpk = H1_TAU * 280.0f * isr;
-    f32 drv = a->drive * (1.0f + 2.5f * gr), norm = 1.0f / softclip(drv * 0.5f);
-    f32 hr = 1.0f / (1.0f + a->cr + 7.0f * gr * gr), lev = lerpf(120.0f, 7.0f, gr * gr);
-    int i;
+    f32 press = 0.5f + 0.5f * tsin(v->s[5]), starved = (1.0f - press) * wz;
+    f32 g0 = v->s[6], g1 = 1.0f - 0.5f * starved, dg = (g1 - g0) * (1.0f / (f32)n);
+    f32 nt = base + (v->r1 - 0.5f) * 2.0f * a->dt * (0.4f + wz) - a->wz * starved;      /* out of tune, and sagging */
+    f32 dd = 1.0f + 0.0015f + 0.012f * wz, f0 = minf(mtof(nt) * isr, 0.4f), ff[5], dk[5], mk, mdk;
+    f32 sn = maxf(base - 24.0f, 8.0f) + a->spd * exp2fx(-minf(t * 35.0f, 30.0f));
+    f32 fs = minf(mtof(sn) * isr, 0.45f);
+    f32 se = minf(2.0f * lo * a->sub, 1.6f) * (a->sdk > 0.0f ? exp2fx(-minf(t * a->sdk, 30.0f)) : 1.0f);
+    f32 lpf = a->lp * exp2fx((bd - 0.5f) * 3.0f) * (al == 4 ? 1.0f + 5.0f * exp2fx(-minf(t * 7.0f, 30.0f)) : 1.0f);
+    f32 lpk = minf(0.9f, H1_TAU * lpf * (1.0f - 0.5f * starved) * isr), hpk = H1_TAU * a->hp * isr;
+    f32 drv = a->drv * (1.0f + 2.5f * gr), norm = 1.0f / softclip(drv * 0.5f);
+    f32 hr = 1.0f / (1.0f + a->cr + 7.0f * gr * gr), lev = lerpf(a->lv, 6.0f, gr * gr);
+    f32 gstep = a->gh * isr, sdec = exp2fx(-14.0f * isr), lr = (3.0f + v->r2) * isr;
+
+    ff[0] = f0; ff[1] = f0 * dd; ff[2] = ff[3] = ff[4] = 0.0f;
+    mk = exp2fx((0.5f - bd) * 2.5f);             /* BODY: the longer the modes ring */
+    mdk = exp2fx(-900.0f * isr);
+    for (j = 0; j < 5; j++) dk[j] = exp2fx(-PD[pi][j] * mk * isr);
+    if (al == 0) { ff[2] = mtof(nt + 4.0f) * isr; ff[3] = mtof(nt + 7.0f) * isr; ff[4] = 2.0f * f0; }
+    if (al == 2) for (j = 0; j < 5; j++) ff[j] = f0 * PR[j];
+    if (al == 4) { f32 r = mtof(nt - 12.0f) * isr; ff[0] = r; ff[1] = r * 1.007f; ff[2] = r * 0.5f; }
+    for (j = 0; j < 5; j++) ff[j] = minf(ff[j], 0.45f);
 
     for (i = 0; i < n; i++) {
-        f32 m = pulse_bl(v->ph[0], f0, a->duty), d = pulse_bl(v->ph[1], f1, a->duty), o = pulse_bl(v->ph[2], f2, 0.5f);
-        f32 y = 0.55f * m + 0.45f * d + a->oct * o, x, sv;
-        if (a->hl > 0.0f) y += a->hl * 0.5f * (pulse_bl(v->ph[3], fa, 0.5f) + pulse_bl(v->ph[4], fb, 0.5f));
-        if (pe > 0.001f) y += pe * (tsin(v->ph[0]) + 0.5f * tsin(v->ph[0] * 2.0f) + 0.25f * tsin(v->ph[0] * 3.0f));
-        y = (y * a->org + nz * noise_s(&v->u[0])) * (g0 + dg * (f32)i);
-        v->s[0] += lpk * (y - v->s[0]);          /* a small speaker: no lows, no highs */
-        v->s[7] += hpk * (v->s[0] - v->s[7]);
-        x = softclip((v->s[0] - 0.8f * v->s[7]) * drv) * norm;
+        f32 y = 0.0f, x, sv;
+        switch (al) {
+        case 0:                                  /* peaceful harmonies: root, a major third and fifth, soft */
+            y = 0.35f * (tsin(v->ph[0]) + tsin(v->ph[1])) + 0.12f * tsin(v->ph[0] * 2.0f) + 0.3f * (tsin(v->ph[2]) + tsin(v->ph[3])) +
+                0.2f * tsin(v->ph[4]);
+            break;
+        case 2: case 3:                          /* the pan's modes, a piano's partials; both die away */
+            if (al == 2) {
+                for (j = 0; j < 5; j++) y += v->s[8 + j] * tsin(v->ph[j]);
+                y *= 0.4f;
+            } else {
+                y = v->s[8] * (tsin(v->ph[0]) + 0.7f * tsin(v->ph[1])) + v->s[9] * (tsin(v->ph[0] * 2.0f) + 0.6f * tsin(v->ph[1] * 2.0f)) +
+                    v->s[10] * tsin(v->ph[0] * 3.0f) + v->s[11] * tsin(v->ph[0] * 4.0f);
+                y *= 0.55f;
+            }
+            for (j = 0; j < 5; j++) v->s[8 + j] *= dk[j];
+            y += 0.7f * v->s[13] * noise_s(&v->u[0]);
+            v->s[13] *= mdk;
+            break;
+        case 4:                                  /* the rumble: saws shaken by slow noise */
+            v->s[4] += 0.002f * (noise_s(&v->u[1]) - v->s[4]);
+            y = (saw_bl(v->ph[0], ff[0]) + saw_bl(v->ph[1], ff[1]) + 0.8f * saw_bl(v->ph[2], ff[2])) * (0.5f + 12.0f * v->s[4]) * 0.4f;
+            break;
+        case 5: {                                /* a looped soap slap: noise through a resonator on the key, sweeping down */
+            f32 e = v->s[12], hv, F = minf(H1_TAU * f0 * (1.0f + 2.2f * e), 1.0f);
+            v->s[12] = e * sdec;
+            v->s[11] += lr;
+            if (v->s[11] >= 1.0f) { v->s[11] -= 1.0f; v->s[12] = 1.0f; }
+            hv = noise_s(&v->u[0]) * (0.3f + e) - v->s[9] - 0.15f * v->s[13];
+            v->s[13] += F * hv;
+            v->s[9] += F * v->s[13];
+            y = 0.35f * v->s[13] + 0.3f * e * e * tsin(v->ph[4]);
+            v->ph[4] = fractf(v->ph[4] + f0 * (2.0f + 3.0f * e));
+            break;
+        }
+        default: {                               /* the organ sample: two grains that overlap, repeat and slide */
+            f32 ga = tsin(v->s[11] * 0.5f), gb = tsin(fractf(v->s[11] + 0.5f) * 0.5f), jmp, gp = v->s[11] + gstep;
+            y = ga * ga * (0.65f * pulse_bl(v->ph[0], ff[0], a->duty) + a->oct * pulse_bl(fractf(v->ph[0] * 2.0f), 2.0f * ff[0], 0.5f)) +
+                gb * gb * (0.65f * pulse_bl(v->ph[1], ff[1], a->duty) + a->oct * pulse_bl(fractf(v->ph[1] * 2.0f), 2.0f * ff[1], 0.5f));
+            jmp = noise_s(&v->u[1]) * a->st * wz;
+            if (gp >= 1.0f) { gp -= 1.0f; v->ph[0] = fractf(v->ph[1] + jmp); }
+            else if (v->s[11] < 0.5f && gp >= 0.5f) v->ph[1] = fractf(v->ph[0] + jmp);
+            v->s[11] = gp;
+            if (al == 6) {                       /* a trap gate chops it */
+                v->s[12] = fractf(v->s[12] + 8.0f * isr);
+                v->s[13] += 0.004f * ((v->s[12] < 0.6f ? 1.0f : 0.0f) - v->s[13]);
+                y *= 0.15f + 0.85f * v->s[13];
+            }
+        }
+        }
+        y = (y + a->nz * noise_s(&v->u[0])) * (g0 + dg * (f32)i);
+        v->s[0] += lpk * (y - v->s[0]);          /* a small speaker: the tone, and no lows */
+        v->s[7] += lpk * (v->s[0] - v->s[7]);
+        v->s[3] += hpk * (v->s[7] - v->s[3]);
+        x = softclip((v->s[7] - v->s[3]) * drv) * norm;
         v->s[2] += hr;
-        if (v->s[2] >= 1.0f) {                   /* the sample's rate and depth */
+        if (v->s[2] >= 1.0f) {                   /* the resampler's rate and depth */
             v->s[2] -= 1.0f;
             v->s[1] = (f32)ifloor(x * lev + 0.5f) / lev;
         }
         sv = tsin(v->ph[5]);
-        if (a->rum > 0.0f) {
-            v->s[4] += 0.003f * (noise_s(&v->u[1]) - v->s[4]);
-            sv = (sv + a->rum * tsin(v->s[8])) * (0.7f + 14.0f * a->rum * v->s[4]);
-            v->s[8] += fs2;
-            if (v->s[8] >= 1.0f) v->s[8] -= 1.0f;
-        }
         out[i] = (v->s[1] + se * softclip(sv * 2.2f)) * a->gain * 0.8f;
-        v->ph[0] += f0; if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
-        v->ph[1] += f1; if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
-        v->ph[2] += f2; if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
-        v->ph[3] += fa; if (v->ph[3] >= 1.0f) v->ph[3] -= 1.0f;
-        v->ph[4] += fb; if (v->ph[4] >= 1.0f) v->ph[4] -= 1.0f;
+        for (j = 0; j < 5; j++) if (al != 5 || j != 4) { v->ph[j] += ff[j]; if (v->ph[j] >= 1.0f) v->ph[j] -= 1.0f; }
         v->ph[5] += fs; if (v->ph[5] >= 1.0f) v->ph[5] -= 1.0f;
     }
     v->s[5] = fractf(v->s[5] + (1.5f + v->r1) * (f32)n * isr);
@@ -122,14 +183,14 @@ typedef struct VAlgo {
 } VAlgo;
 
 static const VAlgo VA[8] = {
-    {3.0f, 1.5f, 3.0f, 4.0f, 110.0f, 0.85f, 0.0f, 1.0f, 0.0f, 0.0f},    /* SENTADO */
+    {2.0f, 1.0f, 2.0f, 3.0f, 60.0f, 0.90f, 0.0f, 0.5f, 0.0f, 1.0f},     /* SENTADO: calm, a day going round */
     {3.0f, 3.5f, 8.0f, 7.0f, 160.0f, 0.95f, 0.0f, 0.6f, 0.0f, 0.0f},    /* MEREZCO: a pit */
+    {3.0f, 1.0f, 3.0f, 4.0f, 100.0f, 0.80f, 0.5f, 1.0f, 0.0f, 0.0f},    /* COMODIG: hats, the steel drum */
     {2.0f, 1.0f, 2.0f, 3.0f, 90.0f, 0.80f, 0.0f, 0.8f, 1.0f, 0.0f},     /* HONESTO: piano keys */
     {3.0f, 1.2f, 3.0f, 3.0f, 70.0f, 0.75f, 0.0f, 2.0f, 0.0f, 0.0f},     /* EXIGES: the rumble */
-    {2.0f, 1.0f, 2.0f, 3.0f, 60.0f, 0.90f, 0.0f, 0.5f, 0.0f, 0.0f},     /* CAYENDO: calm */
+    {2.0f, 1.0f, 2.0f, 3.0f, 60.0f, 0.90f, 0.0f, 0.5f, 0.0f, 0.0f},     /* CAYENDO: bubbles */
+    {2.0f, 2.0f, 5.0f, 5.0f, 120.0f, 0.95f, 0.0f, 0.9f, 0.0f, 0.0f},    /* VEN */
     {3.0f, 3.0f, 6.0f, 4.0f, 80.0f, 0.80f, 0.0f, 0.6f, 0.0f, 0.0f},     /* RUIDO: a restless crowd */
-    {2.0f, 2.0f, 5.0f, 5.0f, 120.0f, 0.95f, 0.0f, 0.9f, 1.0f, 0.0f},    /* VEN */
-    {3.0f, 1.0f, 3.0f, 4.0f, 100.0f, 0.80f, 0.5f, 1.0f, 0.0f, 1.0f},    /* HACER: hats, a day going round */
 };
 
 #define NR 4
@@ -150,7 +211,7 @@ static f32 hashf(uint32_t i)
 }
 
 /* the crowd from above: a head and a pair of shoulders across the line to the cart, in rings; a note sends a
- * ring through them, GRIT snaps them to a grid, DETUNE puts them out of line */
+ * ring through them, GRIT snaps them to a grid, the sway follows the level */
 static APART void org_crowd(const VAlgo *a, f32 t, f32 det, f32 gq, f32 eq)
 {
     f32 tq = flr(t * a->swr) / a->swr, jit = a->jit * (0.3f + 0.7f * eq);
@@ -180,7 +241,7 @@ static APART void org_crowd(const VAlgo *a, f32 t, f32 det, f32 gq, f32 eq)
 }
 
 /* the cart: bellows on the back (folds open and shut), a barrel of pins, twelve pipes lit by the notes, and the crank */
-static APART void org_cart(f32 det, f32 wz, f32 en_q, f32 crank)
+static APART void org_cart(f32 det, f32 wz, f32 crank)
 {
     f32 ext = 2.0f * flr((4.0f + 14.0f * (0.2f + 0.8f * wz) * (0.5f + 0.5f * tsin(bw))) * 0.5f);
     int i;
@@ -208,13 +269,31 @@ static APART void org_cart(f32 det, f32 wz, f32 en_q, f32 crank)
     g_disc(ax, ay, 3.0f, 0.8f);
     g_line(ax, ay, ax + 13.0f * cos_turns(crank), ay + 13.0f * sin_turns(crank), 2.4f, 0.8f);
     g_disc(ax + 13.0f * cos_turns(crank), ay + 13.0f * sin_turns(crank), 3.0f, 0.95f);
-    (void)en_q;
+}
+
+/* the source: a steel drum's rim and note fields (COMODIG, lit by the notes), soap bubbles drifting up (CAYENDO) */
+static APART void org_source(int al, f32 t)
+{
+    int i;
+    if (al == 2) {
+        g_ring(34.0f, 206.0f, 20.0f, 1.5f, 0.85f);
+        for (i = 0; i < 5; i++) {
+            f32 an = (f32)i * 0.2f;
+            g_ring(34.0f + 11.0f * cos_turns(an), 206.0f + 11.0f * sin_turns(an), 4.5f, 1.0f, 0.5f + 0.4f * flr(pl[(i * 2) % 12] * 4.0f) * 0.25f);
+        }
+    } else if (al == 5) {
+        for (i = 0; i < 5; i++) {
+            f32 u = fractf(t * 0.12f + 0.2f * (f32)i);
+            g_ring(30.0f + 44.0f * (f32)i + 8.0f * tsin(u * 2.0f + (f32)i), flr((230.0f - 210.0f * u) * 0.5f) * 2.0f, 4.0f + 3.0f * (f32)(i & 1), 1.0f, 0.7f * (1.0f - u));
+        }
+    }
 }
 
 static SMALL void org_draw(const Vis *vis)
 {
-    const VAlgo *a = &VA[iclamp(vis->algo, 0, 7)];
-    f32 dt = vis->dt, t = vis->t, wz = vis->k[0], det = vis->k[1], grit = vis->k[2], lo = vis->k[3], lvl = 0.0f, eq;
+    int al = iclamp(vis->algo, 0, 7);
+    const VAlgo *a = &VA[al];
+    f32 dt = vis->dt, t = vis->t, wz = vis->k[0], bd = vis->k[1], grit = vis->k[2], lo = vis->k[3], lvl = 0.0f, eq;
     f32 gq = 1.0f + flr(grit * 5.99f);
     int i, j;
 
@@ -243,18 +322,19 @@ static SMALL void org_draw(const Vis *vis)
     for (i = 0; i < NR; i++) ra[i] += dt;
     for (i = 0; i < 12; i++) pl[i] = maxf(0.0f, pl[i] - dt * 2.5f);
 
-    if (a->sun > 0.0f) {                         /* all day (HACER): a shadow that goes round */
+    if (a->sun > 0.0f) {                         /* all day: a shadow that goes round */
         f32 an = flr(t * (1.0f / 1.5f)) * (1.0f / 40.0f);
         g_beam(CX, CY, CX + 170.0f * cos_turns(an), CY + 170.0f * sin_turns(an), 12.0f, 36.0f, 0.2f, 0.05f, 1.0f);
     }
-    org_crowd(a, t, det, gq, eq);
+    org_crowd(a, t, bd, gq, eq);
     for (j = 0; j < NR; j++) {                   /* the bass: a ring out of the cart */
-        f32 al;
+        f32 al2;
         if (ra[j] >= 1.4f) continue;
-        al = 0.6f * lo * a->ring * (1.0f - ra[j] * 0.7f);
-        if (al > 0.02f) g_ring(CX, CY, 38.0f + a->ws * ra[j], 1.0f + 2.0f * lo, al);
+        al2 = 0.6f * lo * a->ring * (1.0f - ra[j] * 0.7f);
+        if (al2 > 0.02f) g_ring(CX, CY, 38.0f + a->ws * ra[j], 1.0f + 2.0f * lo, al2);
     }
-    org_cart(det, wz, eq, flr(wt * 12.0f) * (1.0f / 12.0f));
+    org_cart(bd, wz, flr(wt * 12.0f) * (1.0f / 12.0f));
+    org_source(al, t);
     if (a->keys > 0.0f)
         for (i = 0; i < 12; i++) g_rect(36.0f + 14.0f * (f32)i, 224.0f, 12.0f, 12.0f, 0.7f + 0.25f * flr(pl[i] * 4.0f) * 0.25f);
 }
@@ -262,8 +342,8 @@ static SMALL void org_draw(const Vis *vis)
 const InstDef inst_organillo = {
     "ORGANILLO",
     {250, 168, 56},
-    {"WHEEZE", "DETUNE", "GRIT", "808"},
-    {"SENTADO", "MEREZCO", "HONESTO", "EXIGES", "CAYENDO", "RUIDO", "VEN", "HACER"},
+    {"WARP", "BODY", "GRIT", "808"},
+    {"SENTADO", "MEREZCO", "COMODIG", "HONESTO", "EXIGES", "CAYENDO", "VEN", "RUIDO"},
     {{50, 40, 50, 25}, 0, {3, 55, 100, 70}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.14f,
     org_block, org_note, org_render, 0, org_draw,
