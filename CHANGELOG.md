@@ -1,5 +1,16 @@
 # Changelog
 
+## desire 0.5.0
+
+Five instruments now emulate the gear their albums were made with, from interviews and credits (each file's
+header names its sources and how sure they are). FERRIS becomes FREQUENCY: Sylvan Esso's Phonogene, Ableton
+vocoder and Hyve on *Free Love*, plus a RADIO knob for the radio-transmitter-to-boombox print on almost every
+song, and a new picture of a transmitter and a boombox on a rooftop. COMPUTER plays Ninajirachi's Ableton
+devices, Serum and a Synplant-style mutation; CHANGE the Diva, Repro, Prophet VS, Moog Rogue, D-50 and Juno-106
+Adam Thein named for *DECIDE*; ORGANILLO the sources documented for LATIN MAFIA's album (no synths are); DIABLO
+co-producer Federico Vindver's rig (none is documented for *BAÑO MARÍA* itself). CHANGE, DIABLO and ORGANILLO have
+new knob names; a state saved by 0.4 keeps their knob positions.
+
 ## desire 0.4.1
 
 EARRINGS (Malcolm Todd, *Sweet Boy*) has no guitar strings any more: its eight algorithms are patches of a Roland

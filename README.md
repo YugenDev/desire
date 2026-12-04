@@ -14,10 +14,10 @@ What desire changes:
 |---|---|---|---|---|---|
 | 0 | **PRETTY** | Pretty in Possible | COZY | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
 | 1 | **BELIEVE** | I Believe | ORBIT | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
-| 2 | **FERRIS** | Sylvan Esso, *Free Love* | KOI | staccato FM plucks, jump-rope octave hops, whispered beatless chords, burbling bass | the cover's window on a wildfire night, an orange sky, a ferris wheel |
+| 2 | **FREQUENCY** | Sylvan Esso, *Free Love* | KOI | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
 | 3 | **VAMPIRE** | Vampire in the Corner | HAUNT | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
 | 4 | **TUNNEL** | Tunnel Vision | TIDE | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
-| 5 | **COMPUTER** | Ninajirachi, *I Love My Computer* | PIP | sidechained supersaws, crunchy bass, warped vocal chops, a trance freefall | her room's desk: CRTs, cartridges, cables, a cat, a battery |
+| 5 | **COMPUTER** | Ninajirachi, *I Love My Computer* | PIP | Ableton Operator, Wavetable and Simpler, Serum reese and noise, Voice Memos chops, Synplant-style mutation, a Pro-L limiter | her room's desk: CRTs, cartridges, cables, a cat, a battery |
 | 6 | **IMAGE** | Image | BONK | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **KILLING** | Killing Time | URCHIN | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **ANGEL** | Angel on a Satellite | TWANG | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
@@ -27,12 +27,12 @@ What desire changes:
 | 12 | **FLOOR** | That's My Floor | BARD | overdriven synth guitar, power chords, wails | a fisheye dance floor that shakes on the beat, an elevator indicator |
 | 13 | **FLY** | Fly to You | TURBO | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
 | 14 | **FEAR** | Fear, Sex | TILT | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
-| 15 | **CHANGE** | Djo, *DECIDE* | PLUNK | '80s synthwave: distorted saws, vocoder voice, chiptune arps, lush pads | a silhouette holding out a Magic 8 Ball over a neon grid |
+| 15 | **CHANGE** | Djo, *DECIDE* | PLUNK | the gear named for the record: Diva, Repro, Prophet VS, Moog Rogue, D-50 voice, the Juno-106 "End Of Beginning" lead, Melodyne snap | a silhouette holding out a Magic 8 Ball over a neon grid |
 | 16 | **ISLAND** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
 | 17 | **EARRINGS** | Malcolm Todd, *Sweet Boy* | (new) | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (ARTHOUS); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
-| 18 | **ORGANILLO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | (new) | an out-of-tune Mexico City street organ, piano trap and 808, a rumbling synth | a street crowd seen from above around an organ cart |
+| 18 | **ORGANILLO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | (new) | the album's documented sources: a sampled street organ, a steel drum, a soap foley sample, piano and 808, a rumbling synth | a street crowd seen from above around an organ cart |
 | 19 | **BUTTERFLY** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
-| 20 | **DIABLO** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | (new) | screaming synths, glitches, trap 808, dembow stabs, punk chords, industrial crashes | an angel and a devil in a red bathtub |
+| 20 | **DIABLO** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | (new) | co-producer Federico Vindver's rig: Grandmother, Prophet, Make Noise, MS-20, CS-10, Neutron, MPC-3000, Microcosm glitches, whispered Auto-Tune | an angel and a devil in a red bathtub |
 
 Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
 Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the album named. Pictures use generic figures only: no likeness,
