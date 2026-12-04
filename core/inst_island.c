@@ -137,7 +137,7 @@ static void island_render(Voice *v, const Blk *b, f32 *out, int n)
 /* ---- picture ---------------------------------------------------------------------------- */
 #define HY 150.0f                                /* the horizon */
 #define NRIP 6
-#define NWAVE 4
+#define NWAVE 3
 typedef struct IScene {
     uint8_t sun;                                 /* 0 moon, 1 sun sinking, 2 square moon */
     uint8_t halo, palms, fronds, jag, sq, rays, rings;
@@ -163,8 +163,8 @@ static void palm(f32 bx, f32 by, f32 h, f32 ln, f32 spread, int nf, f32 t, f32 g
 {
     f32 cx = bx + ln * 0.9f + 5.0f, cy = by - h + bounce * 3.0f, px = bx, py = by;
     int j, k;
-    for (j = 1; j <= 6; j++) {                   /* the trunk, leaning, tapering */
-        f32 u = (f32)j / 6.0f, x = bx + (cx - bx) * u * u + 6.0f * u * (1.0f - u), y = by - (by - cy) * u;
+    for (j = 1; j <= 4; j++) {                   /* the trunk, leaning, tapering */
+        f32 u = (f32)j / 4.0f, x = bx + (cx - bx) * u * u + 6.0f * u * (1.0f - u), y = by - (by - cy) * u;
         g_line(px, py, x, y, 5.0f - 2.4f * u, a * 0.75f);
         px = x;
         py = y;
@@ -173,13 +173,12 @@ static void palm(f32 bx, f32 by, f32 h, f32 ln, f32 spread, int nf, f32 t, f32 g
         f32 th = -0.25f + ((f32)k / (f32)(nf - 1) - 0.5f) * spread, dx = cos_turns(th), dy = sin_turns(th);
         f32 len = (24.0f + 14.0f * h * (1.0f / 70.0f)) * (0.85f + 0.15f * sin_turns((f32)k * 0.37f)), tx = cx, ty = cy;
         f32 droop = 20.0f + 9.0f * absf(dx) - 5.0f * bounce + 6.0f * sin_turns(t * 0.21f + (f32)k * 0.19f) + grit * 4.0f * sin_turns(t * 2.3f + (f32)k * 0.7f);
-        for (j = 1; j <= 4; j++) {
-            f32 u = (f32)j / 4.0f, x = cx + dx * len * u + ln * 0.15f * u, y = cy + dy * len * u + droop * u * u;
+        for (j = 1; j <= 3; j++) {
+            f32 u = (f32)j / 3.0f, x = cx + dx * len * u + ln * 0.15f * u, y = cy + dy * len * u + droop * u * u;
             g_line(tx, ty, x, y, 2.4f - 1.3f * u, a * 0.95f);
-            if (j == 2) {             /* leaflets, either side of the rib, drooping */
+            if (j == 2 && (k & 1)) {   /* leaflets, either side of the rib, drooping */
                 f32 ll = 8.0f * (1.0f - 0.5f * u), sd = dx >= 0.0f ? 1.0f : -1.0f;
                 g_line(x, y, x + sd * ll * 0.5f, y + ll, 1.0f, a * 0.7f);
-                g_line(x, y, x - sd * ll * 0.5f, y + ll * 0.8f, 1.0f, a * 0.6f);
             }
             tx = x;
             ty = y;
@@ -194,7 +193,7 @@ static SMALL void island_draw(const Vis *vis)
     const IScene *s = &SC[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
     f32 dt = vis->dt, t = vis->t, vowel = vis->k[0], fl = vis->k[1], br = vis->k[2], gr = vis->k[3];
     f32 fade = 0.25f + 0.75f * (f32)(int)(absf(2.0f * vis->algo_t - 1.0f) * 3.0f + 0.5f) * (1.0f / 3.0f), agit, mx = 168.0f, my, mr, wind;
-    f32 xy[100], ph, qbm, tq = (f32)(int)(t * 0.8f) * 1.25f, ts = (f32)(int)(t * 2.0f) * 0.5f;   /* stepped clocks: the sea and stars move in jumps */
+    f32 xy[100], ph, qbm, tq = (f32)(int)(t * 0.6f) * 1.667f, ts = (f32)(int)(t * 2.0f) * 0.5f;   /* stepped clocks: the sea and stars move in jumps */
     int i, j, np;
 
     if (vis->fresh) {
@@ -224,7 +223,7 @@ static SMALL void island_draw(const Vis *vis)
 
     g_dim(fade);
     /* sky: stars, the moon or the sun */
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < 6; i++) {
         f32 sx = (f32)((i * 97 + 13) % 236 + 2), sy = (f32)((i * 53 + 7) % 100 + 6);
         if (absf(sx - mx) < 34.0f && absf(sy - 56.0f) < 34.0f) continue;
         g_disc(sx, sy, 0.9f + 0.4f * gr, (0.3f + 0.6f * sat(0.5f + 0.5f * sin_turns(ts * (0.2f + 0.05f * (f32)(i % 5)) + (f32)i * 0.3f))) * (0.5f + 0.5f * gr));
@@ -232,7 +231,7 @@ static SMALL void island_draw(const Vis *vis)
     mr = s->sun == 1 ? 30.0f : 21.0f;
     my = (s->sun == 1 ? HY - 10.0f : 54.0f) + (s->sun == 1 ? 0.2f * moon : (f32)(int)(moon * 0.25f) * 4.0f);
     if (s->sun == 1) mx = 150.0f;
-    g_glow(mx, my, mr * 2.1f, 0.4f);
+    g_glow(mx, my, mr * 1.35f, 0.4f);
     if (s->sun == 2)
         g_rect(mx - mr * 0.85f, my - mr * 0.85f, mr * 1.7f, mr * 1.7f, 1.0f);
     else
@@ -249,18 +248,19 @@ static SMALL void island_draw(const Vis *vis)
             f32 u = fractf(t * 0.35f + (f32)i * 0.333f);
             g_ring(mx, my, mr + u * 70.0f, 1.2f, 0.6f * (1.0f - u) * (0.4f + vis->level * 2.0f));
         }
-    g_mode(G_PAINT);                             /* nothing of the sky below the horizon */
-    g_rect(0.0f, HY, 240.0f, 100.0f, 0.0f);
-    g_mode(G_MAX);
+    if (s->sun == 1) {                           /* nothing of the sun below the horizon */
+        g_mode(G_PAINT);
+        g_rect(mx - mr * 1.6f, HY, mr * 3.2f, 40.0f, 0.0f);
+        g_mode(G_MAX);
+    }
     g_dim(fade);
 
     /* the mound: it hops a little with the palm */
     qbm = (f32)(int)(bnc * 0.25f) * 4.0f;
     g_mode(G_PAINT);
-    g_ellipse(100.0f, 152.0f, 64.0f, 17.0f, 0.0f, 0.0f);
+    g_ellipse(100.0f, 152.0f, 60.0f, 15.0f, 0.0f, 0.0f);
     g_mode(G_MAX);
     g_dim(fade);
-    g_ellipse(100.0f, 152.0f - 0.4f * qbm, 58.0f, 13.5f + 0.1f * absf(qbm), 0.0f, 0.36f);
     g_ellipse(100.0f, 152.0f - 0.4f * qbm, 58.0f, 13.5f + 0.1f * absf(qbm), 1.5f, 0.75f);
 
     /* mist */
@@ -270,8 +270,8 @@ static SMALL void island_draw(const Vis *vis)
 
     /* the sea: lines that rise and fall, and a streak under the moon */
     for (j = 0; j < NWAVE; j++) {
-        f32 y0 = HY + 8.0f + 20.0f * (f32)j, amp = (1.0f + 1.4f * (f32)j) * agit * (s->jag ? 1.5f : 1.0f), a = 0.35f + 0.3f * (f32)j / (f32)NWAVE;
-        f32 step = s->jag ? 12.0f : (s->sq ? 16.0f : 20.0f), sp = 0.12f + 0.03f * (f32)j, fq = 1.0f / (34.0f + 5.0f * (f32)j), x;
+        f32 y0 = HY + 9.0f + 26.0f * (f32)j, amp = (1.0f + 1.4f * (f32)j) * agit * (s->jag ? 1.5f : 1.0f), a = 0.35f + 0.3f * (f32)j / (f32)NWAVE;
+        f32 step = s->jag ? 16.0f : (s->sq ? 20.0f : 26.0f), sp = 0.12f + 0.03f * (f32)j, fq = 1.0f / (34.0f + 5.0f * (f32)j), x;
         np = 0;
         for (x = -4.0f; x <= 244.0f && np < 96; x += step) {
             f32 y = y0 + amp * sin_turns(x * fq + tq * sp + (f32)j * 0.3f) + gr * 2.5f * sin_turns(x * 0.09f - tq * 1.7f + (f32)j) * (0.5f + 0.1f * (f32)j);
@@ -294,11 +294,11 @@ static SMALL void island_draw(const Vis *vis)
         Ripple *r = &rip[i];
         if (r->a <= 0.01f) continue;
         r->age += dt;
-        if (r->age > 1.8f) { r->a = 0.0f; continue; }
-        for (j = 0; j < 2; j++) {
-            f32 ag = (f32)(int)(r->age * 6.0f) * (1.0f / 6.0f) - 0.2f * (f32)j, rx = 6.0f + ag * 62.0f, k = 1.0f - (f32)(int)(r->age * 6.0f) * (1.0f / 10.8f);
+        if (r->age > 1.5f) { r->a = 0.0f; continue; }
+        for (j = 0; j < (r->age < 0.75f ? 2 : 1); j++) {
+            f32 ag = (f32)(int)(r->age * 4.0f) * 0.25f - 0.25f * (f32)j, rx = 6.0f + ag * 62.0f, k = 1.0f - (f32)(int)(r->age * 4.0f) * (1.0f / 7.2f);
             if (ag > 0.0f)
-                g_ellipse(r->x, r->y, rx, rx * 0.2f, 1.5f, r->a * k * k * (1.0f - 0.4f * (f32)j));
+                g_ellipse(r->x, r->y, rx, rx * 0.2f, 1.2f, r->a * k * k * (1.0f - 0.4f * (f32)j));
         }
     }
     /* the palms: lean and hop step in coarse notches */
