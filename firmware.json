@@ -5,7 +5,7 @@
   "author": "Jake Handy (h1); desire fork",
   "license": "MIT",
   "tagline": "Twenty-one animated instruments for the FM-1, after Desire, I Want to Turn Into You",
-  "description": "A fork of h1 themed on Caroline Polachek's Desire, I Want to Turn Into You and Magdalena Bay's Imaginal Disk, with instruments from eight more albums (Free Love, I Love My Computer, Currents, Discovery, DECIDE, Sweet Boy, TODOS LOS DIAS TODO EL DIA, BANO MARIA). Twenty-one instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the picture together. With a loop recorder, a step sequencer, an arpeggiator and a metronome.",
+  "description": "A fork of h1 themed on Caroline Polachek's Desire, I Want to Turn Into You and Magdalena Bay's Imaginal Disk, with instruments from nine more albums (Free Love, I Love My Computer, Currents, Discovery, The Downward Spiral, DECIDE, Sweet Boy, TODOS LOS DIAS TODO EL DIA, BANO MARIA). Twenty-one instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the picture together. With a loop recorder, a step sequencer, an arpeggiator and a metronome.",
   "tags": ["synth", "sequencer", "experimental"],
   "install": "https://github.com/jakehandy/h1#install",
   "site": "https://jakehandy.com/h1",
@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "usb-midi-host", "second-core", "screen-reader"]
   },
-  "credits": "desire is an unofficial fan fork of h1 by Jake Handy (MIT), not affiliated with Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Djo, Malcolm Todd, LATIN MAFIA, CA7RIEL & Paco Amoroso or M-VAVE. h1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments."
+  "credits": "desire is an unofficial fan fork of h1 by Jake Handy (MIT), not affiliated with Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Nine Inch Nails, Djo, Malcolm Todd, LATIN MAFIA, CA7RIEL & Paco Amoroso or M-VAVE. h1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments."
 }

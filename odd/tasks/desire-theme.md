@@ -45,6 +45,7 @@ New instruments (S2), appended after PLUNK:
 | BUTTERFLY | Butterfly Net | choir pad ("aah" formants, detuned ensemble) | butterflies fluttering, a sweeping net |
 | BILLIONS | Billions | glassy sky-blue pluck/bell arp with shimmer | billions of particles/stars rising |
 - S19 (L31): "Ahora quiero que Floor lo reemplaces por algo inspirado en daft punk". Slot 12 (FLOOR, eight algorithms, no egg) becomes a Daft Punk instrument: sound and picture from sourced references (generic shapes; no helmets copied as likeness, no logos), S11 picture budget, tests and docs updated.
+- S20 (L33): "Ahora quiero que TV lo cambies por algo inspirado en nine inch nails". Slot 11 (TV, eight algorithms, no egg) becomes a Nine Inch Nails instrument, SPIRAL: sound and picture from sourced references (generic shapes, no logos or covers), S11 budget, tests and docs updated.
 
 ## Tasks
 - T1 [S4,S5] inline: identity (fm1.toml, firmware.json/fmhub.json, magic/version), register 5 slots (NINST/NSLOT 21, tables, asserts, tests, loop-mid tool), stub instruments — status: done (suite green)
@@ -88,6 +89,8 @@ New instruments (S2), appended after PLUNK:
 - T60 [S18c] inline bench, then delegated writers: optimize the heaviest pictures — status: done (0.7.0, L30)
 - T61 [S19] delegated (explorer): Daft Punk research — status: done (scratchpad dp.md)
 - T62 [S19] delegated (writer): slot 12 FLOOR to the Daft Punk instrument — status: done (0.8.0, L32)
+- T63 [S20] delegated (explorer): Nine Inch Nails research — status: done (scratchpad nin.md)
+- T64 [S20] delegated (writer): slot 11 TV to SPIRAL — status: done (0.9.0, L34)
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
@@ -122,3 +125,5 @@ New instruments (S2), appended after PLUNK:
 - L30: 0.7.0 installed, FM-1 reports FM-1_214000700. CURRENTS (Tame Impala, nine algorithms, CUTOFF/PHASER/TAPE/DRIVE, bench avg 16022 B, draw 0.075 ms) replaces DANGEROUS; CHANGE redrawn as a Magic 8 Ball (avg 8853 B); six pictures cheaper: BUTTERFLY 39725->18923 B, LOVE 38448->14995, IMAGE 38235->13604, KILLING 36735->11465, BELIEVE 28406->18337 (draw 0.17->0.14 ms, target 0.12 not met), ISLAND draw 0.21->0.13 ms (target not met). Fuzz found FLY reading past its trail (index 18 of 18), clamped. Suite all 0 failed, stems 13%, fuzz clean.
 - L31 (2026-12-03): "Ahora quiero que Floor lo reemplaces por algo inspirado en daft punk"
 - L32: 0.8.0 installed, FM-1 reports FM-1_214000800. DISCOVERY (Daft Punk; DAFUNK, AROUND, ONEMORE, HARDER, DIGITAL, GIORGIO, LUCKY, TRON; knobs CUTOFF/RESO/PUMP/VOCODE; bench avg 8121 B, draw 0.038 ms) replaces FLOOR. Research corrected: no SH-101, RAM modular is a Modcan, Get Lucky bass is Nathan East. Suite all 0 failed, stems 13%, fuzz clean.
+- L33 (2026-12-03): "Ahora quiero que TV lo cambies por algo inspirado en nine inch nails"
+- L34: 0.9.0 installed, FM-1 reports FM-1_214000900. SPIRAL (Nine Inch Nails; CLOSER, SPIRAL, VECTOR, HURT, FRAGILE, GHOSTS, ZERO, INMOTN; knobs CUTOFF/GRIT/CRUSH/SQUASH; ink rust {255,100,20}; bench avg 15569 B, draw 0.047 ms) replaces TV. Unverified claims left out: Machinedrum on Year Zero, Eurorack/Buchla on Hesitation Marks, Moog modular on The Fragile. Suite all 0 failed, stems 13%, fuzz clean.
