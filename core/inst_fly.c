@@ -319,6 +319,7 @@ static SMALL void fly_draw(const Vis *vis)
         for (j = 1; j < NT; j++) tr[i][j][0] -= vs * dt;
         tr[i][0][0] = bx; tr[i][0][1] = hy[i];
         m = 7 + (int)(gl * 11.0f);
+        if (m > NT - 1) m = NT - 1;   /* j + 3 indexes the trail: keep it inside */
         for (j = 0; j + 3 <= m; j += 3) {
             f32 u0 = 1.0f - (f32)j / (f32)m, u1 = 1.0f - (f32)(j + 3) / (f32)m;
             if (fv[4] > 0.5f && (((j / 3) + (int)(vis->beat * 4.0f)) & 1)) continue;
