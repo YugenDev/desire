@@ -108,11 +108,14 @@ static void image_render(Voice *v, const Blk *b, f32 *out, int n)
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
-#define NSPK 12
+#define NSPK 8
 static struct { f32 x, y, life; } spk[NSPK];
 static f32 pop, popv, lean_s, rot, snip, snipv;
 static uint32_t sn[NVOICE], seen_n;
 static int inited, nspk;
+
+/* step a non-negative value to n levels per unit, so slow motion repaints in jumps */
+static f32 qz(f32 x, f32 n) { return (f32)(int)(x * n + 0.5f) / n; }
 
 static APART void sparkle(f32 x, f32 y, f32 r, f32 a)
 {
@@ -179,8 +182,9 @@ static SMALL void image_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, shop;
     f32 dt = vis->dt, t = vis->t, fk = vis->k[0], gl = vis->k[1], bd = vis->k[2], sh = vis->k[3];
-    f32 fade = 0.3f + 0.7f * absf(2.0f * vis->algo_t - 1.0f), lean, mx, my, mr, ly = 112.0f;
+    f32 fade = 0.3f + 0.7f * qz(absf(2.0f * vis->algo_t - 1.0f), 3.0f), lean, mx, my, mr, ly = 112.0f;
     uint32_t *r = vis->rng;
+    f32 rq, pq;
 
     if (vis->fresh || !inited) { inited = 1; seen_n = vis->notes; }
     if (vis->notes != seen_n) { seen_n = vis->notes; popv += 2.2f; snipv += 4.0f; }
@@ -189,7 +193,9 @@ static SMALL void image_draw(const Vis *vis)
     lean_s += ((0.2f + 0.8f * bd) - lean_s) * minf(1.0f, dt * 3.0f);
     rot += dt * (0.08f + 0.5f * fk);
     if (rot > 1000.0f) rot = 0.0f;
-    lean = lean_s;
+    lean = qz(lean_s, 6.0f);
+    rq = qz(rot, 14.0f);
+    pq = qz(pop, 3.0f);
     shop = algo != 3 && algo != 6 && algo != 7;
 
     /* the set: static, so it costs the panel link nothing */
@@ -203,8 +209,8 @@ static SMALL void image_draw(const Vis *vis)
         g_rect(24.0f, 184.0f, 74.0f, 22.0f, 0.12f * fade);
         g_text(61.0f, 189.0f, algo == 2 ? "NEW!" : algo == 5 ? "9.99" : "19.99", 12.0f, 1.5f, 0.85f * fade, 1);
         g_rect(24.0f, 212.0f, 192.0f, 14.0f, 0.12f * fade);
-        g_text(120.0f, 214.0f, "CALL 555 0199", 9.0f, 1.3f, (0.5f + 0.4f * vis->beat) * fade, 1);
-        object(algo == 1 ? 2 : algo == 2 ? 1 : 0, 120.0f, 112.0f, 24.0f + 3.0f * pop, rot, 0.9f * fade);
+        g_text(120.0f, 214.0f, "CALL 555 0199", 9.0f, 1.3f, (vis->beat < 0.5f ? 0.9f : 0.5f) * fade, 1);
+        object(algo == 1 ? 2 : algo == 2 ? 1 : 0, 120.0f, 112.0f, 24.0f + 3.0f * pq, rq, 0.9f * fade);
         g_disc(48.0f, 33.0f, 2.5f, (vis->beat < 0.5f ? 0.9f : 0.1f) * fade);
         if (algo == 1) {                         /* a dance floor, one tile lit per note */
             for (i = 0; i < 8; i++) g_rect(30.0f + (f32)i * 22.0f, 178.0f, 18.0f, 4.0f, (i == (int)(vis->notes & 7u) ? 0.9f : 0.15f) * fade);
@@ -213,7 +219,7 @@ static SMALL void image_draw(const Vis *vis)
             f32 p[24];
             int k;
             for (k = 0; k < 12; k++) {
-                f32 rr = (k & 1) ? 14.0f : 22.0f + 4.0f * pop, a2 = (f32)k * (1.0f / 12.0f);
+                f32 rr = (k & 1) ? 14.0f : 22.0f + 4.0f * pq, a2 = (f32)k * (1.0f / 12.0f);
                 p[k * 2] = 180.0f + rr * cos_turns(a2);
                 p[k * 2 + 1] = 66.0f + rr * sin_turns(a2);
             }
@@ -221,19 +227,19 @@ static SMALL void image_draw(const Vis *vis)
             g_text(180.0f, 62.0f, "NOW", 8.0f, 1.3f, 0.9f * fade, 1);
         }
         mx = 262.0f - 70.0f * lean; my = 118.0f; mr = 36.0f;
-        monster(mx, my, mr, 0.02f * tsin(t * 0.3f), 0.5f * pop, 120.0f, ly, 0.85f * fade);
+        monster(mx, my, mr, 0.004f * (f32)(int)(5.0f * tsin(t * 0.3f)), 0.5f * pq, 120.0f, ly, 0.85f * fade);
     } else if (algo == 3) {                      /* the waiting room */
         for (i = 0; i < 4; i++) chair(24.0f + (f32)i * 50.0f, 170.0f, 0.5f * fade);
         g_line(0.0f, 192.0f, 240.0f, 192.0f, 1.3f, 0.35f * fade);
         g_ring(120.0f, 56.0f, 24.0f, 1.8f, 0.6f * fade);
-        g_line(120.0f, 56.0f, 120.0f + 15.0f * cos_turns(rot * 0.2f - 0.25f), 56.0f + 15.0f * sin_turns(rot * 0.2f - 0.25f), 1.8f, 0.9f * fade);
+        g_line(120.0f, 56.0f, 120.0f + 15.0f * cos_turns(rq * 0.2f - 0.25f), 56.0f + 15.0f * sin_turns(rq * 0.2f - 0.25f), 1.8f, 0.9f * fade);
         g_line(120.0f, 56.0f, 120.0f, 40.0f, 1.8f, 0.5f * fade);
-        monster(150.0f + 30.0f * lean, 126.0f, 30.0f, 0.0f, 0.7f * pop, 120.0f, 170.0f, 0.85f * fade);
-        g_ring(150.0f + 30.0f * lean, 126.0f, 40.0f + 40.0f * pop, 1.2f, 0.4f * pop * fade);
+        monster(150.0f + 30.0f * lean, 126.0f, 30.0f, 0.0f, 0.7f * pq, 120.0f, 170.0f, 0.85f * fade);
+        g_ring(150.0f + 30.0f * lean, 126.0f, 40.0f + 40.0f * pq, 1.2f, 0.4f * pq * fade);
     } else if (algo == 6) {                      /* the monster, close */
-        monster(120.0f, 122.0f, 52.0f + 40.0f * lean, 0.02f * tsin(t * 0.4f), 0.4f * pop + 0.1f, 120.0f, 120.0f, 0.9f * fade);
+        monster(120.0f, 122.0f, 52.0f + 40.0f * lean, 0.004f * (f32)(int)(5.0f * tsin(t * 0.4f)), 0.4f * pq + 0.1f, 120.0f, 120.0f, 0.9f * fade);
     } else {                                     /* the operating chair under a lamp, giant scissors */
-        f32 tri[6] = {120.0f, 12.0f, 60.0f, 190.0f, 180.0f, 190.0f}, o = 0.03f + 0.07f * snip + 0.02f * fk, a2 = -0.3f;
+        f32 tri[6] = {120.0f, 12.0f, 60.0f, 190.0f, 180.0f, 190.0f}, o = 0.03f + 0.07f * qz(snip, 3.0f) + 0.02f * fk, a2 = -0.3f;
         g_fill(tri, 3, 0.07f * fade);
         g_ellipse(120.0f, 10.0f, 22.0f, 8.0f, 1.6f, 0.7f * fade);
         g_line(120.0f, 0.0f, 120.0f, 4.0f, 1.4f, 0.5f * fade);
@@ -247,7 +253,7 @@ static SMALL void image_draw(const Vis *vis)
             g_line(60.0f - 40.0f * dx, 100.0f - 40.0f * dy, 60.0f + 70.0f * dx, 100.0f + 70.0f * dy, 3.0f, 0.9f * fade);
             g_ring(60.0f - 50.0f * dx, 100.0f - 50.0f * dy, 10.0f, 2.0f, 0.8f * fade);
         }
-        monster(190.0f - 20.0f * lean, 70.0f, 24.0f, 0.0f, 0.5f * pop, 120.0f, 100.0f, 0.7f * fade);
+        monster(190.0f - 20.0f * lean, 70.0f, 24.0f, 0.0f, 0.5f * pq, 120.0f, 100.0f, 0.7f * fade);
     }
 
     /* sparkles: a burst for every note, and an ambient glitter */
@@ -265,13 +271,13 @@ static SMALL void image_draw(const Vis *vis)
         }
     }
     for (i = 0; i < NSPK; i++) {
-        f32 l = spk[i].life;
+        f32 lf = spk[i].life, l = qz(lf, 3.0f);
         if (l <= 0.0f) continue;
-        spk[i].life = l - dt * 1.6f;
+        spk[i].life = lf - dt * 1.6f;
         sparkle(spk[i].x, spk[i].y, (2.0f + 7.0f * sin_turns(l * 0.5f)) * (0.6f + sh * 0.8f), l * fade);
     }
     for (i = 0; i < (int)(gl * 6.99f); i++) {
-        f32 a = sat(tsin(t * 0.7f + (f32)i * 0.37f) * 1.5f);
+        f32 a = qz(sat(tsin(t * 0.7f + (f32)i * 0.37f) * 1.5f), 3.0f);
         if (a > 0.05f) sparkle(40.0f + 27.0f * (f32)i + 8.0f * (f32)(i & 1), 60.0f + 38.0f * (f32)((i * 5) % 3), (2.0f + 5.0f * sh) * a, 0.7f * a * fade);
     }
 }
