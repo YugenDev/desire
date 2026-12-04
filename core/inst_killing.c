@@ -106,14 +106,18 @@ static void killing_render(Voice *v, const Blk *b, f32 *out, int n)
 
 /* ---- picture ---------------------------------------------------------------------------- */
 #define NT 8
-static f32 poly[2][16], hist[NT][2][8], jo, jov, pop, popv, hand, acc, sandp, lev_s;
+static f32 poly[2][16], hist[NT][2][8], jo, jov, pop, popv, hand, acc, spa, sandp, lev_s;
 static uint32_t seen;
 static int hn, inited;
+
+/* hands step in 1/48 turns, like a ticking clock, so they sit still between steps */
+static f32 qh(f32 x) { return (f32)ifloor(x * 48.0f) * (1.0f / 48.0f); }
 
 /* a wall clock: a ring, twelve marks, two hands (angles in turns, 0 = up) */
 static APART void clock(f32 x, f32 y, f32 r, f32 m, f32 h, f32 a, f32 marks)
 {
     int i;
+    m = qh(m); h = qh(h);
     g_ring(x, y, r, 1.8f, a);
     for (i = 0; i < 12; i++) {
         f32 t = (f32)i * (1.0f / 12.0f), s = sin_turns(t), c = -cos_turns(t), l = (i % 3) ? 0.1f : 0.18f;
@@ -177,8 +181,8 @@ static SMALL void killing_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nt, np;
     f32 dt = vis->dt, t = vis->t, tkn = vis->k[0], swg = vis->k[1], gl = vis->k[2], dk = vis->k[3];
-    f32 fade = 0.3f + 0.7f * absf(2.0f * vis->algo_t - 1.0f), lev, m, hr, cx = 120.0f, cy = 96.0f, cr = 50.0f, fill;
-    f32 pend, bx, by, sp, ang;
+    f32 fade = 0.3f + 0.35f * (f32)(int)(2.0f * absf(2.0f * vis->algo_t - 1.0f) + 0.5f), lev, m, hr, cx = 120.0f, cy = 96.0f, cr = 50.0f, fill;
+    f32 pend, bx, by, sp, ang, tq;
     uint32_t *r = vis->rng;
     static const f32 HS[8] = {0.12f, 0.25f, 0.06f, 0.03f, 0.2f, 0.15f, 0.05f, 0.0f};
 
@@ -196,8 +200,8 @@ static SMALL void killing_draw(const Vis *vis)
     sandp += dt * (1.0f / 9.0f) * (0.4f + 1.6f * gl);
     sandp -= (f32)ifloor(sandp);
     fill = sandp;
-    m = hand + jo;
-    hr = hand * (1.0f / 12.0f) + 0.25f * jo;
+    m = qh(hand + jo);
+    hr = qh(hand * (1.0f / 12.0f) + 0.25f * jo);
     if (algo == 1) m = (f32)ifloor(m * 60.0f) * (1.0f / 60.0f);
     if (algo == 7) { m = jo; hr = 0.25f * jo; }
 
@@ -205,17 +209,20 @@ static SMALL void killing_draw(const Vis *vis)
     g_line(0.0f, 226.0f, 240.0f, 226.0f, 1.4f, 0.3f * fade);
 
     /* the screensaver polygons: pixels of motion only, drawn behind the rest */
-    nt = 2 + (int)(dk * (NT - 2.01f));
+    nt = 2 + (int)(dk * 2.99f);
     np = algo == 4 ? 2 : (gl > 0.5f ? 2 : 1);
     acc += dt;
-    if (acc > 0.05f) {
+    spa += dt * (0.8f + 1.4f * pop + 0.6f * lev);
+    sp = 0.0f;
+    if (acc > 0.15f) {                           /* the polygons step, so they sit still between steps */
         int k;
         acc = 0.0f;
         hn = (hn + 1) % NT;
         for (k = 0; k < 2; k++)
             for (i = 0; i < 4; i++) { hist[hn][k][i * 2] = poly[k][i * 4]; hist[hn][k][i * 2 + 1] = poly[k][i * 4 + 1]; }
+        sp = spa;
+        spa = 0.0f;
     }
-    sp = dt * (0.8f + 1.4f * pop + 0.6f * lev);
     mystify(np, nt, sp, 0.4f * fade, r);
 
     /* the clocks, the pendulum, the hourglass */
@@ -256,7 +263,8 @@ static SMALL void killing_draw(const Vis *vis)
         if (algo == 0 || algo == 3) clock(algo == 3 ? 190.0f : 206.0f, algo == 3 ? 150.0f : 48.0f, 14.0f, -hand * 3.0f + jo, -hand * 0.25f, 0.8f * fade, 0.0f);
     }
     if (algo != 5 && algo != 3 && algo != 4) {                             /* the pendulum */
-        pend = (0.09f + 0.08f * swg) * sin_turns(t * 0.55f) + (0.05f * swg) * sin_turns(t * 1.1f);
+        tq = (f32)ifloor(t * 12.0f) * (1.0f / 12.0f);
+        pend = (0.09f + 0.08f * swg) * sin_turns(tq * 0.55f) + (0.05f * swg) * sin_turns(tq * 1.1f);
         ang = pend + 0.01f * lev;
         bx = cx + sin_turns(ang) * 70.0f; by = 152.0f + cos_turns(ang) * 70.0f - 0.0f * pend;
         if (algo == 6) { bx = 56.0f + sin_turns(ang) * 24.0f; by = 190.0f; }
