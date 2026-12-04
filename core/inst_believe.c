@@ -208,21 +208,21 @@ static APART void saucer(const Vis *vis)
 static APART void crowd(const PA *p, f32 sa, f32 glow, f32 air, f32 t)
 {
     int i;
-    t = (f32)ifloor(t * 2.0f) * 0.5f;            /* the sway steps, so it costs little on the link */
+    t = (f32)ifloor(t * 1.0f);                   /* the sway steps, so it costs little on the link */
     for (i = 0; i < NL; i++) {
         int row = i / 12, col = i % 12;
         f32 h = hsh((uint32_t)i * 2654435u + 17u), sc = 0.65f + 0.35f * (f32)row;
-        f32 sway = sin_turns(t * (0.18f + 0.2f * h) + h * 7.0f);
-        f32 x = ((f32)col + 0.5f + 0.5f * (f32)(row & 1) - 0.25f) * 20.0f + 7.0f * (h - 0.5f) + 4.0f * air * sway * sc;
+        f32 sway = 0.5f * (f32)ifloor(2.0f * sin_turns(t * (0.18f + 0.2f * h) + h * 7.0f) + 0.5f);
+        f32 x = ((f32)col + 0.5f + 0.5f * (f32)(row & 1) - 0.25f) * 20.0f + 7.0f * (h - 0.5f) + 1.333f * (f32)ifloor(air * 3.0f + 0.5f) * sway * sc;
         f32 y = HY + 22.0f + 25.0f * (f32)row + 6.0f * h + 2.0f * (0.3f + air) * sc * sin_turns(t * 0.3f + h * 3.0f);
         f32 a = sa * (0.45f + 0.15f * glow + 0.14f * (f32)ifloor(flare[i] * 4.0f));
         if (p->flame) {                          /* a candle: a small teardrop that wavers */
             f32 fl = 1.0f + 0.25f * sin_turns(t * 5.0f + h * 9.0f) * (0.4f + air);
             g_ellipse(x + sway * 0.6f, y - 2.2f * sc, 0.9f * sc, 2.4f * sc * fl * (1.0f + flare[i]), 0.0f, a);
-            if (flare[i] > 0.15f) g_glow(x, y - 2.0f * sc, (5.0f + 6.0f * flare[i]) * sc, a * 0.5f);
+            if (flare[i] > 0.5f) g_glow(x, y - 2.0f * sc, (5.0f + 6.0f * flare[i]) * sc, a * 0.5f);
         } else {                                 /* a phone held up: a lit square and its glow */
             g_rect(x - 0.9f * sc, y - 1.6f * sc, 1.8f * sc, 3.2f * sc, a);
-            if (flare[i] > 0.15f) g_glow(x, y - 1.0f, (5.0f + 7.0f * flare[i]) * sc, a * 0.5f);
+            if (flare[i] > 0.5f) g_glow(x, y - 1.0f, (5.0f + 7.0f * flare[i]) * sc, a * 0.5f);
         }
     }
 }
@@ -261,18 +261,18 @@ static SMALL void believe_draw(const Vis *vis)
     }
 
     /* the sun and its rays, from behind the horizon */
-    open_q = 0.2f * (f32)ifloor(open_ * 5.0f + 0.5f);   /* what is drawn steps; the spring stays smooth */
+    open_q = 0.34f * (f32)ifloor(open_ * 3.0f + 0.5f);   /* what is drawn steps; the spring stays smooth */
     pop_q = 0.25f * (f32)ifloor(pop * 4.0f + 0.5f);
-    cy = 4.0f * (f32)ifloor((HY + 8.0f - 34.0f * lift_s - 8.0f * open_q) * 0.25f + 0.5f);
+    cy = 6.0f * (f32)ifloor((HY + 8.0f - 34.0f * lift_s - 8.0f * open_q) * (1.0f / 6.0f) + 0.5f);
     fan = clampf(0.10f + 0.28f * spr + 0.12f * open_q, 0.1f, 0.5f);
-    ra = sa * (0.2f + 0.55f * glow) * (1.0f + 0.7f * open_q);
-    nr = p->n;
-    g_glow(cx, cy, 36.0f + 40.0f * glow, sa * (0.6f + 0.4f * glow));
+    ra = sa * (0.2f + 0.1375f * (f32)ifloor(4.0f * glow)) * (1.0f + 0.7f * open_q);
+    nr = p->n > 9 ? 9 : p->n;                  /* the fan is capped: fewer beams to draw */
+    g_glow(cx, cy, 30.0f + 8.0f * (f32)ifloor(4.0f * glow), sa * (0.6f + 0.4f * glow));
     for (i = 0; i < nr; i++) {
         f32 u = ((f32)i + 0.5f) / (f32)nr, an = 0.75f + fan * (2.0f * u - 1.0f);
-        f32 fl = 1.0f - 0.35f * air * 0.25f * (f32)ifloor(4.0f * (0.5f + 0.5f * sin_turns(t * p->flick * (0.5f + hsh((uint32_t)i)) + u * 5.0f)));
-        f32 w = p->wid * (3.0f + 7.0f * glow) * (1.0f + 0.6f * open_q);
-        len = (i & 1 ? 120.0f : 200.0f) * (0.9f + 0.4f * lift);
+        f32 fl = 1.0f - 0.35f * air * 0.5f * (f32)ifloor(2.0f * (0.5f + 0.5f * sin_turns(t * p->flick * (0.5f + hsh((uint32_t)i)) + u * 5.0f)));
+        f32 w = p->wid * (2.0f + 1.5f * (f32)ifloor(3.5f * glow)) * (1.0f + 0.6f * open_q);
+        len = (i & 1 ? 75.0f : 120.0f) * (0.9f + 0.4f * lift);
         g_beam(cx, cy, cx + len * cos_turns(an), cy + len * sin_turns(an), 2.0f, w, ra * fl, 0.0f, 1.0f);
     }
     R = 24.0f + 22.0f * open_q + 6.0f * pop_q;
