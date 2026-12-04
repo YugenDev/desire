@@ -1,27 +1,42 @@
-/* DIABLO: inspired by CA7RIEL & Paco Amoroso, "BAÑO MARÍA" (2024). The album is "digital underground": glitched-out
- * production, screaming synths, crashing industrial beats, trap, reggaeton, electropop and punk energy, with a
- * futurist streak ("Dumbai"), a phone-flashlight ballad ("Pirlo") and "Diablo". The sound here is a screaming
- * oscillator through drive, a bit-crusher, a pitch dive and an inharmonic ring modulator. The picture is the duo in
- * a bathtub / jacuzzi (the merch, the Lollapalooza jacuzzi), floating as an angel (halo) and a devil (horns),
- * with bubbles rising; generic shapes only.
+/* DIABLO: inspired by CA7RIEL & Paco Amoroso, "BAÑO MARÍA" (2024): "digital underground", glitched-out production,
+ * screaming synths, crashing industrial beats, trap, reggaeton, electropop and punk energy.
  *
- *   K1 SCREAM  drive into the clipper, harder and brighter   the scream: sparks and a hotter water
- *   K2 CRUSH   bit and sample-rate reduction                  the picture glitches: more torn bars
- *   K3 DIVE    a pitch scoop down into the note               the bubbles rise faster
- *   K4 METAL   inharmonic ring modulation                     the bathroom tiles ring
+ * THE SOUND IS NOT THE ALBUM'S RIG. No synth, DAW or plugin is documented for BAÑO MARÍA (two research passes). What
+ * is documented: producers Federico Vindver, Vibarco, Gino Borri and Sir Nolan (Rolling Stone en Español), finished in
+ * two weeks in a Miami studio (Diario Correo), and a whispered Auto-Tune on "Sheesh" (Rolling Stone Argentina review).
+ * So each algorithm emulates a piece of the rig co-producer Federico Vindver is reported to use IN GENERAL (MusicRadar,
+ * Sound On Sound and Reverb, via search summaries, not tied to this album): Moog Grandmother, a reissued Prophet, Make
+ * Noise modular, Korg MS-20, Yamaha CS-10, Behringer Neutron, Akai MPC-3000, Eventide H9 Max, Hologram Microcosm.
+ * Each is a general-knowledge sketch of that gear's character, not a model of it.
  *
- * Algorithms are album tracks: DUMBAI detuned saw pirates, PIRLO a soft FM ballad, SUPERSO (Supersonico) a hard-synced
- * screaming saw, SHEESH a stuttering pulse with random leaps, GANGSTA (Baby Gangsta) a dropping trap 808 sub, DIOSA
- * (Mi Diosa) a plucked reggaeton FM stab, PUEDE (La Que Puede Puede) a clipped punk power chord, DIABLO industrial clang.
+ *   K1 CUTOFF the filter's cutoff (and the picture's water: brighter, sparks)
+ *   K2 RESO   its resonance (the tiles ring)
+ *   K3 DRIVE  the stage's own push: ladder drive, poly-mod, wavefold, MPC saturation, sync sweep (the bubbles rise)
+ *   K4 GLITCH Microcosm / H9: pitch leaps, stutter gate and sample-rate / bit crush (the picture tears)
+ *
+ *   DUMBAI  Moog Grandmother: two detuned saws, a pulse sub, a 4-pole ladder with a spring "boing"
+ *   PIRLO   Prophet ballad pad: three saws with poly-mod (osc B into osc A) and a slow filter opening
+ *   SUPERSO Make Noise: complex oscillator (FM sine), wavefolder and a low-pass gate, Microcosm leaps
+ *   SHEESH  whispered hard-tuned voice: breath noise and a glottal pulse through stepped vowel formants
+ *   GANGSTA MPC-3000: a dropping 808 sub, a short sampled stab, the click and trap-roll stutters
+ *   DIOSA   Yamaha CS-10: a simple saw + PWM pulse mono lead with a quick filter pluck (dembow)
+ *   PUEDE   Korg MS-20: saw into resonant high-pass then low-pass, clipped hard: the scream
+ *   DIABLO  Behringer Neutron: paraphonic two oscillators with hard sync, overdrive, an H9 octave-up shift, clang
  * The ink is red: the angel and devil staging is red and white.
  */
 #include "internal.h"
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[8] = {0.5f, 0.7f, 0.55f, 0.6f, 0.8f, 0.75f, 0.5f, 0.6f};
-static const f32 DRV[8] = {1.5f, 1.0f, 1.2f, 1.2f, 1.8f, 1.0f, 4.0f, 1.5f};   /* drive with SCREAM at 0 */
-static const f32 LEAP[6] = {0.0f, 12.0f, 7.0f, -12.0f, 5.0f, 19.0f};              /* the glitch's jumps, in semitones */
+static const f32 LEVEL[8] = {0.35f, 0.67f, 0.62f, 1.4f, 0.27f, 0.29f, 0.31f, 0.32f};
+static const f32 FEN[8] = {2.0f, 0.0f, 4.0f, 0.0f, 1.5f, 5.0f, 0.5f, 1.5f};      /* filter envelope depth */
+static const f32 FDK[8] = {5.0f, 0.8f, 7.0f, 0.0f, 12.0f, 14.0f, 2.0f, 4.0f};     /* and its decay rate, 1/s */
+static const f32 QS[8] = {1.0f, 0.5f, 0.6f, 1.0f, 0.8f, 1.0f, 1.8f, 1.0f};        /* resonance scale */
+static const f32 GLW[8] = {0.5f, 0.3f, 1.4f, 1.0f, 0.0f, 0.4f, 0.6f, 0.8f};       /* pitch-leap odds */
+static const f32 CRW[8] = {1.0f, 0.6f, 1.0f, 0.8f, 1.0f, 0.8f, 0.6f, 1.2f};       /* crush weight */
+static const f32 STR[8] = {9.0f, 6.0f, 13.0f, 11.0f, 16.0f, 8.0f, 10.0f, 12.0f};  /* stutter rate, 1/s */
+static const f32 LEAP[6] = {0.0f, 12.0f, 7.0f, -12.0f, 5.0f, 19.0f};              /* the leaps, in semitones */
+static const f32 VOW[5][2] = {{730.0f, 1090.0f}, {530.0f, 1840.0f}, {270.0f, 2290.0f}, {570.0f, 840.0f}, {300.0f, 870.0f}};
 
 static inline uint32_t hsh(uint32_t x)
 {
@@ -33,14 +48,16 @@ static void diablo_block(const Blk *b) { (void)b; }
 
 static void diablo_note(Voice *v, const Blk *b)
 {
+    int i;
     (void)b;
     if (!v->u[0]) v->u[0] = 0xD1AB10C0u + v->idx * 7919u;
-    v->s[0] = v->s[1] = 0.0f;                    /* crusher: held value and counter */
+    v->s[4] = v->s[8] = 0.0f;                    /* crusher: held value and counter */
     v->s[5] = -1.0f;                             /* glitch slice */
     v->s[6] = 1.0f;                              /* glitch pitch multiple */
+    v->s[7] = 1.0f;                              /* stutter gate */
     if (v->env < 0.001f) {
-        int i;
         for (i = 0; i < 6; i++) v->ph[i] = 0.0f;
+        for (i = 0; i < 4; i++) v->s[i] = 0.0f;
         v->ph[1] = v->r1 * 0.3f;
     }
 }
@@ -48,65 +65,123 @@ static void diablo_note(Voice *v, const Blk *b)
 static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo, i;
-    f32 scr = b->k[0], cr = b->k[1], dv = b->k[2], mt = b->k[3], age = v->age, vl = (f32)v->vel * (1.0f / 127.0f);
-    f32 pitch = v->pitch + b->bend + 12.0f * dv * exp2fx(-age * 14.0f);
-    f32 d = minf(mtof(pitch) * b->isr, 0.3f), nrm = LEVEL[algo], drv = (DRV[algo] + scr * 10.0f) * (0.6f + 0.5f * vl);
-    f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], pd = v->ph[3], pe = v->ph[4];
-    f32 am = exp2fx(-age * 5.0f), idx, hp = 1.0f + cr * cr * 28.0f, q = exp2fx(11.0f - 9.0f * cr), iq = 1.0f / q;
-    f32 vib = 1.0f, ratio = 3.0f, comp = 1.0f - 0.3f * scr;
-    int crush = cr > 0.02f;
+    f32 cut = b->k[0], rs = b->k[1], dr = b->k[2], gl = b->k[3], age = v->age, vl = (f32)v->vel * (1.0f / 127.0f);
+    f32 pitch = v->pitch + b->bend, d, fc, q, ae = exp2fx(-age * 5.0f), nrm = LEVEL[algo], x, y, z, drv = 1.0f + 5.0f * dr;
+    f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], pd = v->ph[3], pe = v->ph[4], aux = 0.0f, aux2, gt, hp, qn, iq;
+    f32 dsub, ratio = 1.5f + 2.5f * dr;
+    Svf f1, f2;
+    int crush = gl > 0.02f, sl = (int)(age * 13.0f);
 
-    if (algo == 3) {                             /* a new slice every 1/13 s: a new leap */
-        int sl = (int)(age * 13.0f);
-        if (sl != (int)v->s[5]) {
-            v->s[5] = (f32)sl;
-            v->s[6] = exp2fx(LEAP[hsh((uint32_t)sl + v->u[0]) % 6u] * (1.0f / 12.0f));
-        }
-        d = minf(d * v->s[6], 0.3f);
-        nrm *= fractf(age * 13.0f) < 0.7f ? 1.0f : 0.0f;
+    if (sl != (int)v->s[5]) {                    /* Microcosm: a new slice every 1/13 s, maybe a new leap */
+        uint32_t h = hsh((uint32_t)sl * 7u + v->u[0]);
+        v->s[5] = (f32)sl;
+        v->s[6] = (f32)((h >> 8) & 255u) < gl * GLW[algo] * 200.0f ? exp2fx(LEAP[h % 6u] * (1.0f / 12.0f)) : 1.0f;
     }
-    if (algo == 1) vib = 1.0f + 0.004f * tsin(age * 5.5f) * sat(age * 2.0f);
-    if (algo == 4) d = minf(d * 0.5f * (1.0f + 2.5f * exp2fx(-age * 40.0f)), 0.3f);
-    if (algo == 2) ratio = 2.0f + 6.0f * (0.5f + 0.5f * tsin(age * 0.7f));
-    idx = algo == 1 ? 0.15f + 0.7f * exp2fx(-age * 3.0f) : 0.4f + 2.5f * am * am;
-    d *= vib;
+    d = minf(mtof(pitch) * b->isr * v->s[6], 0.3f);
+    dsub = d * 0.5f * (1.0f + 2.5f * exp2fx(-age * 28.0f));
+    aux2 = 0.045f + 0.015f * tsin(age * 7.0f);
+    fc = 90.0f * exp2fx(7.4f * cut) * (0.35f + 0.65f * mtof(pitch) * (1.0f / 261.6f)) * (0.6f + 0.7f * vl);
+    fc *= 1.0f + FEN[algo] * exp2fx(-age * FDK[algo]);
+    q = (0.6f + 12.0f * rs * rs) * QS[algo];
+    gt = fractf(age * STR[algo]) < 1.0f - 0.8f * gl ? 1.0f : 0.0f;
+    hp = 1.0f + 14.0f * gl * gl * CRW[algo];
+    qn = exp2fx(14.0f - 8.0f * gl * CRW[algo]);
+    iq = 1.0f / qn;
+
+    switch (algo) {
+    case 0: svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr); aux = 0.1f * ae; break;
+    case 1:
+        fc *= 0.25f + 0.75f * (1.0f - exp2fx(-age * 1.6f));
+        svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr);
+        break;
+    case 3: {
+        int vi = (int)(age * 7.0f) + (int)(v->u[0] & 3u);
+        f32 sc = 0.5f + 1.5f * cut;
+        svf_set(&f1, VOW[vi % 5][0] * sc, 4.0f + 30.0f * rs, b->isr);
+        svf_set(&f2, VOW[(vi + 2) % 5][1] * sc, 4.0f + 30.0f * rs, b->isr);
+        break;
+    }
+    case 6: svf_set(&f1, maxf(60.0f, fc * 0.35f), q, b->isr); svf_set(&f2, fc, q, b->isr); break;
+    default: svf_set(&f1, fc, q, b->isr); svf_set(&f2, fc, q, b->isr); break;
+    }
 
     for (i = 0; i < n; i++) {
-        f32 x, nz = noise_s(&v->u[0]);
+        f32 nz = noise_s(&v->u[0]), l1, b1, l2, b2;
         switch (algo) {
-        case 0:
-            x = (saw_bl(pa, d) + saw_bl(pb, d * 1.0075f) + saw_bl(pc, d * 0.9925f)) * 0.33f + pulse_bl(pd, d * 0.5f, 0.5f) * 0.25f;
+        case 0:                                  /* Grandmother: saws into the drive, a 4-pole ladder, a spring boing */
+            x = (saw_bl(pa, d) + saw_bl(pb, d * 1.006f)) * 0.4f + pulse_bl(pc, d * 0.5f, 0.5f) * 0.25f + aux * tsin(pe);
+            x = softclip(x * drv);
+            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
+            x = l2;
             break;
-        case 1: x = 0.6f * tsin(pa + idx * tsin(pb)) + 0.3f * tsin(pc) + 0.15f * tsin(pa * 2.0f); break;
-        case 2: x = (2.0f * pb - 1.0f) * 0.5f + saw_bl(pa, d) * 0.3f; break;
-        case 3: x = pulse_bl(pa, d, 0.25f) * 0.6f; break;
-        case 4: x = tsin(pa) * 0.9f + 0.2f * nz * exp2fx(-age * 60.0f); break;
-        case 5: x = tsin(pa + idx * tsin(pb)) * (0.3f + 0.7f * am) + 0.4f * nz * exp2fx(-age * 120.0f); break;
-        case 6: x = (saw_bl(pa, d) + saw_bl(pb, d * 1.4983f) + saw_bl(pc, d * 2.0f)) * 0.3f; break;
-        default: x = 0.5f * tsin(pa + 1.5f * tsin(pb)) + 0.3f * tsin(pc) + 0.5f * nz * exp2fx(-age * 7.0f); break;
+        case 1:                                  /* Prophet: osc B into osc A's pitch, slow filter, warm saturation */
+            x = (saw_bl(pa, d * (1.0f + (0.01f + 0.08f * dr) * (2.0f * pb - 1.0f))) * 0.4f
+                 + saw_bl(pb, d * (1.0f + 0.002f + 0.01f * dr)) * 0.35f + saw_bl(pc, d * (1.0f - 0.002f - 0.01f * dr)) * 0.35f);
+            x = softclip(x * (1.0f + 1.5f * dr));
+            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
+            x = l2;
+            break;
+        case 2:                                  /* Make Noise: sine FM, a wavefolder, then the low-pass gate */
+            x = tsin(pa + (0.3f + 1.5f * ae) * tsin(pb));
+            x = tsin(x * (0.15f + 1.1f * dr)) * (0.3f + 0.7f * ae);
+            SVF_TICK(f1, v->s, x, l1, b1);
+            x = l1;
+            break;
+        case 3:                                  /* whisper: breath and a glottal pulse through stepped vowels */
+            y = nz * (1.0f - 0.5f * dr) + pulse_bl(pa, d, 0.15f) * (0.15f + 1.2f * dr);
+            SVF_TICK(f1, v->s, y, l1, b1); SVF_TICK(f2, v->s + 2, y, l2, b2);
+            x = (b1 * f1.k + 0.6f * b2 * f2.k) * 1.6f;
+            break;
+        case 4:                                  /* MPC-3000: 808 sub, a short stab, the click */
+            x = tsin(pa) * 0.9f + 0.4f * nz * exp2fx(-age * 200.0f);
+            x += (pulse_bl(pb, d, 0.3f) + pulse_bl(pc, d * 1.1892f, 0.3f) + saw_bl(pd, d * 1.4983f)) * 0.2f * exp2fx(-age * 10.0f);
+            x = softclip(x * drv);
+            SVF_TICK(f1, v->s, x, l1, b1);
+            x = l1;
+            break;
+        case 5:                                  /* CS-10: saw + pulse with PWM, a plucked low-pass */
+            z = 0.5f - 0.35f * dr * (0.5f + 0.5f * tsin(age * 3.0f));
+            x = saw_bl(pa, d) * 0.5f + pulse_bl(pb, d, z) * 0.5f;
+            x = softclip(x * (1.0f + 3.0f * dr));
+            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
+            x = l2;
+            break;
+        case 6:                                  /* MS-20: high-pass then low-pass, both resonant, then hard clipping */
+            x = softclip((saw_bl(pa, d) * 0.5f + pulse_bl(pb, d * 0.5f, 0.35f) * 0.4f) * drv);
+            SVF_TICK(f1, v->s, x, l1, b1);
+            y = x - f1.k * b1 - l1;
+            SVF_TICK(f2, v->s + 2, y, l2, b2);
+            x = softclip(l2 * 2.0f);
+            break;
+        default:                                 /* Neutron: two oscillators, hard sync, overdrive, an octave-up shift */
+            x = saw_bl(pa, d) * 0.5f + pulse_bl(pb, d, 0.5f) * 0.4f + saw_bl(pc, d * 2.0286f) * 0.25f + 0.25f * nz * exp2fx(-age * 9.0f);
+            x = softclip(x * drv);
+            SVF_TICK(f1, v->s, x, l1, b1);
+            x = l1;
+            break;
         }
-        if (mt > 0.0f) x *= 1.0f - mt + mt * 1.6f * tsin(pe);
-        x = softclip(x * drv) * comp;
+        v->s[7] += (gt - v->s[7]) * 0.01f;       /* the stutter gate, eased */
+        x *= v->s[7];
         if (crush) {
-            v->s[1] += 1.0f;
-            if (v->s[1] >= hp) {
-                v->s[1] -= hp;
-                v->s[0] = (f32)ifloor(x * q + 0.5f) * iq;
-            }
-            x = v->s[0];
+            v->s[8] += 1.0f;
+            if (v->s[8] >= hp) { v->s[8] -= hp; v->s[4] = (f32)ifloor(x * qn + 0.5f) * iq; }
+            x = v->s[4];
         }
         out[i] = x * nrm;
-        pa += d; if (pa >= 1.0f) { pa -= 1.0f; if (algo == 2) pb = pa * ratio; }
         switch (algo) {
-        case 0: pb += d * 1.0075f; pc += d * 0.9925f; pd += d * 0.5f; break;
-        case 1: pb += d; pc += d * 1.003f; break;
-        case 2: pb += d * ratio; break;
-        case 5: pb += d * 3.0f; break;
-        case 6: pb += d * 1.4983f; pc += d * 2.0f; break;
-        case 7: pb += d * 1.4142f; pc += d * 2.76f; break;
-        default: break;
+        case 0: pa += d; pb += d * 1.006f; pc += d * 0.5f; pe += aux2; break;
+        case 1: pa += d; pb += d * (1.002f + 0.01f * dr); pc += d * (0.998f - 0.01f * dr); break;
+        case 2: pa += d; pb += d * 2.0f; break;
+        case 4: pa += dsub; pb += d; pc += d * 1.1892f; pd += d * 1.4983f; break;
+        case 5: pa += d; pb += d; break;
+        case 6: pa += d; pb += d * 0.5f; break;
+        case 7:
+            pa += d; pb += d * ratio; pc += d * 2.0286f;
+            if (pa >= 1.0f) pb = 0.0f;           /* hard sync */
+            break;
+        default: pa += d; break;
         }
-        pe += d * 2.414f;
+        if (pa >= 1.0f) pa -= 1.0f;
         if (pb >= 1.0f) pb -= 1.0f;
         if (pc >= 1.0f) pc -= 1.0f;
         if (pd >= 1.0f) pd -= 1.0f;
@@ -201,7 +276,7 @@ static APART void accent(int algo, f32 t, f32 lev, f32 cr, f32 mt, f32 beat, uin
 static SMALL void diablo_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nbub;
-    f32 t = vis->t, dt = vis->dt, scr = vis->k[0], cr = vis->k[1], dv = vis->k[2], mt = vis->k[3], lev, bob, rise, p[8];
+    f32 t = vis->t, dt = vis->dt, scr = vis->k[0], mt = vis->k[1], dv = vis->k[2], cr = vis->k[3], lev, bob, rise, p[8];
     uint32_t seed = (uint32_t)(t * (algo == 3 ? 8.0f : 12.0f));
 
     lev_s += (vis->level - lev_s) * minf(1.0f, dt * 8.0f);
@@ -249,7 +324,7 @@ static SMALL void diablo_draw(const Vis *vis)
 const InstDef inst_diablo = {
     "DIABLO",
     {255, 45, 40},
-    {"SCREAM", "CRUSH", "DIVE", "METAL"},
+    {"CUTOFF", "RESO", "DRIVE", "GLITCH"},
     {"DUMBAI", "PIRLO", "SUPERSO", "SHEESH", "GANGSTA", "DIOSA", "PUEDE", "DIABLO"},
     {{45, 25, 25, 20}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.5f,
