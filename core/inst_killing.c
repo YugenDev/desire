@@ -4,7 +4,7 @@
  * hands spin, a pendulum, an hourglass, and a pair of bouncing polygons trailing across the wall like a
  * Windows 95 screensaver. Every note jolts the hands and sends the polygons off faster.
  *
- *   K1 TICK    the click on every beat, and how bright the pluck is     how fast the hands run
+ *   K1 TICK    the clock click on every beat (0: none), how bright      how fast the hands run
  *   K2 SWING   how late the off-beat tick falls                         how far the pendulum throws
  *   K3 GLASS   the glass arpeggio, its bell index                       sand in the hourglass, a second polygon
  *   K4 DECAY   how long the pluck and the glass ring                    how long the polygons' trails are
@@ -57,7 +57,7 @@ static void killing_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 du = a->rt * b->bpm * (1.0f / 60.0f) * isr, u = v->s[3], step = v->s[4];
     f32 tk = v->s[2], ge = v->s[5], g = v->s[6], lpn = v->s[7], d = v->s[8], dg = v->s[9];
     f32 pa = v->ph[0], pb = v->ph[1], pg = v->ph[2], pm = v->ph[3], pt = v->ph[4], pe0 = pe;
-    f32 tkl = a->tk * (0.1f + 0.9f * tkn), gla = a->gl * (0.15f + 0.85f * gl), gi = 0.3f + 2.2f * gl;
+    f32 tkl = a->tk * tkn * 1.1f, gla = a->gl * (0.15f + 0.85f * gl), gi = 0.3f + 2.2f * gl;
     f32 tkd = 1.0f - onepole_k(0.012f, b->sr), gek = 1.0f - onepole_k(0.25f * exp2fx((dk - 0.5f) * 1.5f), b->sr);
     f32 gk = 1.0f - onepole_k(maxf(0.03f, dec * 0.2f), b->sr), tf = a->wave == 2 ? 900.0f * isr : 1800.0f * isr;
     int i, w = a->wave;
