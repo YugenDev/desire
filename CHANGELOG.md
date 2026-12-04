@@ -1,5 +1,19 @@
 # Changelog
 
+## desire 0.7.0
+
+CURRENTS replaces DANGEROUS in slot 9 and is built on Tame Impala. Its nine algorithms each rebuild a documented
+sound from Kevin Parker's records: the sources are Sound On Sound, MusicRadar, Premier Guitar and Wikipedia, and
+the file's header marks what is inferred. Its knobs are CUTOFF, PHASER, TAPE and DRIVE. Its picture is flow lines
+bending round a sphere, with an oscilloscope trace.
+
+CHANGE's picture is now a detailed Magic 8 Ball, with no figure. Its die turns up an answer on every note.
+
+FLY no longer reads past the end of its trail when its glow is high (found by the fuzzer).
+
+Six pictures are cheaper to send to the screen and draw: BELIEVE, BUTTERFLY, IMAGE, LOVE, KILLING and ISLAND. Their
+slow motion and cross-fades now step instead of changing every frame.
+
 ## desire 0.6.0
 
 DANGEROUS now spans Michael Jackson's solo albums, not only *Dangerous*: nine algorithms, each rebuilt from a
