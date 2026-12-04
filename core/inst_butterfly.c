@@ -166,7 +166,8 @@ static f32 bx[NB], by[NB], bvx[NB], bvy[NB], bph[NB], bglow[NB], bboost[NB], bpu
 static f32 cx_, cy_, cvx, cvy, tipx, tipy, tipvx, tipvy, lunge, pcur[8], nretarget;
 static uint32_t vser[NVOICE];
 static uint8_t bmap[NVOICE];
-static int ntarget;
+static int ntarget, nfr;
+static f32 sqx[NB], sqy[NB], sext[NB], nqx, nqy, ntx, nty;   /* what is on show: refreshed every sixth frame */
 
 /* a wing in its own units: u out from the body, v up (negative) or down; the fore and hind of one side */
 static void wing(f32 x, f32 y, f32 ca, f32 sa, f32 side, f32 ext, f32 sz, f32 pt, f32 a, f32 glow)
@@ -202,7 +203,7 @@ static SMALL void butterfly_draw(const Vis *vis)
 {
     const PAlgo *pa = &PA[vis->algo];
     f32 dt = vis->dt, t = vis->t, vow = vis->k[0], choir = vis->k[1], swell = vis->k[2], air = vis->k[3];
-    f32 nvis, sz, flap, spd, lvl = sat(vis->level * 3.0f), light, r, nrx, nry, pvx, pvy, dx, dy, dl, ca, sa, hx, hy;
+    f32 nvis, sz, flap, spd, light, r, nrx, nry, pvx, pvy, dx, dy, dl, hx, hy, cx_q, cy_q;
     f32 *p = pcur;
     int i, j, nm;
 
@@ -299,66 +300,80 @@ static SMALL void butterfly_draw(const Vis *vis)
 
     /* the chapel window: shafts of light, an arch, motes in the air */
     light = (0.35f + 0.65f * swell) * p[5] * (0.5f + 0.5f * air);
-    light = (f32)(int)(light * 6.0f + 0.5f) * (1.0f / 6.0f);        /* the shafts stand still and step */
-    lvl = (f32)(int)(lvl * 3.0f + 0.5f) * (1.0f / 3.0f);
+    light = (f32)(int)(light * 3.0f + 0.5f) * (1.0f / 3.0f);        /* the shafts stand still and step */
     g_dim(1.0f);
-    for (i = 0; i < 3; i++) {
-        f32 x0 = 52.0f + 68.0f * (f32)i;
-        g_beam(x0, -6.0f, x0 + 34.0f, 246.0f, 5.0f, 20.0f + 5.0f * (f32)(int)(3.0f * swell), (0.2f + 0.2f * lvl) * light, 0.0f, 1.0f);
+    for (i = 0; i < 2; i++) {
+        f32 x0 = 66.0f + 96.0f * (f32)i;
+        g_beam(x0, -6.0f, x0 + 34.0f, 246.0f, 4.0f, 14.0f, 0.3f * light, 0.0f, 1.0f);
     }
-    if (p[4] > 0.03f) {
-        f32 aa = 0.3f * p[4];
+    if (p[4] > 0.25f) {
+        f32 aa = 0.3f * 0.5f * (f32)(int)(p[4] * 2.0f + 0.5f);   /* the arch fades in two steps */
         g_arc(120.0f, 78.0f, 62.0f, 0.5f, 1.0f, 1.2f, aa);
         g_line(58.0f, 78.0f, 58.0f, 215.0f, 1.0f, aa * 0.7f);
         g_line(182.0f, 78.0f, 182.0f, 215.0f, 1.0f, aa * 0.7f);
         g_line(120.0f, 16.0f, 120.0f, 215.0f, 1.0f, aa * 0.5f);
-        g_ring(120.0f, 74.0f, 14.0f + 3.0f * swell, 1.0f, aa * 0.9f);
+        g_ring(120.0f, 74.0f, 14.0f + (f32)(int)(3.0f * swell), 1.0f, aa * 0.9f);
     }
     for (i = 0; i < 3 + (int)(6.0f * air); i++) {          /* dust turning in the light */
         f32 ph = (f32)i * 0.173f, yy = 240.0f - fractf(t * (0.012f + 0.004f * (f32)(i & 3)) + ph) * 250.0f;
         f32 xx = 40.0f + 160.0f * fractf(ph * 7.3f) + 8.0f * sin_turns(t * 0.1f + ph * 5.0f);
-        g_disc(xx, yy, 1.1f, 0.3f + 0.3f * air);
+        g_disc(xx, 3.0f * (f32)(int)(yy * (1.0f / 3.0f)), 1.1f, 0.3f + 0.3f * air);
     }
 
     /* the net: the bag first, then the hoop and the handle over it */
     r = 26.0f * (0.8f + 0.3f * p[1]);
     nrx = r;
     nry = r * 0.82f;
-    nm = 4 + (int)(2.0f * p[7]);
-    hx = cx_ + tipx;
-    hy = cy_ + tipy;
+    nm = 3 + (int)p[7];
+    if (nfr % 6 == 0 || vis->fresh) {
+        nqx = 6.0f * (f32)(int)(cx_ * (1.0f / 6.0f));        /* the net moves in steps of six */
+        nqy = 6.0f * (f32)(int)(cy_ * (1.0f / 6.0f));
+        ntx = 6.0f * (f32)(int)(tipx * (1.0f / 6.0f));
+        nty = 6.0f * (f32)(int)(tipy * (1.0f / 6.0f));
+    }
+    nfr++;
+    cx_q = nqx;
+    cy_q = nqy;
+    hx = cx_q + ntx;
+    hy = cy_q + nty;
     for (i = 0; i < nm; i++) {
         f32 u = (f32)i / (f32)nm;
-        g_line(cx_ + nrx * cos_turns(u), cy_ + nry * sin_turns(u), hx, hy, 1.0f, 0.4f);
+        g_line(cx_q + nrx * cos_turns(u), cy_q + nry * sin_turns(u), hx, hy, 1.0f, 0.4f);
     }
-    for (i = 1; i < 2 + (int)p[7]; i++) {
-        f32 u = (f32)i / (f32)(2 + (int)p[7]), rr = 1.0f - u;
-        g_ellipse(lerpf(cx_, hx, u), lerpf(cy_, hy, u), nrx * rr, nry * rr, 1.0f, 0.3f);
+    for (i = 1; i < 2 + (int)(0.5f * p[7]); i++) {
+        f32 u = (f32)i / (f32)(2 + (int)(0.5f * p[7])), rr = 1.0f - u;
+        g_ellipse(lerpf(cx_q, hx, u), lerpf(cy_q, hy, u), nrx * rr, nry * rr, 1.0f, 0.3f);
     }
-    g_ellipse(cx_, cy_, nrx, nry, 2.0f, 0.95f);
-    pvx = 150.0f + 0.3f * (cx_ - 120.0f) - cx_;
-    pvy = 275.0f - cy_;
+    g_ellipse(cx_q, cy_q, nrx, nry, 2.0f, 0.95f);
+    pvx = 150.0f + 0.3f * (cx_q - 120.0f) - cx_q;
+    pvy = 275.0f - cy_q;
     dl = sqrtfx(pvx * pvx + pvy * pvy);
     if (dl > 1.0f) {
         pvx /= dl;
         pvy /= dl;
-        g_line(cx_ + pvx * nrx, cy_ + pvy * nry, cx_ + pvx * (nrx + 230.0f), cy_ + pvy * (nry + 230.0f), 3.0f, 0.85f);
+        g_line(cx_q + pvx * nrx, cy_q + pvy * nry, cx_q + pvx * (nrx + 230.0f), cy_q + pvy * (nry + 230.0f), 3.0f, 0.85f);
     }
 
     /* the butterflies, over the net */
     for (i = 0; i < NB; i++) {
-        f32 al = sat(nvis - (f32)i), c = cos_turns(bph[i]), tilt, ext;
+        f32 al = sat(nvis - (f32)i), c = cos_turns(bph[i]), ext, gl = 0.25f * (f32)(int)(bglow[i] * 4.0f);
+        f32 qx, qy;
+        if ((nfr + i) % 6 == 0 || vis->fresh) {
+            sqx[i] = 6.0f * (f32)(int)(bx[i] * (1.0f / 6.0f));
+            sqy[i] = 6.0f * (f32)(int)(by[i] * (1.0f / 6.0f));
+            sext[i] = (1.0f / 3.0f) * (f32)(int)(3.0f * (0.2f + 0.8f * absf(c)) + 0.5f);
+        }
+        qx = sqx[i];
+        qy = sqy[i];
         if (al < 0.03f)
             continue;
-        ext = 0.2f + 0.8f * absf(c);
-        tilt = clampf(bvx[i] * 0.0015f, -0.1f, 0.1f);
-        ca = cos_turns(tilt);
-        sa = sin_turns(tilt);
-        wing(bx[i], by[i], ca, sa, 1.0f, ext, sz, vow, al, bglow[i]);
-        wing(bx[i], by[i], ca, sa, -1.0f, ext, sz, vow, al, bglow[i]);
-        g_line(bx[i] - sa * sz * 0.35f, by[i] - ca * sz * 0.35f, bx[i] + sa * sz * 0.65f, by[i] + ca * sz * 0.65f, 1.8f, al);
-        if (bglow[i] > 0.25f)
-            g_glow(bx[i], by[i], sz * (1.2f + 0.8f * swell), al * bglow[i] * 0.5f);
+        al = 0.25f * (f32)(int)(al * 4.0f + 0.5f);       /* the swarm steps in and out, and the beat in thirds */
+        ext = sext[i];
+        wing(qx, qy, 1.0f, 0.0f, 1.0f, ext, sz, vow, al, gl);
+        wing(qx, qy, 1.0f, 0.0f, -1.0f, ext, sz, vow, al, gl);
+        g_line(qx, qy - sz * 0.35f, qx, qy + sz * 0.65f, 1.8f, al);
+        if (gl > 0.5f)
+            g_glow(qx, qy, sz * (1.0f + 0.5f * swell), al * gl * 0.4f);
     }
 }
 
