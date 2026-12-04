@@ -82,9 +82,9 @@ New instruments (S2), appended after PLUNK:
 - T56 [S17c] delegated (writer, context backstop): DANGEROUS rework — status: done, 2b770ef; suite exit 0 (stems 7%), bench avg 12161 B/frame, draw avg 0.035 ms
 
 - T57 [S18a] delegated (explorer): Tame Impala research — status: done (L29, scratchpad ti.md)
-- T58 [S18a] delegated (writer): slot 9 DANGEROUS→CURRENTS, Tame Impala — status: renamed inline (file, symbol, tests, tool); writer running
-- T59 [S18b] delegated (writer): CHANGE's 8 Ball picture — status: running
-- T60 [S18c] inline bench, then delegated writers: optimize the heaviest pictures — status: running
+- T58 [S18a] delegated (writer): slot 9 DANGEROUS→CURRENTS, Tame Impala — status: done (0.7.0, L30)
+- T59 [S18b] delegated (writer): CHANGE's 8 Ball picture — status: done (0.7.0, L30)
+- T60 [S18c] inline bench, then delegated writers: optimize the heaviest pictures — status: done (0.7.0, L30)
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
