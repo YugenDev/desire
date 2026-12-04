@@ -14,7 +14,7 @@ Voice voices[NVOICE];
 f32 ks_line[NVOICE][2][KS_LEN] H1_POOL;
 uint32_t eng_rng = 0x2F6E2B1u;
 
-const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_ferris, &inst_vampire, &inst_tunnel,
+const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_frequency, &inst_vampire, &inst_tunnel,
                                      &inst_computer, &inst_image, &inst_killing, &inst_angel, &inst_dangerous,
                                      &inst_love, &inst_tv, &inst_floor, &inst_fly, &inst_fear, &inst_change,
                                      &inst_island, &inst_earrings, &inst_organillo, &inst_butterfly, &inst_diablo};
@@ -24,7 +24,7 @@ const InstDef *const insts[NINST] = {&inst_pretty, &inst_believe, &inst_ferris, 
 static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the instrument does not have) */
     /* PRETTY */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* BELIEV */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
-    /* FERRIS */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
+    /* FREQUEN*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* VAMPIR */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* TUNNEL */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
     /* COMPUTE*/ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
