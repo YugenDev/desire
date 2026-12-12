@@ -46,6 +46,7 @@ New instruments (S2), appended after PLUNK:
 | BILLIONS | Billions | glassy sky-blue pluck/bell arp with shimmer | billions of particles/stars rising |
 - S19 (L31): "Ahora quiero que Floor lo reemplaces por algo inspirado en daft punk". Slot 12 (FLOOR, eight algorithms, no egg) becomes a Daft Punk instrument: sound and picture from sourced references (generic shapes; no helmets copied as likeness, no logos), S11 picture budget, tests and docs updated.
 - S20 (L33): "Ahora quiero que TV lo cambies por algo inspirado en nine inch nails". Slot 11 (TV, eight algorithms, no egg) becomes a Nine Inch Nails instrument, SPIRAL: sound and picture from sourced references (generic shapes, no logos or covers), S11 budget, tests and docs updated.
+- S21 (L35): "Optimiza todo, encuentra posibles bugs y instala esa version refinada en mi dispositivo". (a) Measure every instrument's audio render, draw time and panel bytes under a harsh load (pbench: chords, runs, knobs at 0/50/100 on every algorithm) and cut the outliers without changing how they sound or what their scene is; (b) hunt bugs: long sanitizer fuzz, review of the instrument files for UB, out-of-bounds, NaN/denormal and state bugs, fix what is real; (c) full suite, build, install, record.
 
 ## Tasks
 - T1 [S4,S5] inline: identity (fm1.toml, firmware.json/fmhub.json, magic/version), register 5 slots (NINST/NSLOT 21, tables, asserts, tests, loop-mid tool), stub instruments — status: done (suite green)
@@ -91,6 +92,11 @@ New instruments (S2), appended after PLUNK:
 - T62 [S19] delegated (writer): slot 12 FLOOR to the Daft Punk instrument — status: done (0.8.0, L32)
 - T63 [S20] delegated (explorer): Nine Inch Nails research — status: done (scratchpad nin.md)
 - T64 [S20] delegated (writer): slot 11 TV to SPIRAL — status: done (0.9.0, L34)
+- T65 [S21a] inline: pbench baseline (all 21) — status: done (L36)
+- T66 [S21a] delegated (writers, parallel, disjoint files): optimize FREQUENCY, ORGANILLO, PRETTY, FLY, CHANGE, ISLAND — status: done (L37)
+- T67 [S21b] delegated (writer): bug review and fixes of the other instrument files — status: done (L37)
+- T68 [S21b] inline: long fuzz — status: done (L37)
+- T69 [S21c] inline: suite, build, install — status: built 0.10.0, install pending: FM-1 not found over USB (L37)
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
@@ -127,3 +133,6 @@ New instruments (S2), appended after PLUNK:
 - L32: 0.8.0 installed, FM-1 reports FM-1_214000800. DISCOVERY (Daft Punk; DAFUNK, AROUND, ONEMORE, HARDER, DIGITAL, GIORGIO, LUCKY, TRON; knobs CUTOFF/RESO/PUMP/VOCODE; bench avg 8121 B, draw 0.038 ms) replaces FLOOR. Research corrected: no SH-101, RAM modular is a Modcan, Get Lucky bass is Nathan East. Suite all 0 failed, stems 13%, fuzz clean.
 - L33 (2026-12-03): "Ahora quiero que TV lo cambies por algo inspirado en nine inch nails"
 - L34: 0.9.0 installed, FM-1 reports FM-1_214000900. SPIRAL (Nine Inch Nails; CLOSER, SPIRAL, VECTOR, HURT, FRAGILE, GHOSTS, ZERO, INMOTN; knobs CUTOFF/GRIT/CRUSH/SQUASH; ink rust {255,100,20}; bench avg 15569 B, draw 0.047 ms) replaces TV. Unverified claims left out: Machinedrum on Year Zero, Eurorack/Buchla on Hesitation Marks, Moog modular on The Fragile. Suite all 0 failed, stems 13%, fuzz clean.
+- L35 (2026-12-12): "Optimiza todo, encuentra posibles bugs y instala esa version refinada en mi dispositivo"
+- L36: pbench (scratchpad pbench.c) baseline, host -O2, avg render us per 735-sample block / draw avg ms / bytes avg: 0 PRETTY 190/0.146/36628; 1 BELIEVE 123/0.160/28540; 2 FREQUENCY 187/0.158/64658; 3 VAMPIRE 137/0.149/23381; 4 TUNNEL 139/0.052/19222; 5 COMPUTER 166/0.169/9372; 6 IMAGE 150/0.066/8997; 7 KILLING 142/0.061/12987; 8 ANGEL 163/0.094/26958; 9 CURRENTS 155/0.105/10675; 10 LOVE 158/0.065/11572; 11 SPIRAL 167/0.058/22038; 12 DISCOVERY 156/0.047/7257; 13 FLY 158/0.168/33649; 14 FEAR 157/0.049/28208; 15 CHANGE 184/0.181/21325; 16 ISLAND 203/0.163/21030; 17 EARRINGS 156/0.066/12010; 18 ORGANILLO 235/0.122/45187; 19 BUTTERFLY 120/0.112/16096; 20 DIABLO 135/0.156/20389. Median render ~156 us.
+- L37: 0.10.0 built (FM-1_214001000), not installed: "FM-1 not found (USB data cable? another app using it?)". Bugs fixed: synth.c block clock stalled at 16384 s (wrapped at 4096 s; 6 h sim keeps moving, worst step 3.4%); IMAGE SPARKLE phase runaway; FREQUENCY ROOFTOP silent first hit; ORGANILLO negative pitch index and unbounded wt/bw; FLY shimmer step past Nyquist. pbench after: worst bytes avg 28540 (BELIEVE; FREQUENCY 64658->24505), worst render 183 us (FREQUENCY; ORGANILLO 235->168). Render is mostly engine and FX, shared by all. Suite exit 0, 12 tests 0 failed, stems 13%, fuzz 16+8 seeds clean.
