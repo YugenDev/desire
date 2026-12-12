@@ -48,11 +48,24 @@ static const f32 QQ[8] = {1.2f, 1.0f, 0.9f, 1.7f, 0.7f, 2.2f, 1.0f, 1.5f};      
 static const f32 ARP[4] = {0.0f, 3.0f, 7.0f, 12.0f};
 static const f32 VOW[6] = {700.0f, 1220.0f, 400.0f, 1900.0f, 320.0f, 870.0f};        /* F1, F2 of a, e, o-ish */
 
+/* sin(2*pi*ph) for a phase already in [0,1): no floor */
+static inline f32 sin01(f32 ph)
+{
+    f32 x = ph * (f32)SIN_N;
+    int32_t i = (int32_t)x;
+    x -= (f32)i;
+    i &= SIN_N - 1;
+    return sin_tab[i] + (sin_tab[i + 1] - sin_tab[i]) * x;
+}
+
 /* Prophet VS: four single-cycle waves (sine, saw, square, a bright organ) weighted by the vector */
 static inline f32 vwave(const f32 *w, f32 ph, f32 dt)
 {
-    return w[0] * tsin(ph) + w[1] * 0.7f * saw_bl(ph, dt) + w[2] * 0.6f * pulse_bl(ph, dt, 0.5f) +
-           w[3] * (0.6f * tsin(ph) + 0.35f * tsin(ph * 3.0f) + 0.25f * tsin(ph * 5.0f));
+    f32 s = sin01(ph), s2 = s * s, b0 = blep(ph, dt), p2 = ph + 0.5f;   /* the organ's sin 1+3+5 as one polynomial in sin(ph) (Chebyshev) */
+    if (p2 >= 1.0f) p2 -= 1.0f;
+    /* saw and square share the step at the wrap: saw = 2ph-1-b0, square = +-1 + b0 - blep(p2) */
+    return (w[0] + w[3] * (2.9f + s2 * (-6.4f + 4.0f * s2))) * s + w[1] * 0.7f * (2.0f * ph - 1.0f - b0) +
+           w[2] * 0.6f * ((ph < 0.5f ? 1.0f : -1.0f) + b0 - blep(p2, dt));
 }
 
 static void change_block(const Blk *b) { (void)b; }
@@ -74,9 +87,11 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo & 7, i, j, k;
     f32 sp = b->k[0], sn = b->k[1], gl = b->k[2], md = b->k[3], age = v->age, vl = (f32)v->vel * (1.0f / 127.0f);
-    f32 pitch, d, tau, cdt, ra, rb, cl = 0.15f + 0.85f * sp, inc[6], p[6], w[4], drv = DR[algo], lv = LV[algo];
+    f32 pitch, d, tau, cdt, ra, rb, cl = 0.15f + 0.85f * sp, inc[6], p[6], w[4], drv = DR[algo], lv = LV[algo], mk = 0.9f + 0.1f / (DR[algo] + 0.5f);
     f32 dm = 0.0f;
     Svf fa, fb, f1, f2;
+    static const int NP[8] = {5, 6, 3, 4, 3, 3, 4, 6};   /* phases each algorithm reads */
+    int np = NP[algo], cs = algo == 3 ? 16 : 32;
 
     /* Melodyne: the sung note starts off pitch and is pulled in over a time that SNAP shortens to nothing;
      * what is left of the glide and the wobble is then snapped to the semitone, harder with SNAP */
@@ -111,15 +126,16 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
     default: inc[2] = d * 0.5f; inc[4] = d * ra; inc[5] = d * ra; break;
     }
 
-    for (j = 0; j < n; j += 16) {                /* the slow things move once every 16 samples */
-        f32 t = age + (f32)j * b->isr, fo = CT[algo] + 3.0f * gl + 0.5f * vl + (pitch - 60.0f) * (1.0f / 36.0f);
+    for (j = 0; j < n; j += cs) {                /* the slow things move once a control block (32 samples; GOFORIT's osc B moves the cutoff at audio rate, so 16) */
+        f32 t = age + (f32)(j + (cs >> 2)) * b->isr, fo = CT[algo] + 3.0f * gl + 0.5f * vl + (pitch - 60.0f) * (1.0f / 36.0f);
         f32 pm = 0.15f + md, fx = FE[algo] * exp2fx(-t * FD[algo]);
-        int m = imin(16, n - j), fm = algo == 1 || algo == 6;
+        int m = imin(cs, n - j), fm = algo == 1 || algo == 6;
+        f32 pw = 0.5f + 0.35f * tsin(t * 0.8f), de = exp2fx(-t * 45.0f);   /* per block, not per sample */
         if (algo == 5) fx *= 0.4f + 1.6f * md;
         if (algo == 3) fx += pm * 2.0f * (4.0f * absf(p[2] - 0.5f) - 1.0f);        /* osc B moves the cutoff */
         fo += fx;
         svf_set(&fa, 20.0f * exp2fx(fo), QQ[algo], b->isr);
-        svf_set(&fb, 20.0f * exp2fx(fo), 0.7f, b->isr);
+        fb = fa; fb.k = 1.0f / 0.7f; fb.a1 = 1.0f / (1.0f + fb.g * (fb.g + fb.k)); fb.a2 = fb.g * fb.a1; fb.a3 = fb.g * fb.a2;   /* same cutoff, Q 0.7 */
         if (algo == 2 || algo == 7) {            /* the vector's path: X and Y wander, the four corners mix */
             f32 rt = algo == 2 ? 0.08f + 0.9f * md : 0.35f, X = 0.5f + 0.5f * tsin(t * rt + v->r1),
                 Y = 0.5f + 0.5f * tsin(t * rt * 0.73f + v->r2 + 0.25f);
@@ -133,13 +149,13 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
             svf_set(&f2, lerpf(VOW[i0 * 2 + 1], VOW[i1 * 2 + 1], fr) * sh, 5.0f, b->isr);
         }
         for (i = 0; i < m; i++) {
-            f32 x, lo, bp, y, nz = noise_s(&v->u[0]);
+            f32 x, lo, bp, y, nz = algo == 6 ? noise_s(&v->u[0]) : 0.0f;   /* noise only where used */
             switch (algo) {
             case 0: x = (saw_bl(p[0], inc[0]) + saw_bl(p[1], inc[1])) * 0.4f + (saw_bl(p[2], inc[2]) + saw_bl(p[3], inc[3])) * 0.4f * cl +
-                        tsin(p[4]) * 0.5f * md; break;
+                        sin01(p[4]) * 0.5f * md; break;
             case 1: x = saw_bl(p[0], inc[0]) * 0.3f + (saw_bl(p[1], inc[1]) + saw_bl(p[2], inc[2]) + saw_bl(p[3], inc[3]) +
                         saw_bl(p[4], inc[4]) + saw_bl(p[5], inc[5])) * 0.14f * cl; break;
-            case 2: x = vwave(w, p[0], inc[0]) * 0.7f + vwave(w, p[1], inc[1]) * 0.6f * cl + 0.2f * tsin(p[2]); break;
+            case 2: x = vwave(w, p[0], inc[0]) * 0.7f + vwave(w, p[1], inc[1]) * 0.6f * cl + 0.2f * sin01(p[2]); break;
             case 3: {
                 f32 ob = 4.0f * absf(p[2] - 0.5f) - 1.0f;
                 inc[0] = d * (1.0f + 0.35f * pm * ob);
@@ -147,13 +163,14 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
                 break;
             }
             case 4: x = pulse_bl(p[0], inc[0], 0.12f + 0.3f * md) * 0.5f + pulse_bl(p[1], inc[1], 0.5f) * 0.3f + pulse_bl(p[2], inc[2], 0.25f) * 0.4f * cl; break;
-            case 5: x = saw_bl(p[0], inc[0]) * 0.55f + pulse_bl(p[1], inc[1], 0.4f) * 0.45f + 0.4f * tsin(p[2]); break;
+            case 5: x = saw_bl(p[0], inc[0]) * 0.55f + pulse_bl(p[1], inc[1], 0.4f) * 0.45f + 0.4f * sin01(p[2]); break;
             case 6: x = (saw_bl(p[0], inc[0]) + (saw_bl(p[1], inc[1]) + saw_bl(p[2], inc[2])) * cl) * 0.3f +
-                        (nz * 0.7f + pulse_bl(p[3], inc[3], 0.3f)) * exp2fx(-t * 45.0f) * (0.3f + 1.5f * md); break;
+                        (nz * 0.7f + pulse_bl(p[3], inc[3], 0.3f)) * de * (0.3f + 1.5f * md); break;
             default: {
-                f32 wr = 0.15f + 0.6f * md, wv = 0.1f + 0.9f * md;
-                x = saw_bl(p[0], inc[0]) * 0.4f + pulse_bl(p[1], inc[1], 0.5f + 0.35f * tsin(t * 0.8f)) * 0.3f + saw_bl(p[5], inc[5]) * 0.3f * cl +
-                    pulse_bl(p[2], inc[2], 0.5f) * 0.15f + saw_bl(p[2], inc[2]) * wr * 0.5f +
+                f32 wr = 0.15f + 0.6f * md, wv = 0.1f + 0.9f * md, b0 = blep(p[2], inc[2]), q = p[2] + 0.5f;
+                if (q >= 1.0f) q -= 1.0f;          /* the square and the saw on osc 3 share one step */
+                x = saw_bl(p[0], inc[0]) * 0.4f + pulse_bl(p[1], inc[1], pw) * 0.3f + saw_bl(p[5], inc[5]) * 0.3f * cl +
+                    ((p[2] < 0.5f ? 1.0f : -1.0f) + b0 - blep(q, inc[2])) * 0.15f + (2.0f * p[2] - 1.0f - b0) * wr * 0.5f +
                     (vwave(w, p[3], inc[3]) + vwave(w, p[4], inc[4]) * cl) * wv * 0.4f;
                 break;
             }
@@ -167,10 +184,10 @@ static void change_render(Voice *v, const Blk *b, f32 *out, int n)
                 SVF_TICK(f2, &v->s[6], x, l3, b3);
                 y = 0.35f * lo + (b2 + 0.7f * b3) * f1.k * 2.0f;
             }
-            y = softclip(y * drv) * (0.9f + 0.1f / (drv + 0.5f));
+            y = softclip(y * drv) * mk;
             if (algo == 4) y = (f32)ifloor(y * 4.0f + 0.5f) * 0.25f;         /* the MT-65's few DAC steps */
             out[j + i] = y * lv;
-            for (k = 0; k < 6; k++) { p[k] += inc[k]; if (p[k] >= 1.0f) p[k] -= 1.0f; }
+            for (k = 0; k < np; k++) { p[k] += inc[k]; if (p[k] >= 1.0f) p[k] -= 1.0f; }
         }
     }
     for (k = 0; k < 6; k++) v->ph[k] = p[k];
@@ -194,12 +211,25 @@ static APART void grid(f32 a)
     int i;
     f32 off = (f32)(hits & 3) * 0.25f;
     g_line(0.0f, 204.0f, 240.0f, 204.0f, 1.2f, 0.8f * a);
-    for (i = -4; i <= 4; i++)
+    for (i = -2; i <= 2; i++)
         g_line(BX + (f32)i * 8.0f, 204.0f, BX + (f32)i * 56.0f, 244.0f, 1.0f, 0.4f * a);
-    for (i = 0; i < 3; i++) {
-        f32 p = fractf(off * 0.33f + (f32)i * 0.33f);
+    for (i = 0; i < 2; i++) {
+        f32 p = fractf(off * 0.5f + (f32)i * 0.5f);
         g_line(0.0f, 204.0f + 40.0f * p * p, 240.0f, 204.0f + 40.0f * p * p, 1.0f, (0.25f + 0.4f * p) * a);
     }
+}
+
+/* a short arc as n chords (g_arc cuts one every 3 px; these arcs are smooth enough at 18 px) */
+static APART void arc_n(f32 cx, f32 cy, f32 r, f32 t0, f32 t1, f32 w, f32 a, int n)
+{
+    f32 q[18];
+    int i;
+    for (i = 0; i <= n; i++) {
+        f32 t = t0 + (t1 - t0) * (f32)i / (f32)n;
+        q[i * 2] = cx + r * cos_turns(t);
+        q[i * 2 + 1] = cy + r * sin_turns(t);
+    }
+    g_poly(q, n + 1, 0, w, a);
 }
 
 /* the ball: always the same pixels; only the neon glow follows CUTOFF. A glossy black sphere with a soft
@@ -207,18 +237,17 @@ static APART void grid(f32 a)
 static APART void ball(f32 gl, f32 a)
 {
     int i;
-    g_ring(BX, BY, BR + 4.0f, 7.0f, (0.1f + 0.2f * gl) * a);          /* neon haze round the black */
-    g_ring(BX, BY, BR + 10.0f, 7.0f, (0.04f + 0.1f * gl) * a);
-    g_glow(BX - 34.0f, BY - 36.0f, 48.0f, 0.3f * a);                  /* gloss over the shoulder */
-    g_arc(BX, BY, BR - 3.0f, 0.02f, 0.3f, 3.0f, (0.65f + 0.35f * gl) * a);   /* rim light, lower right */
-    g_arc(BX, BY, BR - 3.0f, 0.52f, 0.68f, 1.4f, 0.45f * a);          /* a thin one, upper left */
+    g_ring(BX, BY, BR + 4.5f, 4.0f, (0.14f + 0.3f * gl) * a);         /* neon haze round the black (one ring, not two) */
+    g_glow(BX - 30.0f, BY - 32.0f, 28.0f, 0.3f * a);                  /* gloss over the shoulder */
+    arc_n(BX, BY, BR - 3.0f, 0.02f, 0.3f, 3.0f, (0.65f + 0.35f * gl) * a, 8);   /* rim light, lower right */
+    arc_n(BX, BY, BR - 3.0f, 0.52f, 0.68f, 1.4f, 0.45f * a, 5);          /* a thin one, upper left */
     g_ring(BX, BY, BR, 1.6f, 0.8f * a);
     g_ellipse(BX - 38.0f, BY - 44.0f, 13.0f, 7.0f, 0.0f, 0.9f * a);    /* the specular spot */
     g_disc(BX - 26.0f, BY - 55.0f, 2.2f, 0.8f * a);
-    g_ring(WX, WY, WR + 8.0f, 14.0f, 0.9f * a);                       /* the white circle, a band round the window */
+    g_ring(WX, WY, WR + 7.0f, 12.0f, 0.9f * a);                       /* the white circle, a band round the window */
     g_ring(WX, WY, WR + 1.0f, 1.5f, 0.95f * a);                        /* bezel */
-    for (i = 0; i < 12; i++)
-        g_disc(WX + (WR + 8.0f) * cos_turns((f32)i * (1.0f / 12.0f)), WY + (WR + 8.0f) * sin_turns((f32)i * (1.0f / 12.0f)), 0.9f, 0.5f * a);
+    for (i = 0; i < 8; i++)
+        g_disc(WX + (WR + 8.0f) * cos_turns((f32)i * 0.125f), WY + (WR + 8.0f) * sin_turns((f32)i * 0.125f), 0.9f, 0.5f * a);
 }
 
 /* the window: dark liquid, bubbles, and the die turning up a face. Only this moves between notes. */
