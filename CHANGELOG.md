@@ -1,5 +1,18 @@
 # Changelog
 
+## desire 0.10.0
+
+A pass for speed and bugs. Six instruments cost less to play and to show: FREQUENCY, ORGANILLO, PRETTY, FLY, CHANGE
+and ISLAND. Their sound and scenes are unchanged. The heaviest picture now sends at most 29 KB a frame on average,
+down from 65 KB, and the heaviest instrument's audio costs 28% less.
+
+Fixes:
+- The engine's clock stalled after about four and a half hours on, which froze every LFO. It now wraps once an hour.
+- IMAGE's SPARKLE modulator ran away on very high notes with a bend.
+- FREQUENCY's ROOFTOP never played its first hit.
+- ORGANILLO read before its pitch table on notes below C, and two of its phases lost precision over hours.
+- FLY's shimmer could step past Nyquist on the highest notes.
+
 ## desire 0.9.0
 
 SPIRAL replaces TV in slot 11 and is built on Nine Inch Nails. It has eight algorithms, each rebuilt from a sound
