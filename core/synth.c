@@ -1926,6 +1926,7 @@ static void block(f32 *L, f32 *R)
 
     blk_time = run_time;
     run_time += dt;
+    if (run_time >= 4096.0f) run_time -= 4096.0f;  /* an f32 seconds count past 4096 s rounds dt badly and stalls at 16384 s (4.5 h): wrap it, one LFO jump an hour */
     blk = *part_set(live);                       /* the instrument in hand: its LFO, its knobs, its block() */
 
     /* the panel's events and the sequencers, after the instrument has its numbers for this block:
