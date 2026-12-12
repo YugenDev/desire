@@ -44,14 +44,14 @@ static void fq_note(Voice *v, const Blk *b)
         for (i = 0; i < 6; i++) v->ph[i] = 0.0f;
         for (i = 0; i < 14; i++) v->s[i] = 0.0f;
         v->ph[4] = 1.0f;
-        v->u[2] = 0;
+        v->u[2] = 0xFFFFFFFFu;               /* ROOFTOP: hit 0 never differed from u[2]=0, so the first hit stayed silent */
     }
 }
 
 static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo, i, j;
-    f32 sp = b->k[0], mo = b->k[1], pu = b->k[2], rd = b->k[3], age = v->age, vf = VEL_FM(v);
+    f32 sp = clampf(b->k[0], 0.0f, 1.0f), mo = b->k[1], pu = b->k[2], rd = b->k[3], age = v->age, vf = VEL_FM(v);
     f32 pitch = v->pitch + b->bend + rd * (0.13f * tsin(age * 0.8f + v->r1) + 0.07f * tsin(age * 4.3f + v->r2));
     f32 *p = v->ph, *s = v->s, am = 1.0f, a0 = s[8], da, d, d1, d2, d3, fc = 0.0f, sg = 0.0f, fm = 0.0f;
     f32 gl = 1.0f, gr = 1.0f, ka = 0.0f, kp = 0.0f, lf = 0.0f, mr = 1.0f;
@@ -192,7 +192,8 @@ static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
         y = s[12];
         e = absf(y);
         s[13] += (e - s[13]) * (e > s[13] ? 0.01f : 0.0006f);
-        y = y * mk / (1.0f + cg * s[13]) + hs * nl / (1.0f + 8.0f * s[13]);
+        y = cg > 0.0f ? y * mk / (1.0f + cg * s[13]) : y * mk;     /* no divide when RADIO is off */
+        if (hs > 0.0f) y += hs * nl / (1.0f + 8.0f * s[13]);
         out[i] = y * LV[algo];
         a0 += da;
         p[0] += d1; if (p[0] >= 1.0f) { p[0] -= 1.0f; wr = 1; }
@@ -210,7 +211,7 @@ static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
 #define BH 52.0f
 #define TX 34.0f                 /* the transmitter's antenna tip */
 #define TY 52.0f
-static f32 lev_s, thump, egg, nd, wt, reel;
+static f32 lev_s, thump, egg, nd, wt, reel, reelq;
 static int egg_done, inited;
 static uint32_t seen_n;
 
@@ -219,10 +220,10 @@ static f32 hsh(uint32_t n) { n = (n ^ 61u) ^ (n >> 16); n *= 9u; n ^= n >> 4; n 
 /* the night: a hazy sky, stars, towers with lit windows, the roof in front */
 static APART void city(f32 qt, f32 hq)
 {
-    f32 sky[8] = {0, 0, 240, 0, 240, 200, 0, 200};
+    f32 sky[8] = {0, 50, 240, 50, 240, 200, 0, 200};   /* the haze starts low: the top is near black anyway */
     int i, w;
-    g_fillv(sky, 4, 0.0f, 0.02f + 0.04f * hq, 200.0f, 0.2f);
-    for (i = 0; i < 9; i++)
+    g_fillv(sky, 4, 50.0f, 0.04f + 0.04f * hq, 200.0f, 0.2f);
+    for (i = 0; i < 6; i++)
         g_disc(100.0f + 130.0f * hsh((uint32_t)i + 9u), 8.0f + 60.0f * hsh((uint32_t)i + 19u), 0.9f,
                0.3f + 0.5f * hsh((uint32_t)i * 3u + (uint32_t)(qt * 0.5f) % 4u));
     for (i = 0; i < 9; i++) {
@@ -230,7 +231,7 @@ static APART void city(f32 qt, f32 hq)
         g_mode(G_PAINT);
         g_rect(x, 200.0f - h, 24.0f, h, 0.0f);
         g_mode(G_MAX);
-        for (w = 0; w < 6; w++)
+        for (w = 0; w < 4; w++)
             if (hsh((uint32_t)(i * 7 + w)) > 0.5f)
                 g_rect(x + 4.0f + 8.0f * (f32)(w % 3), 200.0f - h + 8.0f + 10.0f * (f32)(w / 3), 4.0f, 5.0f,
                        0.7f + 0.2f * hsh((uint32_t)(i * 7 + w) + (uint32_t)(qt * 0.3f) % 3u));
@@ -259,16 +260,16 @@ static APART void tower(f32 lq, f32 qt, f32 en)
 /* arcs travelling out of a point */
 static APART void waves(f32 cx, f32 cy, f32 mid, f32 span, f32 t, f32 pu, f32 rd, f32 fade)
 {
-    int i, k, ns = 1 + (int)(rd * 3.0f);
-    for (i = 0; i < 5; i++) {
-        f32 u = fractf(t + (f32)i * 0.2f), r = 16.0f + 130.0f * u, a = (0.95f - 0.65f * u) * fade;
+    int i, k, ns = 1 + (int)(rd * 2.0f);
+    for (i = 0; i < 4; i++) {
+        f32 u = fractf(t + (f32)i * 0.25f), r = 16.0f + 130.0f * u, a = (0.95f - 0.65f * u) * fade;
         for (k = 0; k < ns; k++)
             g_arc(cx, cy, r, mid - span + 2.0f * span * (f32)k / (f32)ns, mid - span + 2.0f * span * ((f32)k + 0.85f) / (f32)ns, 1.2f + 1.6f * pu, a);
     }
 }
 
 /* the boombox: handle, antenna, two speakers, the dial and its needle, the cassette window, the buttons */
-static APART void box(f32 lq, f32 nx, f32 bob)
+static APART void box(f32 lq, f32 tq, f32 nx, f32 bob)
 {
     int i;
     g_origin(0.0f, bob);
@@ -283,7 +284,7 @@ static APART void box(f32 lq, f32 nx, f32 bob)
         f32 cx = i ? BX + BW - 24.0f : BX + 24.0f, cy = BY + 28.0f;
         g_ring(cx, cy, 20.0f, 2.0f, 0.95f);
         g_ring(cx, cy, 14.0f, 1.2f, 0.7f);
-        g_disc(cx, cy, 5.5f + 4.0f * lq + 3.0f * thump, 0.9f);
+        g_disc(cx, cy, 5.5f + 4.0f * lq + 3.0f * tq, 0.9f);
     }
     g_rect(BX + 46.0f, BY + 6.0f, 48.0f, 10.0f, 0.22f);
     for (i = 0; i <= 8; i++) g_line(BX + 47.0f + 6.0f * (f32)i, BY + 7.0f, BX + 47.0f + 6.0f * (f32)i, BY + (i & 1 ? 10.0f : 13.0f), 1.0f, 0.75f);
@@ -291,7 +292,7 @@ static APART void box(f32 lq, f32 nx, f32 bob)
     g_rect(BX + 46.0f, BY + 21.0f, 48.0f, 22.0f, 0.18f);
     g_poly((const f32[]){BX + 46, BY + 21, BX + 94, BY + 21, BX + 94, BY + 43, BX + 46, BY + 43}, 4, 1, 1.4f, 0.85f);
     for (i = 0; i < 2; i++) {
-        f32 cx = BX + 58.0f + 24.0f * (f32)i, a = reel + (f32)i * 0.13f;
+        f32 cx = BX + 58.0f + 24.0f * (f32)i, a = reelq + (f32)i * 0.13f;
         g_ring(cx, BY + 32.0f, 6.5f, 1.4f, 0.9f);
         g_line(cx + cos_turns(a) * 5.0f, BY + 32.0f + sin_turns(a) * 5.0f, cx - cos_turns(a) * 5.0f, BY + 32.0f - sin_turns(a) * 5.0f, 1.2f, 0.85f);
         g_line(cx + cos_turns(a + 0.25f) * 5.0f, BY + 32.0f + sin_turns(a + 0.25f) * 5.0f, cx - cos_turns(a + 0.25f) * 5.0f, BY + 32.0f - sin_turns(a + 0.25f) * 5.0f, 1.2f, 0.85f);
@@ -320,13 +321,13 @@ static SMALL void fq_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i;
     f32 dt = vis->dt, t = vis->t, sp = vis->k[0], mo = vis->k[1], pu = vis->k[2], rd = vis->k[3];
-    f32 fade = 0.3f + 0.7f * absf(2.0f * vis->algo_t - 1.0f), lev, lq, qt = (f32)(int)(t * 8.0f) * 0.125f, bob, nx, tg;
+    f32 fade = 0.3f + 0.7f * (f32)(int)(absf(2.0f * vis->algo_t - 1.0f) * 3.0f) * (1.0f / 3.0f), lev, lq, qt = (f32)(int)(t * 8.0f) * 0.125f, bob, nx, tg, wq, tq;
     f32 hq = (f32)(int)(rd * 6.0f) * (1.0f / 6.0f), sn = (f32)(int)(t * (3.0f + 12.0f * mo));
 
     if (vis->fresh || !inited) {
         inited = 1;
         seen_n = vis->notes;
-        lev_s = egg = thump = 0.0f;
+        lev_s = egg = thump = reel = 0.0f;
         nd = 0.5f;
     }
     lev_s += (vis->level - lev_s) * minf(1.0f, dt * 8.0f);
@@ -337,23 +338,25 @@ static SMALL void fq_draw(const Vis *vis)
         thump = 1.0f;
     }
     thump = maxf(0.0f, thump - dt * 5.0f);
+    tq = (f32)(int)(thump * 3.0f) * (1.0f / 3.0f);                  /* the beat steps down in a few sizes */
     tg = sat((vis->last_pitch - 36.0f) * (1.0f / 60.0f));
     if (egg > 0.0f) tg = 0.5f + 0.5f * sin_turns(t * 0.35f);       /* the needle scans the dial */
     nd += (tg - nd) * minf(1.0f, dt * 6.0f);
     nx = (f32)(int)(nd * 48.0f) * (1.0f / 48.0f);
     wt = fractf(wt + dt * (0.2f + 0.7f * mo + 0.4f * lev + (egg > 0.0f ? 0.8f : 0.0f)));
     reel = fractf(reel + dt * (0.1f + 0.5f * lev + 0.4f * rd));
-    reel = (f32)(int)(reel * 24.0f) * (1.0f / 24.0f);
-    bob = egg > 0.0f ? -4.0f * absf(sin_turns(t * 1.6f)) : 0.0f;
+    reelq = (f32)(int)(reel * 12.0f) * (1.0f / 12.0f);              /* reel stays smooth, the drawn reels step */
+    bob = egg > 0.0f ? -2.0f * (f32)(int)(2.0f * absf(sin_turns(t * 1.6f)) + 0.5f) : 0.0f;   /* 0, -2, -4 px */
 
     city(qt, hq);
     for (i = 0; i < (int)(rd * 14.0f); i++)                         /* static: speckle in the sky */
         g_disc(8.0f + 224.0f * hsh((uint32_t)(i * 3) + (uint32_t)(qt * 8.0f) * 17u), 4.0f + 120.0f * hsh((uint32_t)(i * 5 + 1) + (uint32_t)(qt * 8.0f) * 13u), 0.8f, 0.5f * fade);
     tower(lq, qt, egg);
-    waves(TX, TY, 0.134f, 0.1f + 0.14f * sp, wt, pu, rd, fade);
+    wq = (f32)(int)(wt * 6.0f) * (1.0f / 6.0f);                             /* the waves step, so still frames send nothing */
+    waves(TX, TY, 0.134f, 0.1f + 0.14f * sp, wq, pu, rd, fade);
     if (egg > 0.0f)                                                 /* it beams back from the boombox */
-        waves(BX + BW + 14.0f, BY - 46.0f + bob, 0.78f, 0.2f, 1.0f - wt, pu, rd, fade);
-    box(lq, nx, bob);
+        waves(BX + BW + 14.0f, BY - 46.0f + bob, 0.78f, 0.2f, 1.0f - wq, pu, rd, fade);
+    box(lq, tq, nx, bob);
 
     g_origin(0.0f, bob);
     switch (algo) {
@@ -372,8 +375,8 @@ static SMALL void fq_draw(const Vis *vis)
             g_disc(BX + 30.0f + 11.0f * (f32)i, BY - 24.0f, 2.2f, (hsh((uint32_t)(sn) * 5u + (uint32_t)i) < 0.3f + 0.6f * lq ? 0.95f : 0.25f) * fade);
         break;
     case 6:                                                         /* ROOFTOP: the beat rings off the speaker */
-        g_ring(BX + 24.0f, BY + 28.0f, 22.0f + 30.0f * (1.0f - thump), 1.4f, 0.8f * thump * fade);
-        g_ring(BX + BW - 24.0f, BY + 28.0f, 22.0f + 30.0f * (1.0f - thump), 1.4f, 0.8f * thump * fade);
+        g_ring(BX + 24.0f, BY + 28.0f, 22.0f + 30.0f * (1.0f - tq), 1.4f, 0.8f * tq * fade);
+        g_ring(BX + BW - 24.0f, BY + 28.0f, 22.0f + 30.0f * (1.0f - tq), 1.4f, 0.8f * tq * fade);
         break;
     case 7:                                                         /* RUNAWAY: a patch cable sways */
         for (i = 0; i < 9; i++) {
