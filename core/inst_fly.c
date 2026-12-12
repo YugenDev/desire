@@ -57,7 +57,7 @@ static void fly_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 air = b->k[0], tri = b->k[1] * a->tri, gl = b->k[2], sky = b->k[3], age = v->age;
     f32 vib = a->vib * (0.2f + sky) * sat(age * 2.0f - 0.4f) * tsin(v->ph[3]);
     f32 p = v->pitch + b->bend + vib - a->scoop * gl * gl * 7.0f * exp2fx(-age * (12.0f - 7.0f * gl));
-    f32 f = mtof(p) * b->isr, d1, d2, fc, c, s0 = v->s[0], s1 = v->s[1], nl = v->s[2], amp = 1.0f, shim, br, gs = 0.0f, gp = 0.0f;
+    f32 f = minf(mtof(p) * b->isr, 0.45f), d1, d2, fc, c, s0 = v->s[0], s1 = v->s[1], nl = v->s[2], amp = 1.0f, shim, br, gs = 0.0f, gp = 0.0f;
     int i;
     Str ks;
     f32 *line = ks_line[v->idx][0];
@@ -84,18 +84,18 @@ static void fly_render(Voice *v, const Blk *b, f32 *out, int n)
         len = (uint32_t)ks.len;
     }
     for (i = 0; i < n; i++) {
-        f32 x = 0.0f, o, nz = noise_s(&v->u[0]), g = 1.0f;
-        o = lerpf(tsin(v->ph[0]), saw_bl(v->ph[0], f), a->saw);
-        x = o;
-        o = lerpf(tsin(v->ph[1]), saw_bl(v->ph[1], d1), a->saw);
-        x += o * tri;
-        o = lerpf(tsin(v->ph[2]), saw_bl(v->ph[2], d2), a->saw);
-        x += o * tri;
+        f32 x, nz = noise_s(&v->u[0]), g = 1.0f;
+        x = lerpf(tsin(v->ph[0]), saw_bl(v->ph[0], f), a->saw);
+        if (tri > 0.0f) {                        /* TRIO at 0: the harmonies are silent */
+            x += lerpf(tsin(v->ph[1]), saw_bl(v->ph[1], d1), a->saw) * tri;
+            x += lerpf(tsin(v->ph[2]), saw_bl(v->ph[2], d2), a->saw) * tri;
+        }
         x *= 0.5f;
         s0 += c * (x - s0);
         s1 += c * (s0 - s1);
         nl += 0.3f * (nz - nl);
-        x = s1 * amp + (nz - nl) * br * (0.3f + 0.7f * v->env) + shim * tsin(v->ph[4]);
+        x = s1 * amp + (nz - nl) * br * (0.3f + 0.7f * v->env);
+        if (shim > 0.0f) x += shim * tsin(v->ph[4]);
         if (a->gate) {
             f32 fr = gp - (f32)ifloor(gp);
             g = (GPAT >> (ifloor(gp) & 15)) & 1u ? sat(fr * 14.0f) * sat((1.0f - fr) * 14.0f) : 0.0f;
@@ -140,13 +140,28 @@ static const f32 VA[NALGO][NV] = {
     {0.5f, 0.7f, 0, 0, 0, 0.8f, 1.0f, 0.9f},   /* CLOUD */
     {2.4f, 0.4f, 1, 0, 0, 1.0f, 0.0f, 1.1f},   /* JET */
 };
-static f32 fv[NV], tr[3][NT][2], hy[3], hv[3], scr, tacc, pop, popv, wing, hit;
-static uint32_t seen;
+static f32 fv[NV], tr[3][NT][2], bd[3][4], hy[3], hv[3], scr, tacc, pop, popv, wing, hit;
+static uint32_t seen, tcnt;
+
+/* slow things (knobs and the easing between algorithms) reach the picture in tenths: a value that creeps repaints what it moves on every frame */
+static inline f32 q10(f32 x) { return (f32)ifloor(x * 10.0f + 0.5f) * 0.1f; }
 
 static SMALL f32 hsh(uint32_t i, uint32_t l)
 {
     i = (i + 4096u) * 2654435761u ^ (l + 1u) * 40503u;
     return (f32)((i ^ (i >> 15)) * 2246822519u >> 24) * (1.0f / 255.0f);
+}
+
+/* the top half of a circle as eight points (a cloud's bump: no trig per frame) */
+static const f32 HD[8][2] = {{-1.0f, 0.0f}, {-0.901f, -0.4339f}, {-0.6235f, -0.7818f}, {-0.2225f, -0.9749f},
+                             {0.2225f, -0.9749f}, {0.6235f, -0.7818f}, {0.901f, -0.4339f}, {1.0f, 0.0f}};
+static SMALL void hbump(f32 cx, f32 cy, f32 r, f32 w, f32 a)
+{
+    f32 q[16];
+    int k;
+    for (k = 0; k < 8; k++) { q[2 * k] = cx + r * HD[k][0]; q[2 * k + 1] = cy + r * HD[k][1]; }
+    if (w > 0.0f) g_poly(q, 8, 0, w, a);         /* its edge */
+    else g_fill(q, 8, a);                        /* its body: filled, and a bank's body is only its top (the rest is the rectangle) */
 }
 
 static APART void bird(f32 x, f32 y, f32 roll, f32 fl, f32 s, f32 plane, f32 a)
@@ -222,8 +237,9 @@ static APART void mirror(const Vis *vis)
 
 static SMALL void fly_draw(const Vis *vis)
 {
-    f32 dt = vis->dt, t = vis->t, air = vis->k[0], tri = vis->k[1], gl = vis->k[2], sky = vis->k[3], lev = sat(vis->level * 3.0f);
-    f32 want, sp, sz, spd, vs, q, sx, sy, route[20];
+    f32 dt = vis->dt, t = vis->t, air = q10(vis->k[0]), tri = q10(vis->k[1]), gl = q10(vis->k[2]), sky = q10(vis->k[3]), lev = sat(vis->level * 3.0f);
+    f32 fq[NV], want, sp, sz, spd, vs, q, sx, sy, route[20], lq, pq;
+    int tick, stp;
     int i, j, k, m;
 
     if (vis->fresh) {
@@ -233,18 +249,20 @@ static SMALL void fly_draw(const Vis *vis)
             hy[i] = 112.0f; hv[i] = 0.0f;
             for (j = 0; j < NT; j++) { tr[i][j][0] = 150.0f - (f32)j * 4.0f; tr[i][j][1] = 112.0f; }
         }
-        pop = popv = hit = fast = cop = 0.0f;
+        pop = popv = hit = fast = fast_t = cop = tacc = 0.0f;
+        tcnt = 0;
         cop_done = 0;
         cop_seen = vis->hand;
     }
     for (j = 0; j < NV; j++) fv[j] += (VA[vis->algo][j] - fv[j]) * minf(1.0f, dt * 4.0f);
     if (vis->notes != seen) { seen = vis->notes; popv += 3.0f; }
     spring_z(&pop, &popv, 0.0f, 14.0f, 0.35f, dt);
+    for (j = 1; j < NV; j++) fq[j] = q10(fv[j]);
     spd = fv[0] * (1.0f + 1.5f * lev);
     scr += dt * 22.0f * spd;
-    wing += dt * (3.0f + 5.0f * lev + 5.0f * absf(pop));
-    sp = (0.3f + 0.9f * tri) * fv[5];
-    sz = fv[7] * 1.5f;
+    wing = fractf(wing + dt * (3.0f + 5.0f * lev + 5.0f * absf(pop)));   /* (kept in a turn: float precision over hours) */
+    sp = (0.3f + 0.9f * tri) * fq[5];
+    sz = fq[7] * 1.5f;
     want = clampf((vis->last_pitch - 65.0f) * (1.0f / 13.0f), -1.0f, 1.0f);
     for (i = 0; i < 3; i++) {
         f32 off = i == 0 ? 0.0f : (i == 1 ? -16.0f : 16.0f) * sp;
@@ -252,17 +270,19 @@ static SMALL void fly_draw(const Vis *vis)
     }
 
     /* the sun, low, and the haze round it */
-    sx = 78.0f; sy = 158.0f - (14.0f + 38.0f * sky) * fv[1] - 10.0f * sky;
+    lq = (f32)ifloor(lev * 4.0f) * 0.25f;        /* the light follows the level in a few steps: a glow that changes every frame repaints its whole disc */
+    pq = (f32)ifloor(pop * 2.0f) * 0.5f;
+    sx = 78.0f; sy = 158.0f - (14.0f + 38.0f * sky) * fq[1] - 10.0f * sky;
     g_mode(G_ADD);
-    g_glow(sx, sy, 36.0f + 24.0f * sky, 0.35f + 0.3f * sky + 0.2f * lev);
-    g_glow(120.0f, 188.0f, 64.0f, 0.1f + 0.3f * air);
+    g_glow(sx, sy, 30.0f + 20.0f * sky, 0.35f + 0.3f * sky + 0.2f * lq);
+    g_glow(120.0f, 184.0f, 38.0f, 0.15f + 0.4f * air);
     g_mode(G_MAX);
     g_disc(sx, sy, 15.0f + 6.0f * sky, 0.9f);
-    g_ring(sx, sy, 22.0f + 8.0f * sky + 4.0f * pop, 1.0f, 0.4f);
+    g_ring(sx, sy, 22.0f + 8.0f * sky + 4.0f * pq, 1.0f, 0.4f);
 
-    /* cirrus: wisps of AIR */
+    /* cirrus: wisps of AIR (they drift in steps: still between them) */
     for (i = 0; i < 4; i++) {
-        f32 u = hsh((uint32_t)i, 9u), wx = 240.0f - fractf(scr * 0.012f * (0.5f + u) + u * 3.0f) * 340.0f, wy = 30.0f + 70.0f * u;
+        f32 u = hsh((uint32_t)i, 9u), wx = 240.0f - (f32)ifloor(fractf(scr * 0.012f * (0.5f + u) + u * 3.0f) * 32.0f) * (340.0f / 32.0f), wy = 30.0f + 70.0f * u;
         g_line(wx, wy, wx + 30.0f + 50.0f * air, wy - 2.0f, 1.0f, (0.1f + 0.35f * air) * (0.6f + 0.4f * u));
     }
 
@@ -282,20 +302,20 @@ static SMALL void fly_draw(const Vis *vis)
     }
 
     /* the strings of GUITAR across the sky */
-    if (fv[3] > 0.05f)
+    if (fq[3] > 0.05f)
         for (i = 0; i < 6; i++) {
             f32 y0 = 14.0f + 9.0f * (f32)i, xy[10];
             for (j = 0; j < 5; j++) {
                 xy[2 * j] = (f32)j * 60.0f;
                 xy[2 * j + 1] = y0 + (j == 0 || j == 4 ? 0.0f : 4.0f * pop * tsin(t * (3.0f + (f32)i) + (f32)j * 0.3f));
             }
-            g_poly(xy, 5, 0, 1.0f, 0.18f * fv[3]);
+            g_poly(xy, 5, 0, 1.0f, 0.18f * fq[3]);
         }
 
     /* the cloud bands, far to near, each slower to pass the nearer it is */
     for (i = 0; i < 4; i++) {
         f32 r = 9.0f + 5.0f * (f32)i, gap = r * 2.3f, y0 = 160.0f + 22.0f * (f32)i, qq = (f32)ifloor(scr * (0.25f + 0.5f * (f32)i) / gap * 4.0f) * 0.25f;
-        f32 a = (0.85f - 0.2f * (f32)i) * (0.6f + 0.4f * air) * (i == 3 ? fv[6] : 1.0f);
+        f32 a = (0.85f - 0.2f * (f32)i) * (0.6f + 0.4f * air) * (i == 3 ? fq[6] : 1.0f);
         int b0 = ifloor(qq);
         if (a < 0.03f) continue;
         for (j = 0; j < 2; j++) {                /* the bank's body first (it hides what is behind), then its edge */
@@ -303,8 +323,8 @@ static SMALL void fly_draw(const Vis *vis)
             if (!j) g_rect(0.0f, y0 + 2.0f, 240.0f, i < 3 ? 22.0f : 76.0f, 0.05f + 0.06f * (f32)(3 - i));
             for (k = -1; k * gap < 250.0f; k++) {
                 f32 h = hsh((uint32_t)(b0 + k), (uint32_t)i), cx = ((f32)k - (qq - (f32)b0)) * gap, rr = r * (0.75f + 0.5f * h), cy = y0 + (h - 0.5f) * 6.0f;
-                if (!j) { if (i) g_disc(cx, cy, rr, 0.05f + 0.06f * (f32)(3 - i)); }
-                else g_arc(cx, cy, rr, 0.5f, 1.0f, 1.6f + 0.5f * (f32)i, a);
+                if (!j) { if (i > 2) hbump(cx, cy, rr, 0.0f, 0.05f + 0.06f * (f32)(3 - i)); }
+                else hbump(cx, cy, rr, 1.6f + 0.5f * (f32)i, a);
             }
         }
     }
@@ -312,24 +332,31 @@ static SMALL void fly_draw(const Vis *vis)
     /* the flock: contrails first, then birds over them */
     vs = 110.0f * spd;
     tacc += dt;
+    tick = tacc >= 0.045f || vis->fresh;         /* the flock and its trails move 20 times a second: a bird that moves every frame repaints its tiles every frame */
+    if (tick) tcnt ^= 1u;
     for (i = 0; i < 3; i++) {
         f32 bx = i ? 150.0f - 26.0f * sp : 150.0f;
-        if (tacc > 0.1f)
-            for (j = NT - 1; j > 0; j--) { tr[i][j][0] = tr[i][j - 1][0]; tr[i][j][1] = tr[i][j - 1][1]; }
-        for (j = 1; j < NT; j++) tr[i][j][0] -= vs * dt;
-        tr[i][0][0] = bx; tr[i][0][1] = hy[i];
+        if (tick) {
+            if (tcnt)                            /* (a new point every other tick, as before: 0.1 s) */
+                for (j = NT - 1; j > 0; j--) { tr[i][j][0] = tr[i][j - 1][0]; tr[i][j][1] = tr[i][j - 1][1]; }
+            for (j = 1; j < NT; j++) tr[i][j][0] -= vs * tacc;
+            tr[i][0][0] = bx; tr[i][0][1] = hy[i];
+            bd[i][0] = bx; bd[i][1] = hy[i]; bd[i][2] = clampf(-hv[i] * 0.0025f, -0.12f, 0.12f);   /* (and the bird: where, banked, wings) */
+            bd[i][3] = (f32)ifloor(tsin(wing + 0.17f * (f32)i) * (0.4f + 0.6f * sat(lev * 2.0f + absf(pop))) * 4.0f + 0.5f) * 0.25f;
+        }
         m = 7 + (int)(gl * 11.0f);
         if (m > NT - 1) m = NT - 1;   /* j + 3 indexes the trail: keep it inside */
-        for (j = 0; j + 3 <= m; j += 3) {
-            f32 u0 = 1.0f - (f32)j / (f32)m, u1 = 1.0f - (f32)(j + 3) / (f32)m;
-            if (fv[4] > 0.5f && (((j / 3) + (int)(vis->beat * 4.0f)) & 1)) continue;
-            g_beam(tr[i][j][0], tr[i][j][1], tr[i][j + 3][0], tr[i][j + 3][1], 1.0f + 3.0f * u0, 1.0f + 3.0f * u1, 0.9f * u0, 0.9f * u1, 0.5f);
+        stp = fq[4] > 0.5f ? 3 : 6;               /* a trail in long strokes (dashes need short ones): fewer beams to draw */
+        for (j = 0; j + stp <= m; j += stp) {
+            f32 u0 = 1.0f - (f32)j / (f32)m, u1 = 1.0f - (f32)(j + stp) / (f32)m;
+            if (fq[4] > 0.5f && (((j / stp) + (int)(vis->beat * 4.0f)) & 1)) continue;
+            g_beam(tr[i][j][0], tr[i][j][1], tr[i][j + stp][0], tr[i][j + stp][1], 1.0f + 3.0f * u0, 1.0f + 3.0f * u1, 0.9f * u0, 0.9f * u1, 0.5f);
         }
     }
-    if (tacc > 0.1f) tacc = 0.0f;
+    if (tick) tacc = 0.0f;
 
     for (i = 0; i < 3; i++)
-        bird(i ? 150.0f - 26.0f * sp : 150.0f, hy[i], clampf(-hv[i] * 0.0025f, -0.12f, 0.12f), tsin(wing + 0.17f * (f32)i) * (0.4f + 0.6f * sat(lev * 2.0f + absf(pop))), sz, fv[2], 1.0f);
+        bird(bd[i][0], bd[i][1], bd[i][2], bd[i][3], sz, fq[2], 1.0f);
     mirror(vis);
 }
 
