@@ -1,5 +1,12 @@
 # Changelog
 
+## desire 0.11.0
+
+AMNESIAC replaces SPIRAL in slot 11 and is built on Radiohead. Its eight algorithms each rebuild a sound that a
+source documents, from "Everything in Its Right Place" to "Bloom". The sources are Jonny Greenwood on BBC Radio 3,
+Cycling '74, Wikipedia and FACT. The file's header marks what is inferred. Its knobs are CUTOFF, WOBBLE, DRIFT and
+SPACE. The picture is a row of angular snow peaks with one band of colour, and each algorithm adds its own scene.
+
 ## desire 0.10.0
 
 A pass for speed and bugs. Six instruments cost less to play and to show: FREQUENCY, ORGANILLO, PRETTY, FLY, CHANGE
