@@ -92,45 +92,61 @@ static void island_render(Voice *v, const Blk *b, f32 *out, int n)
         svf_set(&fl[j], fc, FQ[j] * a->q, b->isr);
     }
     ssum = a->det > 0.0f ? 0.6f : 1.0f;
-    for (i = 0; i < n; i++) {
-        f32 h = h0 + (h1 - h0) * ((f32)i / (f32)n);
-        f32 fv = f * (1.0f + 0.0578f * vd * tsin(v->ph[4])), x, y = 0.0f, lp, bp, duty = a->duty - 0.1f * h;
-        if (fv > 0.45f) fv = 0.45f;
-        x = a->saw * saw_bl(v->ph[0], fv) + (1.0f - a->saw) * pulse_bl(v->ph[0], fv, duty);
-        if (a->det > 0.0f) {                     /* CHOIR: three voices, a little apart */
-            x += saw_bl(v->ph[1], fv * (1.0f + 0.0578f * a->det * 3.0f)) + saw_bl(v->ph[2], fv * (1.0f - 0.0578f * a->det * 3.0f));
-            v->ph[1] += fv * (1.0f + 0.0578f * a->det * 3.0f);
-            v->ph[2] += fv * (1.0f - 0.0578f * a->det * 3.0f);
-            if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
-            if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
+    {
+        f32 hs = (h1 - h0) / (f32)n, h = h0, duty = 0.0f, vmod = 1.0f, gmul = 1.0f, vk = 0.0578f * vd;
+        f32 c0 = FG[0] * fl[0].k, c1 = FG[1] * fl[1].k, c2 = FG[2] * fl[2].k;
+        f32 ds = ssum * drive, dq = dscale * amt, og = a->gain * 1.6f, d3 = 0.0578f * a->det * 3.0f, w = 1.0f - a->saw;
+        f32 ph0 = v->ph[0], ph3 = v->ph[3], ph4 = v->ph[4], ph5 = v->ph[5];
+        f32 inc3 = 46.0f * b->isr;
+        for (i = 0; i < n; i++) {
+            f32 fv, x, y, lp, bp;
+            if ((i & 3) == 0) {                  /* the slow LFOs step every 4 samples: inaudible, saves lookups */
+                if (vk != 0.0f) vmod = 1.0f + vk * tsin(ph4);
+                if (gr > 0.0f) gmul = 1.0f - gr * 0.5f * (0.5f + 0.5f * tsin(ph3));
+            }
+            fv = f * vmod;
+            if (fv > 0.45f) fv = 0.45f;
+            if (w <= 0.0f) x = saw_bl(ph0, fv);  /* only the source in use is computed */
+            else {
+                duty = a->duty - 0.1f * h;
+                h += hs;
+                x = a->saw > 0.0f ? a->saw * saw_bl(ph0, fv) + w * pulse_bl(ph0, fv, duty) : pulse_bl(ph0, fv, duty);
+            }
+            if (a->det > 0.0f) {                 /* CHOIR: three voices, a little apart */
+                f32 fa = fv * (1.0f + d3), fb = fv * (1.0f - d3);
+                x += saw_bl(v->ph[1], fa) + saw_bl(v->ph[2], fb);
+                v->ph[1] += fa;
+                v->ph[2] += fb;
+                if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
+                if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
+            }
+            if (a->sub > 0.0f) {                 /* the synth bass under the voice */
+                x += a->sub * pulse_bl(v->ph[1], fv * 0.5f, 0.5f);
+                v->ph[1] += fv * 0.5f;
+                if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
+            }
+            x = softclip(x * ds) * dq + noise_s(&v->u[0]) * air;
+            SVF_TICK(fl[0], v->s, x, lp, bp);
+            y = c0 * bp;
+            SVF_TICK(fl[1], v->s + 2, x, lp, bp);
+            y += c1 * bp;
+            SVF_TICK(fl[2], v->s + 4, x, lp, bp);
+            y += c2 * bp + 0.1f * x;
+            if (a->ring > 0.0f)                  /* ROBOT: buzzed an octave up */
+                y *= 1.0f - a->ring * (0.5f + 0.5f * tsin(ph5));
+            if (gr > 0.0f) y *= gmul;            /* the growl */
+            out[i] = softclip(y * (1.0f + 1.5f * gr)) * og;
+            ph0 += fv;
+            if (ph0 >= 1.0f) ph0 -= 1.0f;
+            ph3 += inc3;
+            if (ph3 >= 1.0f) ph3 -= 1.0f;
+            ph4 += vr;
+            if (ph4 >= 1.0f) ph4 -= 1.0f;
+            ph5 += fv * 2.0f;
+            if (ph5 >= 1.0f) ph5 -= 1.0f;
+            f += df;
         }
-        if (a->sub > 0.0f) {                     /* the synth bass under the voice */
-            x += a->sub * pulse_bl(v->ph[1], fv * 0.5f, 0.5f);
-            v->ph[1] += fv * 0.5f;
-            if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
-        }
-        x = softclip(x * ssum * drive) * dscale * amt + noise_s(&v->u[0]) * air;
-        SVF_TICK(fl[0], v->s, x, lp, bp);
-        y += FG[0] * fl[0].k * bp;
-        SVF_TICK(fl[1], v->s + 2, x, lp, bp);
-        y += FG[1] * fl[1].k * bp;
-        SVF_TICK(fl[2], v->s + 4, x, lp, bp);
-        y += FG[2] * fl[2].k * bp;
-        y += 0.1f * x;
-        if (a->ring > 0.0f)                      /* ROBOT: buzzed an octave up */
-            y *= 1.0f - a->ring * (0.5f + 0.5f * tsin(v->ph[5]));
-        if (gr > 0.0f)                           /* the growl */
-            y *= 1.0f - gr * 0.5f * (0.5f + 0.5f * tsin(v->ph[3]));
-        out[i] = softclip(y * (1.0f + 1.5f * gr)) * a->gain * 1.6f;
-        v->ph[0] += fv;
-        if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
-        v->ph[3] += 46.0f * b->isr;
-        if (v->ph[3] >= 1.0f) v->ph[3] -= 1.0f;
-        v->ph[4] += vr;
-        if (v->ph[4] >= 1.0f) v->ph[4] -= 1.0f;
-        v->ph[5] += fv * 2.0f;
-        if (v->ph[5] >= 1.0f) v->ph[5] -= 1.0f;
-        f += df;
+        v->ph[0] = ph0; v->ph[3] = ph3; v->ph[4] = ph4; v->ph[5] = ph5;
     }
 }
 
@@ -240,13 +256,13 @@ static SMALL void island_draw(const Vis *vis)
         g_ring(mx, my, mr + 8.0f + (f32)i * 8.0f, 1.1f, 0.5f - 0.12f * (f32)i);
     if (s->rays)
         for (i = 0; i < 12; i++) {
-            f32 an = (f32)i / 12.0f + t * 0.03f, c = cos_turns(an), sn = sin_turns(an);
-            g_line(mx + c * (mr + 5.0f), my + sn * (mr + 5.0f), mx + c * (mr + 12.0f + 4.0f * sin_turns(t * 0.8f + (f32)i)), my + sn * (mr + 12.0f + 4.0f * sin_turns(t * 0.8f + (f32)i)), 1.6f, 0.8f);
+            f32 an = (f32)i / 12.0f + ts * 0.03f, c = cos_turns(an), sn = sin_turns(an);
+            g_line(mx + c * (mr + 5.0f), my + sn * (mr + 5.0f), mx + c * (mr + 12.0f + 4.0f * sin_turns(ts * 0.8f + (f32)i)), my + sn * (mr + 12.0f + 4.0f * sin_turns(ts * 0.8f + (f32)i)), 1.6f, 0.8f);
         }
     if (s->rings)                                /* SIREN: its sound goes out in rings */
         for (i = 0; i < 3; i++) {
-            f32 u = fractf(t * 0.35f + (f32)i * 0.333f);
-            g_ring(mx, my, mr + u * 70.0f, 1.2f, 0.6f * (1.0f - u) * (0.4f + vis->level * 2.0f));
+            f32 u = fractf((f32)(int)(t * 2.0f) * 0.175f + (f32)i * 0.333f);   /* steps of half a second */
+            g_ring(mx, my, mr + u * 70.0f, 1.2f, 0.6f * (1.0f - u) * (0.4f + 2.0f * (f32)(int)(sat(vis->level * 2.5f) * 3.0f + 0.5f) * (1.0f / 7.5f)));
         }
     if (s->sun == 1) {                           /* nothing of the sun below the horizon */
         g_mode(G_PAINT);
