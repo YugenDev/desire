@@ -29,6 +29,18 @@
 
 static f32 flr(f32 x) { return (f32)ifloor(x); }
 
+/* tsin for t >= 0 (every phase here is): no floor, the whole part is dropped by a cast */
+static inline f32 tsinp(f32 t)
+{
+    f32 x;
+    int32_t i;
+    t -= (f32)(int32_t)t;
+    x = t * (f32)SIN_N;
+    i = (int32_t)x;
+    x -= (f32)i;
+    return sin_tab[i] + (sin_tab[i + 1] - sin_tab[i]) * x;
+}
+
 /* ---- sound ------------------------------------------------------------------------------ */
 typedef struct OAlgo {
     f32 duty, oct;                               /* reed pulse width, the 4' rank's level */
@@ -73,13 +85,21 @@ static void org_note(Voice *v, const Blk *b)
     }
 }
 
+/* pulse_bl, but away from an edge (nearly always) it is the bare level */
+static inline f32 opulse(f32 ph, f32 dt, f32 duty, f32 dc)
+{
+    f32 d = ph - duty;
+    if (ph < dt || ph > 1.0f - dt || (d < dt && d > -dt)) return pulse_bl(ph, dt, duty);
+    return (d < 0.0f ? 1.0f : -1.0f) - dc;
+}
+
 static void org_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int al = iclamp(b->algo, 0, 7), pi = al == 3, i, j;
     const OAlgo *a = &OA[al];
     f32 wz = b->k[0], bd = b->k[1], gr = b->k[2], lo = b->k[3];
     f32 t = v->age, isr = b->isr, base = v->pitch + b->bend;
-    f32 press = 0.5f + 0.5f * tsin(v->s[5]), starved = (1.0f - press) * wz;
+    f32 press = 0.5f + 0.5f * tsinp(v->s[5]), starved = (1.0f - press) * wz;
     f32 g0 = v->s[6], g1 = 1.0f - 0.5f * starved, dg = (g1 - g0) * (1.0f / (f32)n);
     f32 nt = base + (v->r1 - 0.5f) * 2.0f * a->dt * (0.4f + wz) - a->wz * starved;      /* out of tune, and sagging */
     f32 dd = 1.0f + 0.0015f + 0.012f * wz, f0 = minf(mtof(nt) * isr, 0.4f), ff[5], dk[5], mk, mdk;
@@ -90,36 +110,48 @@ static void org_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 lpk = minf(0.9f, H1_TAU * lpf * (1.0f - 0.5f * starved) * isr), hpk = H1_TAU * a->hp * isr;
     f32 drv = a->drv * (1.0f + 2.5f * gr), norm = 1.0f / softclip(drv * 0.5f);
     f32 hr = 1.0f / (1.0f + a->cr + 7.0f * gr * gr), lev = lerpf(a->lv, 6.0f, gr * gr);
-    f32 gstep = a->gh * isr, sdec = exp2fx(-14.0f * isr), lr = (3.0f + v->r2) * isr;
+    f32 sub, og, dc, f20, f21, nz = a->nz, duty = a->duty, oct = a->oct, jm = a->st * wz, gstep = a->gh * isr, sdec = al == 5 ? exp2fx(-14.0f * isr) : 0.0f, lr = (3.0f + v->r2) * isr, ilev = 1.0f / lev;
+    int np = al == 0 || al == 2 ? 5 : al == 4 ? 3 : al == 5 ? 0 : 2;   /* phases a voice advances */
 
+    sub = 0.0f; og = a->gain * 0.8f; dc = 2.0f * a->duty - 1.0f;
     ff[0] = f0; ff[1] = f0 * dd; ff[2] = ff[3] = ff[4] = 0.0f;
-    mk = exp2fx((0.5f - bd) * 2.5f);             /* BODY: the longer the modes ring */
-    mdk = exp2fx(-900.0f * isr);
-    for (j = 0; j < 5; j++) dk[j] = exp2fx(-PD[pi][j] * mk * isr);
+    mk = mdk = 0.0f;
+    if (al == 2 || pi) {                         /* only the modal ones ring */
+        mk = exp2fx((0.5f - bd) * 2.5f);         /* BODY: the longer the modes ring */
+        mdk = exp2fx(-900.0f * isr);
+        for (j = 0; j < 5; j++) dk[j] = exp2fx(-PD[pi][j] * mk * isr);
+    }
     if (al == 0) { ff[2] = mtof(nt + 4.0f) * isr; ff[3] = mtof(nt + 7.0f) * isr; ff[4] = 2.0f * f0; }
     if (al == 2) for (j = 0; j < 5; j++) ff[j] = f0 * PR[j];
     if (al == 4) { f32 r = mtof(nt - 12.0f) * isr; ff[0] = r; ff[1] = r * 1.007f; ff[2] = r * 0.5f; }
     for (j = 0; j < 5; j++) ff[j] = minf(ff[j], 0.45f);
+    f20 = 2.0f * ff[0]; f21 = 2.0f * ff[1];
 
     for (i = 0; i < n; i++) {
         f32 y = 0.0f, x, sv;
         switch (al) {
         case 0:                                  /* peaceful harmonies: root, a major third and fifth, soft */
-            y = 0.35f * (tsin(v->ph[0]) + tsin(v->ph[1])) + 0.12f * tsin(v->ph[0] * 2.0f) + 0.3f * (tsin(v->ph[2]) + tsin(v->ph[3])) +
-                0.2f * tsin(v->ph[4]);
+            y = 0.35f * (tsinp(v->ph[0]) + tsinp(v->ph[1])) + 0.12f * tsinp(v->ph[0] * 2.0f) + 0.3f * (tsinp(v->ph[2]) + tsinp(v->ph[3])) +
+                0.2f * tsinp(v->ph[4]);
             break;
         case 2: case 3:                          /* the pan's modes, a piano's partials; both die away */
             if (al == 2) {
-                for (j = 0; j < 5; j++) y += v->s[8 + j] * tsin(v->ph[j]);
+                for (j = 0; j < 5; j++) {
+                    f32 am = v->s[8 + j];
+                    y += am * tsinp(v->ph[j]);
+                    v->s[8 + j] = am * dk[j];
+                }
                 y *= 0.4f;
             } else {
-                y = v->s[8] * (tsin(v->ph[0]) + 0.7f * tsin(v->ph[1])) + v->s[9] * (tsin(v->ph[0] * 2.0f) + 0.6f * tsin(v->ph[1] * 2.0f)) +
-                    v->s[10] * tsin(v->ph[0] * 3.0f) + v->s[11] * tsin(v->ph[0] * 4.0f);
+                y = v->s[8] * (tsinp(v->ph[0]) + 0.7f * tsinp(v->ph[1])) + v->s[9] * (tsinp(v->ph[0] * 2.0f) + 0.6f * tsinp(v->ph[1] * 2.0f)) +
+                    v->s[10] * tsinp(v->ph[0] * 3.0f) + v->s[11] * tsinp(v->ph[0] * 4.0f);
                 y *= 0.55f;
             }
-            for (j = 0; j < 5; j++) v->s[8 + j] *= dk[j];
-            y += 0.7f * v->s[13] * noise_s(&v->u[0]);
-            v->s[13] *= mdk;
+            if (pi) for (j = 0; j < 4; j++) v->s[8 + j] *= dk[j];   /* (the piano's fifth partial is never sounded) */
+            if (v->s[13] > 1e-5f) {              /* the knock is gone in ~20 ms: no noise after that */
+                y += 0.7f * v->s[13] * noise_s(&v->u[0]);
+                v->s[13] *= mdk;
+            } else v->s[13] = 0.0f;
             break;
         case 4:                                  /* the rumble: saws shaken by slow noise */
             v->s[4] += 0.002f * (noise_s(&v->u[1]) - v->s[4]);
@@ -133,38 +165,47 @@ static void org_render(Voice *v, const Blk *b, f32 *out, int n)
             hv = noise_s(&v->u[0]) * (0.3f + e) - v->s[9] - 0.15f * v->s[13];
             v->s[13] += F * hv;
             v->s[9] += F * v->s[13];
-            y = 0.35f * v->s[13] + 0.3f * e * e * tsin(v->ph[4]);
+            y = 0.35f * v->s[13] + 0.3f * e * e * tsinp(v->ph[4]);
             v->ph[4] = fractf(v->ph[4] + f0 * (2.0f + 3.0f * e));
             break;
         }
         default: {                               /* the organ sample: two grains that overlap, repeat and slide */
-            f32 ga = tsin(v->s[11] * 0.5f), gb = tsin(fractf(v->s[11] + 0.5f) * 0.5f), jmp, gp = v->s[11] + gstep;
-            y = ga * ga * (0.65f * pulse_bl(v->ph[0], ff[0], a->duty) + a->oct * pulse_bl(fractf(v->ph[0] * 2.0f), 2.0f * ff[0], 0.5f)) +
-                gb * gb * (0.65f * pulse_bl(v->ph[1], ff[1], a->duty) + a->oct * pulse_bl(fractf(v->ph[1] * 2.0f), 2.0f * ff[1], 0.5f));
-            jmp = noise_s(&v->u[1]) * a->st * wz;
-            if (gp >= 1.0f) { gp -= 1.0f; v->ph[0] = fractf(v->ph[1] + jmp); }
-            else if (v->s[11] < 0.5f && gp >= 0.5f) v->ph[1] = fractf(v->ph[0] + jmp);
+            f32 ga = tsinp(v->s[11] * 0.5f), wa = ga * ga, gp = v->s[11] + gstep, p0 = v->ph[0] * 2.0f, p1 = v->ph[1] * 2.0f;
+            if (p0 >= 1.0f) p0 -= 1.0f;          /* ph is in 0..1 */
+            if (p1 >= 1.0f) p1 -= 1.0f;
+            y = wa * (0.65f * opulse(v->ph[0], ff[0], duty, dc) + oct * opulse(p0, f20, 0.5f, 0.0f)) +
+                (1.0f - wa) * (0.65f * opulse(v->ph[1], ff[1], duty, dc) + oct * opulse(p1, f21, 0.5f, 0.0f));   /* sin^2 + cos^2 = 1 */
+            if (gp >= 1.0f) { gp -= 1.0f; v->ph[0] = fractf(v->ph[1] + noise_s(&v->u[1]) * jm); }
+            else if (v->s[11] < 0.5f && gp >= 0.5f) v->ph[1] = fractf(v->ph[0] + noise_s(&v->u[1]) * jm);
             v->s[11] = gp;
             if (al == 6) {                       /* a trap gate chops it */
-                v->s[12] = fractf(v->s[12] + 8.0f * isr);
+                v->s[12] += 8.0f * isr; if (v->s[12] >= 1.0f) v->s[12] -= 1.0f;
                 v->s[13] += 0.004f * ((v->s[12] < 0.6f ? 1.0f : 0.0f) - v->s[13]);
                 y *= 0.15f + 0.85f * v->s[13];
             }
         }
         }
-        y = (y + a->nz * noise_s(&v->u[0])) * (g0 + dg * (f32)i);
+        if (nz > 0.0f) y += nz * noise_s(&v->u[0]);
+        y *= g0;
+        g0 += dg;
         v->s[0] += lpk * (y - v->s[0]);          /* a small speaker: the tone, and no lows */
         v->s[7] += lpk * (v->s[0] - v->s[7]);
         v->s[3] += hpk * (v->s[7] - v->s[3]);
-        x = softclip((v->s[7] - v->s[3]) * drv) * norm;
         v->s[2] += hr;
-        if (v->s[2] >= 1.0f) {                   /* the resampler's rate and depth */
+        if (v->s[2] >= 1.0f) {                   /* the resampler's rate and depth (the drive only where it samples) */
             v->s[2] -= 1.0f;
-            v->s[1] = (f32)ifloor(x * lev + 0.5f) / lev;
+            x = softclip((v->s[7] - v->s[3]) * drv) * norm;
+            v->s[1] = (f32)ifloor(x * lev + 0.5f) * ilev;
         }
-        sv = tsin(v->ph[5]);
-        out[i] = (v->s[1] + se * softclip(sv * 2.2f)) * a->gain * 0.8f;
-        for (j = 0; j < 5; j++) if (al != 5 || j != 4) { v->ph[j] += ff[j]; if (v->ph[j] >= 1.0f) v->ph[j] -= 1.0f; }
+        sv = v->s[1];
+        if (se > 1e-4f) {                        /* the 808 (not when inaudible), shaped every other sample and held */
+            if (!(i & 1)) sub = softclip(tsinp(v->ph[5]) * 2.2f);
+            sv += se * sub;
+        }
+        out[i] = sv * og;
+        v->ph[0] += ff[0]; if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
+        v->ph[1] += ff[1]; if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
+        for (j = 2; j < np; j++) { v->ph[j] += ff[j]; if (v->ph[j] >= 1.0f) v->ph[j] -= 1.0f; }
         v->ph[5] += fs; if (v->ph[5] >= 1.0f) v->ph[5] -= 1.0f;
     }
     v->s[5] = fractf(v->s[5] + (1.5f + v->r1) * (f32)n * isr);
@@ -196,8 +237,8 @@ static const VAlgo VA[8] = {
 #define NR 4
 #define CX 120.0f
 #define CY 116.0f
-static const uint8_t RN[3] = {15, 20, 26};       /* heads a ring */
-static f32 ra[NR], rg[NR], pl[12], wt, bw, en;
+static const uint8_t RN[3] = {14, 18, 22};       /* heads a ring */
+static f32 ra[NR], rq[NR], rg[NR], pl[12], wt, bw, en;   /* rq: a ring's age in steps, so it moves in jumps */
 static int rn;
 static uint32_t seen;
 
@@ -214,26 +255,26 @@ static f32 hashf(uint32_t i)
  * ring through them, GRIT snaps them to a grid, the sway follows the level */
 static APART void org_crowd(const VAlgo *a, f32 t, f32 det, f32 gq, f32 eq)
 {
-    f32 tq = flr(t * a->swr) / a->swr, jit = a->jit * (0.3f + 0.7f * eq);
+    f32 tq = flr(t * a->swr) / a->swr, jit = a->jit * (0.3f + 0.7f * eq), igq = 1.0f / gq;
     int i, k, j, idx = 0, nr = (int)(a->rings + 0.5f);
     for (i = 0; i < nr; i++) {
-        f32 r0 = 66.0f + 22.0f * (f32)i;
+        f32 r0 = 66.0f + 22.0f * (f32)i, push = 0.0f;
+        for (j = 0; j < NR; j++) {               /* the shove depends on the ring only: once a ring of heads */
+            f32 d = (r0 - 38.0f - a->ws * rq[j]) * (1.0f / 14.0f);
+            if (rq[j] < 1.4f) push += rg[j] * a->push * exp2fx(-d * d * 1.44f) * (1.0f - rq[j] * 0.7f);
+        }
+        push = flr(push + 0.5f);
         for (k = 0; k < RN[i]; k++, idx++) {
-            f32 h = hashf((uint32_t)idx), h2 = hashf((uint32_t)idx + 500u), push = 0.0f, an, r, x, y, c, s, al;
-            for (j = 0; j < NR; j++) {
-                f32 d = (r0 - 38.0f - a->ws * ra[j]) * (1.0f / 14.0f);
-                if (ra[j] < 1.4f) push += rg[j] * a->push * exp2fx(-d * d * 1.44f) * (1.0f - ra[j] * 0.7f);
-            }
-            push = flr(push + 0.5f);
+            f32 h = hashf((uint32_t)idx), h2 = hashf((uint32_t)idx + 500u), an, r, x, y, c, s, al;
             an = ((f32)k + 0.5f * (f32)(i & 1)) / (f32)RN[i] + (h - 0.5f) * det * 0.5f / (f32)RN[i];
             r = r0 + (h2 - 0.5f) * det * 14.0f + push;
-            x = CX + r * cos_turns(an) + jit * tsin(tq * 0.3f + h);
-            y = CY + r * sin_turns(an) + jit * tsin(tq * 0.37f + h2 * 1.7f + 0.25f);
-            x = flr(x / gq + 0.5f) * gq;
-            y = flr(y / gq + 0.5f) * gq;
             c = cos_turns(an); s = sin_turns(an);
+            x = CX + r * c + jit * tsin(tq * 0.3f + h);
+            y = CY + r * s + jit * tsin(tq * 0.37f + h2 * 1.7f + 0.25f);
+            x = flr(x * igq + 0.5f) * gq;
+            y = flr(y * igq + 0.5f) * gq;
             al = minf(1.0f, a->dim + 0.04f * push);
-            g_line(x + s * 5.0f, y - c * 5.0f, x - s * 5.0f, y + c * 5.0f, 6.5f, al * 0.8f);
+            g_line(x + s * 4.0f, y - c * 4.0f, x - s * 4.0f, y + c * 4.0f, 5.8f, al * 0.8f);
             g_disc(x, y, 4.0f, al);
             if (h2 < a->hat) g_ring(x, y, 6.2f, 1.0f, al * 0.7f);
         }
@@ -260,7 +301,8 @@ static APART void org_cart(f32 det, f32 wz, f32 crank)
         g_poly(box, 4, 1, 1.5f, 0.95f);
     }
     g_rect(CX - 26.0f, CY - 9.0f, 52.0f, 8.0f, 0.15f);                    /* the barrel, its pins */
-    for (i = 0; i < 12; i++) g_disc(CX - 24.0f + 48.0f * hashf((uint32_t)i + 900u), CY - 5.0f + 2.5f * (hashf((uint32_t)i + 950u) - 0.5f) * 2.0f, 0.9f, 0.8f);
+    for (i = 0; i < 12; i++)                                              /* (a square is cheaper than a disc at this size) */
+        g_rect(flr(CX - 24.0f + 48.0f * hashf((uint32_t)i + 900u)), flr(CY - 5.0f + 2.5f * (hashf((uint32_t)i + 950u) - 0.5f) * 2.0f), 2.0f, 2.0f, 0.7f);
     for (i = 0; i < 12; i++) {
         f32 lit = flr(pl[i] * 4.0f) * 0.25f;
         g_disc(CX - 28.0f + 5.1f * (f32)i + (hashf((uint32_t)i + 700u) - 0.5f) * det * 3.0f, CY + 12.0f + (hashf((uint32_t)i + 800u) - 0.5f) * det * 6.0f, 2.2f, 0.7f + 0.3f * lit);
@@ -294,14 +336,14 @@ static SMALL void org_draw(const Vis *vis)
     int al = iclamp(vis->algo, 0, 7);
     const VAlgo *a = &VA[al];
     f32 dt = vis->dt, t = vis->t, wz = vis->k[0], bd = vis->k[1], grit = vis->k[2], lo = vis->k[3], lvl = 0.0f, eq;
-    f32 gq = 1.0f + flr(grit * 5.99f);
+    f32 gq = 1.0f + flr(grit * 5.99f), sp;
     int i, j;
 
     if (vis->fresh) {
         seen = vis->notes;
         wt = bw = en = 0.0f;
         rn = 0;
-        for (i = 0; i < NR; i++) ra[i] = 99.0f;
+        for (i = 0; i < NR; i++) ra[i] = rq[i] = 99.0f;
         for (i = 0; i < 12; i++) pl[i] = 0.0f;
     }
     for (i = 0; i < NVOICE; i++)
@@ -311,15 +353,17 @@ static SMALL void org_draw(const Vis *vis)
     if (en > 0.03f) {
         wt += dt * (1.2f + 1.5f * en);
         bw += dt * 1.8f;
+        wt -= flr(wt); bw -= flr(bw);            /* both are periodic: keep them small so the float stays fine over hours */
     }
     if (vis->notes != seen) {                    /* a note: a ring leaves the cart, its pipe lights */
         seen = vis->notes;
-        ra[rn] = 0.0f;
+        ra[rn] = rq[rn] = 0.0f;
         rg[rn] = 0.6f + 0.4f * lvl;
         rn = (rn + 1) % NR;
-        pl[(int)vis->last_pitch % 12] = 1.0f;
+        pl[((int)vis->last_pitch % 12 + 12) % 12] = 1.0f;   /* a negative pitch must not index below the array */
     }
-    for (i = 0; i < NR; i++) ra[i] += dt;
+    sp = maxf(3.0f, a->ws * (1.0f / 22.0f));     /* a ring jumps about 22 px at a time, not every frame: it repaints only then */
+    for (i = 0; i < NR; i++) { ra[i] += dt; rq[i] = flr(ra[i] * sp) / sp; }
     for (i = 0; i < 12; i++) pl[i] = maxf(0.0f, pl[i] - dt * 2.5f);
 
     if (a->sun > 0.0f) {                         /* all day: a shadow that goes round */
@@ -329,9 +373,10 @@ static SMALL void org_draw(const Vis *vis)
     org_crowd(a, t, bd, gq, eq);
     for (j = 0; j < NR; j++) {                   /* the bass: a ring out of the cart */
         f32 al2;
-        if (ra[j] >= 1.4f) continue;
-        al2 = 0.6f * lo * a->ring * (1.0f - ra[j] * 0.7f);
-        if (al2 > 0.02f) g_ring(CX, CY, 38.0f + a->ws * ra[j], 1.0f + 2.0f * lo, al2);
+        f32 rr = 38.0f + a->ws * rq[j];
+        if (rq[j] >= 1.4f || rr > 178.0f) continue;   /* off the panel: 172 px to the far corner */
+        al2 = 0.6f * lo * a->ring * (1.0f - rq[j] * 0.7f);
+        if (al2 > 0.12f) g_ring(CX, CY, rr, 1.0f + 2.0f * lo, al2);
     }
     org_cart(bd, wz, flr(wt * 12.0f) * (1.0f / 12.0f));
     org_source(al, t);
