@@ -96,7 +96,7 @@ static void image_render(Voice *v, const Blk *b, f32 *out, int n)
         out[i] = y * g0 * LEVEL[algo];
         g0 += dg;
         pa += d; if (pa >= 1.0f) pa -= 1.0f;
-        pb += d * m1; if (pb >= 1.0f) pb -= 1.0f;
+        pb += d * m1; pb -= (f32)(int)pb;       /* SPARKLE's m1 = 3.5 can step past 1 at d > 0.286: a single subtract would run away */
         pc += d * m2; if (pc >= 1.0f) pc -= 1.0f;
         po += dd; if (po >= 1.0f) po -= 1.0f;
         ps += d * ma; if (ps >= 1.0f) ps -= 1.0f;
