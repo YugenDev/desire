@@ -56,15 +56,22 @@ static void pretty_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 de = exp2fx(-1.4427f * isr / a->tdec), e = exp2fx(-1.4427f * age / a->tdec);
     f32 be = exp2fx(-1.4427f * 7.0f * age), bde = exp2fx(-1.4427f * 7.0f * isr);
     Svf f1, f2;
+    f32 w = 0.0f, wv = 1.0f, fwm = f;                       /* tremolo and wow, refreshed every 8 samples */
     int i, vi = (int)pos;
     if (vi > 1) vi = 1;
     fr = pos - (f32)vi;
     svf_set(&f1, lerpf(VF[vi][0], VF[vi + 1][0], fr), 6.0f, isr);
     svf_set(&f2, lerpf(VF[vi][1], VF[vi + 1][1], fr), 9.0f, isr);
     for (i = 0; i < n; i++) {
-        f32 w = tsin(v->ph[5]), fw = f * (1.0f + 0.006f * wo * tsin(v->ph[5] + 0.25f));
+        f32 fw;
+        if ((i & 7) == 0) {
+            w = tsin(v->ph[5]);
+            wv = 1.0f - 0.7f * wo * (0.5f + 0.5f * w);
+            fwm = f * (1.0f + 0.006f * wo * tsin(v->ph[5] + 0.25f));
+        }
+        fw = fwm;
         f32 pm = idx * (0.25f + 0.75f * e) * tsin(v->ph[1]);
-        f32 k = (tsin(v->ph[0] + pm) + bl * be * tsin(v->ph[2])) * (1.0f - 0.7f * wo * (0.5f + 0.5f * w));
+        f32 k = (tsin(v->ph[0] + pm) + (bl * be > 0.0005f ? bl * be * tsin(v->ph[2]) : 0.0f)) * wv;
         f32 src = 0.5f * (saw_bl(v->ph[3], fw) + saw_bl(v->ph[4], fw * (1.0f + cd))) + air * noise_s(&v->u[0]);
         f32 lp, bp, y, voc;
         SVF_TICK(f1, v->s, src, lp, bp);
@@ -80,12 +87,12 @@ static void pretty_render(Voice *v, const Blk *b, f32 *out, int n)
         v->ph[3] += fw;
         v->ph[4] += fw * (1.0f + cd);
         v->ph[5] += a->trem * isr;
-        v->ph[0] -= (f32)ifloor(v->ph[0]);
-        v->ph[1] -= (f32)ifloor(v->ph[1]);
-        v->ph[2] -= (f32)ifloor(v->ph[2]);
-        v->ph[3] -= (f32)ifloor(v->ph[3]);
-        v->ph[4] -= (f32)ifloor(v->ph[4]);
-        v->ph[5] -= (f32)ifloor(v->ph[5]);
+        v->ph[0] -= (f32)(int)v->ph[0];
+        v->ph[1] -= (f32)(int)v->ph[1];
+        v->ph[2] -= (f32)(int)v->ph[2];
+        v->ph[3] -= (f32)(int)v->ph[3];
+        v->ph[4] -= (f32)(int)v->ph[4];
+        v->ph[5] -= (f32)(int)v->ph[5];
         e *= de;
         be *= bde;
     }
@@ -99,7 +106,7 @@ static const PScene SC[NALGO] = {
 };
 #define NB 4
 static f32 bub[NB][4];                           /* pearls: x, y, radius, seed (radius 0: none) */
-static f32 sw, swv, lur, lurv, fl, lit[8], spawn, tp;
+static f32 sw, swv, fl, lit[8], spawn, tp;
 static uint32_t seen, nbub;
 /* the egg: the same note over and over walks the coffee cup along the seat; keep on and it spills */
 static f32 pot_x, pot_y, pot_v, pot_t, pot_p, pot_idle;
@@ -159,7 +166,6 @@ static APART void person(f32 x, f32 s, f32 a)
     g_mode(G_PAINT);
     g_ellipse(x + s, 168.0f, 17.0f, 30.0f, 0.0f, 0.0f);
     g_mode(G_MAX);
-    g_ellipse(x + s, 172.0f, 14.0f, 22.0f, 0.0f, a * 0.5f);
     g_ellipse(x + s, 172.0f, 14.0f, 22.0f, 1.4f, a);
     g_disc(x + s * 1.4f, 143.0f, 8.5f, a * 0.8f);
     g_arc(x + s * 1.4f, 143.0f, 11.0f, 0.5f, 1.0f, 2.2f, a);     /* headphones */
@@ -169,28 +175,26 @@ static SMALL void pretty_draw(const Vis *vis)
 {
     const PScene *s = &SC[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
     f32 dt = vis->dt, t = vis->t, tq = (f32)ifloor(t * 0.5f) * 2.0f, hz = vis->k[0], vo = vis->k[1], wo = vis->k[2], sh = vis->k[3];
-    f32 fade = 0.25f * (f32)ifloor(4.0f * (0.25f + 0.75f * absf(2.0f * vis->algo_t - 1.0f)) + 0.5f), spd = (f32)s->spd * 0.1f * (s->station ? 1.0f : 0.5f + vis->level * 2.0f), xy[18];
+    f32 fade = 0.5f * (f32)ifloor(2.0f * (0.25f + 0.75f * absf(2.0f * vis->algo_t - 1.0f)) + 0.5f), spd = (f32)s->spd * 0.1f * (s->station ? 1.0f : 0.5f + vis->level * 2.0f), xy[18];
     int i, j, w, sust = 0;
     static const f32 PX[3] = {118.0f, 52.0f, 188.0f};
 
     if (vis->fresh) {
         seen = vis->notes;
-        sw = swv = lur = lurv = fl = spawn = tp = 0.0f;
+        sw = swv = fl = spawn = tp = 0.0f;
         for (i = 0; i < 8; i++) lit[i] = 0.0f;
         for (i = 0; i < NB; i++) bub[i][2] = 0.0f;
         pot_x = pot_y = pot_v = pot_t = 0.0f;
         pot_seen = vis->hand;
         pot_done = 0;
     }
-    if (vis->notes != seen) {                    /* a note: the car lurches, a light flashes by, a station dot lights */
+    if (vis->notes != seen) {                    /* a note: the car sways, a light flashes by, a station dot lights */
         seen = vis->notes;
         swv += (vis->last_pitch > 60.0f ? 1.0f : -1.0f) * (25.0f + 20.0f * wo);
-        lurv += (vis->last_pitch > 60.0f ? 1.0f : -1.0f) * 30.0f;
         fl = 1.0f;
         lit[(int)vis->last_pitch & 7] = 1.0f;
     }
     spring_z(&sw, &swv, 0.0f, 7.0f, 0.2f, dt);
-    spring_z(&lur, &lurv, 0.0f, 10.0f, 0.3f, dt);
     fl = maxf(0.0f, fl - dt * 2.5f);
     tp += dt * spd * fl;                         /* the tunnel only streaks past while a note rings */
     for (i = 0; i < 8; i++) lit[i] = maxf(0.0f, lit[i] - dt * 1.2f);
@@ -209,7 +213,6 @@ static SMALL void pretty_draw(const Vis *vis)
             }
 
     g_dim(fade);
-    if (lur > 0.5f || lur < -0.5f) g_origin(1.0f, 0.0f);   /* the lurch is one pixel, and only while it is big */
     /* the map above the windows, drawn like a cave painting: wobbly lines, dots, a hand */
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 9; i++) {
@@ -217,14 +220,17 @@ static SMALL void pretty_draw(const Vis *vis)
             xy[i * 2 + 1] = 36.0f + 9.0f * (f32)j + 6.0f * hsh((uint32_t)(i * 3 + j + 40)) + wo * 2.0f * sin_turns(tq * 0.4f + (f32)i);
         }
         g_poly(xy, 9, 0, 2.2f, 0.55f);
-        for (i = 0; i < 9; i++) g_disc(xy[i * 2], xy[i * 2 + 1], 2.4f + 3.0f * lit[(i + j * 3) & 7], 0.6f + 0.4f * lit[(i + j * 3) & 7]);
+        for (i = 0; i < 9; i++) {                /* (a lit station steps in 3 levels: a smooth fade repaints every frame) */
+            f32 lq = 0.34f * (f32)ifloor(lit[(i + j * 3) & 7] * 3.0f + 0.99f);
+            g_disc(xy[i * 2], xy[i * 2 + 1], 2.4f + 3.0f * lq, 0.6f + 0.4f * lq);
+        }
     }
     for (i = 0; i < 3; i++) g_line(30.0f + 70.0f * (f32)i, 57.0f, 36.0f + 70.0f * (f32)i, 54.0f + 2.0f * hsh((uint32_t)i), 1.4f, 0.4f);   /* tally marks */
     /* the windows: night or day, tunnel lights streaking past (or pillars, in a station) */
     for (w = 0; w < 3; w++) {
         f32 x0 = 14.0f + 76.0f * (f32)w, wd = 64.0f, y0 = 64.0f, h = 58.0f;
         if (s->day) g_rect(x0, y0, wd, h, 0.18f + 0.1f * sh);
-        if (fl > 0.0f) g_rect(x0, y0, wd, h, 0.3f * (f32)ifloor(fl * 4.0f + 0.99f) * 0.25f * (0.4f + sh));
+        if (fl > 0.0f) g_rect(x0, y0, wd, h, 0.3f * 0.5f * (f32)ifloor(fl * 2.0f + 0.99f) * (0.4f + sh));
         for (i = 0; i < 4; i++) {
             f32 sp = 0.4f + 0.7f * hsh((uint32_t)i + 11u), len = (s->station ? 2.5f : 6.0f + 10.0f * sh) * (0.5f + hsh((uint32_t)i + 21u));
             f32 u = fractf(hsh((uint32_t)(i + w * 7)) + tp * sp * 0.4f), x = x0 + wd - u * (wd + len), y = y0 + 8.0f + hsh((uint32_t)i + 31u + (uint32_t)w) * (h - 16.0f);
@@ -244,10 +250,10 @@ static SMALL void pretty_draw(const Vis *vis)
         f32 x0 = 24.0f + 70.0f * (f32)j + 0.0f * (f32)s->crowd;
         xy[0] = x0; xy[1] = 128.0f; xy[2] = x0 + 56.0f; xy[3] = 128.0f; xy[4] = x0 + 56.0f; xy[5] = 164.0f; xy[6] = x0; xy[7] = 164.0f;
         g_poly(xy, 4, 1, 1.6f, 0.7f);
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 2; i++) {
             for (w = 0; w < 7; w++) {
                 xy[w * 2] = x0 + 6.0f + 7.2f * (f32)w;
-                xy[w * 2 + 1] = 137.0f + 10.0f * (f32)i + 5.0f * hsh((uint32_t)(j * 40 + i * 9 + w)) * (1.0f + 0.4f * wo * sin_turns(tq * 0.7f + (f32)w));
+                xy[w * 2 + 1] = 140.0f + 14.0f * (f32)i + 6.0f * hsh((uint32_t)(j * 40 + i * 9 + w)) * (1.0f + 0.4f * wo * sin_turns(tq * 0.7f + (f32)w));
             }
             g_poly(xy, 7, 0, 1.4f, 0.55f);
         }
@@ -273,18 +279,18 @@ static SMALL void pretty_draw(const Vis *vis)
         }
     /* the daydream: pearls rising */
     for (i = 0; i < NB; i++) {
-        f32 *p = bub[i], r = p[2], a;
+        f32 *p = bub[i], r = p[2], a, px, py;
         if (r <= 0.0f) continue;
         p[1] -= dt * (14.0f + 14.0f * p[3] + 10.0f * vo);
         p[0] += dt * 6.0f * sin_turns(t * 0.2f + p[3] * 6.0f);
         if (p[1] < -r) { p[2] = 0.0f; continue; }
         a = sat(p[1] * (1.0f / 50.0f)) * sat((250.0f - p[1]) * (1.0f / 20.0f)) * (1.0f - 0.35f * hz);
-        g_glow(p[0], p[1], r * 1.6f, 0.3f * a);
-        g_ring(p[0], p[1], r, 1.3f, 0.8f * a);
-        g_disc(p[0] - r * 0.35f, p[1] - r * 0.35f, 1.6f, a);
+        px = 2.0f * (f32)ifloor(p[0] * 0.5f);    /* pearls step in 2 px: a smooth drift repaints them every frame */
+        py = 3.0f * (f32)ifloor(p[1] * (1.0f / 3.0f));
+        g_ring(px, py, r, 1.3f, 0.8f * a);
+        g_disc(px - r * 0.35f, py - r * 0.35f, 1.6f, a);
     }
     cup(vis);
-    g_origin(0.0f, 0.0f);
     g_dim(1.0f);
 }
 
