@@ -96,7 +96,7 @@ New instruments (S2), appended after PLUNK:
 - T66 [S21a] delegated (writers, parallel, disjoint files): optimize FREQUENCY, ORGANILLO, PRETTY, FLY, CHANGE, ISLAND — status: done (L37)
 - T67 [S21b] delegated (writer): bug review and fixes of the other instrument files — status: done (L37)
 - T68 [S21b] inline: long fuzz — status: done (L37)
-- T69 [S21c] inline: suite, build, install — status: built 0.10.0, install pending: FM-1 not found over USB (L37)
+- T69 [S21c] inline: suite, build, install — status: done (L38)
 
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
@@ -136,3 +136,4 @@ New instruments (S2), appended after PLUNK:
 - L35 (2026-12-12): "Optimiza todo, encuentra posibles bugs y instala esa version refinada en mi dispositivo"
 - L36: pbench (scratchpad pbench.c) baseline, host -O2, avg render us per 735-sample block / draw avg ms / bytes avg: 0 PRETTY 190/0.146/36628; 1 BELIEVE 123/0.160/28540; 2 FREQUENCY 187/0.158/64658; 3 VAMPIRE 137/0.149/23381; 4 TUNNEL 139/0.052/19222; 5 COMPUTER 166/0.169/9372; 6 IMAGE 150/0.066/8997; 7 KILLING 142/0.061/12987; 8 ANGEL 163/0.094/26958; 9 CURRENTS 155/0.105/10675; 10 LOVE 158/0.065/11572; 11 SPIRAL 167/0.058/22038; 12 DISCOVERY 156/0.047/7257; 13 FLY 158/0.168/33649; 14 FEAR 157/0.049/28208; 15 CHANGE 184/0.181/21325; 16 ISLAND 203/0.163/21030; 17 EARRINGS 156/0.066/12010; 18 ORGANILLO 235/0.122/45187; 19 BUTTERFLY 120/0.112/16096; 20 DIABLO 135/0.156/20389. Median render ~156 us.
 - L37: 0.10.0 built (FM-1_214001000), not installed: "FM-1 not found (USB data cable? another app using it?)". Bugs fixed: synth.c block clock stalled at 16384 s (wrapped at 4096 s; 6 h sim keeps moving, worst step 3.4%); IMAGE SPARKLE phase runaway; FREQUENCY ROOFTOP silent first hit; ORGANILLO negative pitch index and unbounded wt/bw; FLY shimmer step past Nyquist. pbench after: worst bytes avg 28540 (BELIEVE; FREQUENCY 64658->24505), worst render 183 us (FREQUENCY; ORGANILLO 235->168). Render is mostly engine and FX, shared by all. Suite exit 0, 12 tests 0 failed, stems 13%, fuzz 16+8 seeds clean.
+- L38: 0.10.0 installed through the port named "Clipper 2" (--port Clipper): it answered FM-1_900 before the install and FM-1_214001000 after. The installer did not find it by name on its own.
