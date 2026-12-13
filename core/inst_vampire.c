@@ -15,7 +15,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[NALGO] = {0.9f, 1.1f, 0.8f, 0.9f, 0.9f, 0.9f, 0.8f, 0.8f, 0.0f};
+static const f32 LEVEL[NALGO] = {0.89f, 1.21f, 1.0f, 0.68f, 1.38f, 0.72f, 0.8f, 2.2f, 0.0f};
 static const f32 PRATE[NALGO] = {0.0f, 3.5f, 0.0f, 0.0f, 2.5f, 0.0f, 0.0f, 6.0f, 0.0f};
 static const f32 PFLOOR[NALGO] = {1.0f, 0.05f, 1.0f, 1.0f, 0.4f, 1.0f, 1.0f, 0.0f, 1.0f};
 

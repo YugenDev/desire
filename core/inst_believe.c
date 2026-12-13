@@ -39,6 +39,8 @@ static const BA BAL[NALGO] = {
     /* VIGIL   */ {3.0f, 0.0f, 0.7f, 1500.0f, 0.2f, 7.0f, 0.4f, 0.4f, 0.4f, 0.3f, 0.0f, 0.25f},
 };
 
+static const f32 BLV[NALGO] = {1.0f, 1.4f, 0.95f, 2.3f, 0.95f, 0.25f, 1.05f, 1.85f, 0.0f};   /* the algorithms' levels */
+
 static const f32 BF1[3] = {330.0f, 780.0f, 280.0f};       /* ooh, aah, ee: F1, F2 */
 static const f32 BF2[3] = {700.0f, 1150.0f, 2300.0f};
 static const f32 BOFF[5] = {0.0f, -1.0f, 1.0f, -0.6f, 0.8f};   /* where the saws stand, in spreads */
@@ -63,7 +65,7 @@ static void believe_render(Voice *v, const Blk *b, f32 *out, int n)
     const BA *a = &BAL[b->algo];
     f32 *s = v->s, age = v->age, glow = b->k[0], lift = b->k[1], spr = b->k[2], air = b->k[3];
     f32 ns = a->ns, fr[5], f, fhz, fb, cut, lpk, nz, bamp, g, dg, tre = 1.0f, sw, pos, f1, f2, g2, gf1, norm, lp = s[4], gg = s[6];
-    f32 vph = s[5] + 5.4f * b->isr * (f32)n, cents, spread, fm = 0.4f + 1.0f * glow;
+    f32 vph = s[5] + 5.4f * b->isr * (f32)n, cents, spread, fm = 0.4f + 1.0f * glow, lv = BLV[b->algo];
     Svf s1, s2;
     int i, j, ix, nn = (int)ns;
 
@@ -123,7 +125,7 @@ static void believe_render(Voice *v, const Blk *b, f32 *out, int n)
         v->ph[5] += fb;
         if (v->ph[5] >= 1.0f) v->ph[5] -= 1.0f;
         gg += dg;
-        out[i] = gg * (fm * (bp1 * gf1 + bp2 * g2) + lp * a->dry) + bell;
+        out[i] = (gg * (fm * (bp1 * gf1 + bp2 * g2) + lp * a->dry) + bell) * lv;
     }
     s[4] = lp;
     s[5] = vph;

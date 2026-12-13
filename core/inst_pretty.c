@@ -20,14 +20,14 @@ typedef struct PAlgo {
 } PAlgo;
 
 static const PAlgo PA[NALGO] = {
-    {1.0f, 1.2f, 0.8f, 0.25f, 7.0f, 4.5f, 0.70f, 0.00f, 1.0f, 0.80f},    /* DREAM */
-    {1.0f, 1.8f, 0.5f, 0.40f, 14.0f, 5.5f, 0.45f, 0.30f, 0.6f, 0.75f},   /* PRETTY */
-    {2.0f, 1.0f, 1.4f, 0.20f, 7.0f, 2.5f, 0.60f, 0.50f, 1.5f, 0.75f},    /* STREAM */
-    {1.0f, 0.6f, 2.0f, 0.10f, 7.0f, 3.2f, 1.00f, 0.00f, 0.8f, 0.85f},    /* LULL */
-    {3.0f, 1.5f, 0.4f, 0.60f, 9.0f, 6.0f, 0.35f, 0.80f, 0.4f, 0.70f},    /* MIRROR */
-    {1.0f, 2.4f, 0.25f, 0.50f, 14.0f, 7.0f, 0.50f, 0.20f, 0.5f, 0.70f},  /* SUGAR */
-    {2.0f, 1.4f, 0.6f, 0.30f, 8.0f, 8.5f, 0.40f, 0.60f, 0.3f, 0.75f},    /* COMMUTE */
-    {1.0f, 1.0f, 3.0f, 0.30f, 7.0f, 1.5f, 0.90f, 0.10f, 2.0f, 0.80f},    /* DAYDRM */
+    {1.0f, 1.2f, 0.8f, 0.25f, 7.0f, 4.5f, 0.70f, 0.00f, 1.0f, 0.84f},    /* DREAM */
+    {1.0f, 1.8f, 0.5f, 0.40f, 14.0f, 5.5f, 0.45f, 0.30f, 0.6f, 0.97f},   /* PRETTY */
+    {2.0f, 1.0f, 1.4f, 0.20f, 7.0f, 2.5f, 0.60f, 0.50f, 1.5f, 0.55f},    /* STREAM */
+    {1.0f, 0.6f, 2.0f, 0.10f, 7.0f, 3.2f, 1.00f, 0.00f, 0.8f, 0.72f},    /* LULL */
+    {3.0f, 1.5f, 0.4f, 0.60f, 9.0f, 6.0f, 0.35f, 0.80f, 0.4f, 0.75f},    /* MIRROR */
+    {1.0f, 2.4f, 0.25f, 0.50f, 14.0f, 7.0f, 0.50f, 0.20f, 0.5f, 0.95f},  /* SUGAR */
+    {2.0f, 1.4f, 0.6f, 0.30f, 8.0f, 8.5f, 0.40f, 0.60f, 0.3f, 0.55f},    /* COMMUTE */
+    {1.0f, 1.0f, 3.0f, 0.30f, 7.0f, 1.5f, 0.90f, 0.10f, 2.0f, 0.88f},    /* DAYDRM */
 };
 static const f32 VF[3][2] = {{800.0f, 1200.0f}, {450.0f, 850.0f}, {300.0f, 2200.0f}};   /* ah oh ee: two formants */
 
@@ -51,7 +51,7 @@ static void pretty_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 f = mtof(v->pitch + b->bend) * b->isr, age = v->age, isr = b->isr;
     f32 idx = a->idx * (0.35f + 1.65f * sh) * VEL_FM(v) * 0.16f;
     f32 cd = a->det * (0.15f + hz) * 0.012f, lpc = 0.95f - 0.8f * hz;
-    f32 vamp = (0.12f + 0.88f * vo) * a->voc * 0.5f, air = 0.12f + 0.4f * hz;
+    f32 vamp = (0.03f + 0.55f * vo + 1.02f * vo * vo) * a->voc * 2.5f, air = 0.12f + 0.4f * hz;
     f32 pos = sat(a->v0 + 0.5f * vo) * 2.0f, fr, bf = minf(f * a->br, 0.45f), bl = a->bell * (0.1f + 1.5f * sh);
     f32 de = exp2fx(-1.4427f * isr / a->tdec), e = exp2fx(-1.4427f * age / a->tdec);
     f32 be = exp2fx(-1.4427f * 7.0f * age), bde = exp2fx(-1.4427f * 7.0f * isr);

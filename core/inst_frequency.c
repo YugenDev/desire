@@ -25,7 +25,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LV[NALGO] = {0.63f, 0.38f, 0.85f, 0.49f, 1.2f, 0.28f, 0.96f, 0.42f, 0.0f};
+static const f32 LV[NALGO] = {0.59f, 0.40f, 0.61f, 0.40f, 1.1f, 0.31f, 0.53f, 0.45f, 0.0f};
 static const f32 VOW[5][4] = {{800, 1150, 2900, 3900}, {400, 1600, 2700, 3300}, {350, 1700, 2700, 3300},
                               {450, 800, 2830, 3500}, {325, 700, 2530, 3500}};    /* a e i o u: four formants */
 static const f32 VG[4] = {1.0f, 0.7f, 0.45f, 0.3f};
@@ -107,7 +107,7 @@ static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
     case 6:                                      /* Volca Beats: pitched hits, a tom, a clave, a clap, a hat */
         sg = 2.0f + 8.0f * mo;
         i0 = (int)(age * sg);
-        if ((uint32_t)i0 != v->u[2]) { v->u[2] = (uint32_t)i0; p[5] = 0.0f; p[3] = 0.0f; s[4] = s[5] = 1.0f; }
+        if ((uint32_t)i0 != v->u[2]) { v->u[2] = (uint32_t)i0; p[5] = 0.0f; p[3] = 0.0f; s[4] = s[5] = 1.0f; s[2] = 0.0f; }
         ty = PAT[i0 & 7];
         ka = exp2fx(-(5.0f + 40.0f * (1.0f - sp)) * b->isr * (ty == 3 ? 3.0f : 1.0f));
         kp = exp2fx(-45.0f * b->isr);
@@ -122,6 +122,8 @@ static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
         d2 = minf(d * mr, 0.4f);
         break;
     }
+    if (algo != 4 && algo != 6)                  /* a few ms to fade a fresh note in, not a step (a retrigger keeps its level) */
+        am = minf(am, a0 + 330.0f * b->isr * (f32)n);
     da = (am - a0) / (f32)n;
 
     for (i = 0; i < n; i++) {
@@ -175,7 +177,8 @@ static void fq_render(Voice *v, const Blk *b, f32 *out, int n)
                 SVF_TICK(f[0], &s[0], nz, lo, bp);
                 x = bp * 3.0f * (lt < 0.036f ? 1.0f - fractf(lt * 83.3f) : s[4]);
             } else x = nl * 1.5f;
-            x *= s[4];
+            s[2] += (1.0f - s[2]) * 0.06f;              /* a hit comes in over a third of a millisecond, not as a step */
+            x *= s[4] * s[2];
             p[5] += b->isr;
             break;
         default:
