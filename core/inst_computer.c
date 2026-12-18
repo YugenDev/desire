@@ -437,6 +437,6 @@ const InstDef inst_computer = {
     {"PUMP", "CRUNCH", "CHOP", "SHINE"},
     {"IPOD", "SING", "INFOHAZ", "CSIRAC", "BATTERY", "DELETE", "LONDON", "ILOVEMY"},
     {{50, 50, 30, 50}, 0, {0, 40, 80, 30}, {0, 55, 0, 0}, {22, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.27f,
+    0.761f,
     computer_block, computer_note, computer_render, 0, computer_draw,
 };

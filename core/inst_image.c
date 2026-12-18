@@ -293,6 +293,6 @@ const InstDef inst_image = {
     {"FUNK", "GLIMMR", "BUILD", "SHINE"},
     {"IMAGE", "DISCO", "SPARKLE", "BASS", "STAB", "SHOP", "MONSTER", "SCISSOR"},
     {{50, 50, 45, 5}, 0, {0, 50, 100, 40}, {0, 55, 0, 0}, {0, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.45f,
+    0.319f,
     image_block, image_note, image_render, 0, image_draw,
 };

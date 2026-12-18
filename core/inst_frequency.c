@@ -410,6 +410,6 @@ const InstDef inst_frequency = {
     {"SHAPE", "MOTION", "PUSH", "RADIO"},
     {"FREQ", "WHATIF", "EASY", "RING", "FERRIS", "NUMB", "ROOFTOP", "RUNAWAY"},
     {{50, 50, 50, 30}, 0, {0, 60, 100, 50}, {0, 55, 0, 0}, {22, 5, 46, 55}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.3f,
+    0.475f,
     fq_block, fq_note, fq_render, 0, fq_draw,
 };

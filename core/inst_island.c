@@ -334,6 +334,6 @@ const InstDef inst_island = {
     {"VOWEL", "FLIP", "BREATH", "GRIT"},
     {"YELP", "AH", "OOH", "YODEL", "BRAT", "SIREN", "CHOIR", "ROBOT"},
     {{40, 50, 15, 20}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.27f,
+    0.34f,
     island_block, island_note, island_render, 0, island_draw,
 };

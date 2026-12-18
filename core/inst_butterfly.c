@@ -385,6 +385,6 @@ const InstDef inst_butterfly = {
     {"VOWEL", "CHOIR", "SWELL", "AIR"},
     {"AAH", "OOH", "CHILD", "HYMN", "HUM", "CATHED", "WALTZ", "NET"},
     {{45, 55, 50, 35}, 0, {30, 60, 100, 85}, {0, 55, 0, 0}, {18, 30, 55, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.27f,
+    0.428f,
     butterfly_block, butterfly_note, butterfly_render, 0, butterfly_draw,
 };

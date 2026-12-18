@@ -322,6 +322,6 @@ const InstDef inst_earrings = {
     {"CUTOFF", "CHORUS", "LFO", "DRIVE"},
     {"EARRING", "ROOMMAT", "THAI", "LADY", "ARTHOUS", "SWEET", "RODRICK", "PILLOW"},
     {{55, 50, 40, 30}, 0, {0, 55, 100, 45}, {0, 55, 0, 0}, {14, 3, 22, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.32f,
+    0.227f,
     earrings_block, earrings_note, earrings_render, 0, earrings_draw,
 };

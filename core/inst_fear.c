@@ -314,6 +314,6 @@ const InstDef inst_fear = {
     {"TENSE", "DARK", "BOUNCE", "SNAP"},
     {"FEAR", "PULSE", "HEART", "DREAD", "NERVE", "SHIVER", "EYE", "TREMBLE"},
     {{50, 50, 30, 15}, 0, {0, 50, 100, 75}, {0, 55, 0, 0}, {0, 3, 10, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.55f,
+    0.26f,
     fear_block, fear_note, fear_render, 0, fear_draw,
 };

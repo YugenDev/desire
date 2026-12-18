@@ -304,6 +304,6 @@ const InstDef inst_believe = {
     {"GLOW", "LIFT", "SPREAD", "AIR"},
     {"BELIEVE", "HALO", "ANTHEM", "PRAYER", "CANDLE", "WHISTLE", "EUPHOR", "VIGIL"},
     {{50, 25, 45, 30}, 0, {10, 40, 85, 55}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
-    0.27f,
+    0.428f,
     believe_block, believe_note, believe_render, 0, believe_draw,
 };
