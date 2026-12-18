@@ -49,6 +49,10 @@ New instruments (S2), appended after PLUNK:
 - S21 (L35): "Optimiza todo, encuentra posibles bugs y instala esa version refinada en mi dispositivo". (a) Measure every instrument's audio render, draw time and panel bytes under a harsh load (pbench: chords, runs, knobs at 0/50/100 on every algorithm) and cut the outliers without changing how they sound or what their scene is; (b) hunt bugs: long sanitizer fuzz, review of the instrument files for UB, out-of-bounds, NaN/denormal and state bugs, fix what is real; (c) full suite, build, install, record.
 - S22 (L39): "Ahora quiero que cambies SPIRAL por algo relacionado con Radiohead". Slot 11 (SPIRAL, eight algorithms, no egg) becomes a Radiohead instrument, AMNESIAC: sound and picture from sourced references (generic shapes, no logos, covers or likeness), S11 budget, tests and docs updated.
 
+- S23 (L41): "Haz mejoras generales", narrowed by the user to sound ("Sonido (Recomendado)": level all 21 instruments between modules, remove clicks and aliasing, give each knob a more musical travel). (a) Measure with sana (scratchpad sana.c): level, clicks on note-on/off, aliasing at C7, knob response per 25% step; (b) fix per instrument without changing each sound's identity, the knob meanings, def tuples, algorithm counts or eggs; (c) align instrument gains centrally; (d) suite, build, install.
+- S24 (L43): "Quiero que todo el instrumento computer sea dedicado a los bajos iconicos de la artista". COMPUTER (slot 5, Ninajirachi) becomes a bass instrument: every algorithm one of her iconic basses, researched and sourced, unverified claims marked. Keep the slot, the name, the picture, the PIP egg, the knob names unless a bass meaning fits better, and the def tuples the stems test needs.
+- S25 (L43): "tambien quiero que de ser posible agregues mas efectos a la seccion de fx gobales para todos los intrumentos". A second FX page (FX pressed again on the FX page) with four more effects for every instrument: DRIVE, CHORUS, PHASER, CRUSH, each 0..100, 0 = off and costing nothing. Stored per instrument in a new table at the end of H1State (version 10); a version 9 state loads with the new effects off. FX ALL copies them too.
+
 ## Tasks
 - T1 [S4,S5] inline: identity (fm1.toml, firmware.json/fmhub.json, magic/version), register 5 slots (NINST/NSLOT 21, tables, asserts, tests, loop-mid tool), stub instruments — status: done (suite green)
 - T2 [S2] inline: DIWTTIY palette for the 16 existing instruments + splash/boot screen — status: done, be65f36
@@ -101,6 +105,13 @@ New instruments (S2), appended after PLUNK:
 - T70 [S22] delegated (explorer): Radiohead research — status: done (scratchpad rh.md)
 - T71 [S22] delegated (writer): slot 11 SPIRAL to AMNESIAC — status: done (0.11.0, L40)
 
+- T72 [S23a] inline: sana baseline — status: done (L42)
+- T73 [S23b] delegated (5 writers, parallel, disjoint files): per-instrument sound fixes — status: done (6f870b2, ca29dc7, bfce3d5, 0c00c9f, 95bb286)
+- T74 [S23c] inline: instrument gains — status: done (f88293b; all 21 within ±2 dB of the median)
+- T75 [S23d] inline: suite, build, install — status: done (L44)
+- T76 [S24] delegated (parallel with T77, disjoint files): COMPUTER as Ninajirachi's basses — status: done (f75a651, 0a928a1)
+- T77 [S25] delegated (parallel with T76): FX2 page, state version 10 — status: done (2af036d, verifier fixes 5a11872). Risk: item 1 (persisted state format) -> independent verifier.
+
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -142,3 +153,7 @@ New instruments (S2), appended after PLUNK:
 - L38: 0.10.0 installed through the port named "Clipper 2" (--port Clipper): it answered FM-1_900 before the install and FM-1_214001000 after. The installer did not find it by name on its own.
 - L39 (2026-12-12): "Ahora quiero que cambies SPIRAL por algo relacionado con Radiohead"
 - L40: 0.11.0 installed, FM-1 reports FM-1_214001100; its port is named "desire FM-1" again. AMNESIAC (Radiohead; EVERYTH, DISAPPR, IDIOTEQ, KARMA, PARANOI, CLIMBNG, RECKONR, BLOOM; knobs CUTOFF/WOBBLE/DRIFT/SPACE; ink {218,226,200}; pb render 155 us, draw 0.068 ms, bytes 7023) replaces SPIRAL. Unverified claims left out: Wurlitzer on Everything in Its Right Place, Moog on Kid A, RAT on Paranoid Android, Martenot on The National Anthem. Suite exit 0, 12 tests 0 failed, stems 13%, fuzz clean.
+- L41 (2026-12-12): "Haz mejoras generales"; asked what to focus on, the user chose "Sonido (Recomendado)".
+- L42: sana baseline (scratchpad sana_all.txt at knobs 50, sana_lvl.txt at default knobs). Instrument loudness (RMS of the first 0.4 s of a C4) vs the median: COMPUTER -7.9 dB, FEAR +12.7, ANGEL +6.3, IMAGE +5.6, FREQUENCY -3.2, BUTTERFLY -4.2. Large spreads between algorithms in BELIEVE, VAMPIRE, COMPUTER, AMNESIAC, DISCOVERY. Note-off click ratios over 6 in FREQUENCY RUNAWAY (13.5, later found to be a drum hit on the note-off), TUNNEL 3, CURRENTS 1, BUTTERFLY 5, ORGANILLO 6. Aliasing suspects at C7 in LOVE, FREQUENCY, AMNESIAC, FLY, CHANGE, ISLAND, IMAGE, BUTTERFLY, DIABLO. Weak knobs: PRETTY K2, KILLING K2, ANGEL K4, FEAR K4.
+- L43 (2026-12-18): the T73 writers for slots 4-20 stopped on a usage limit with partial edits (tunnel, computer, image, killing, fear, earrings, diablo); they are resumed, COMPUTER taken out of their scope (its partial level table reverted). New request: "Quiero que todo el instrumento computer sea dedicado a los bajos iconicos de la artista, tambien quiero que de ser posible agregues mas efectos a la seccion de fx gobales para todos los intrumentos".
+- L44: sana's L column measured the C7 note (found by a T73 writer); fixed, the levels re-measured, gains set. Independent verifier on 2af036d: S25 met (a real v9 blob loads intact with fx2 off; refusals and clamps hold); two blockers fixed in 5a11872 (CRUSH left denormals after silence at 73+, RED then GREEN in tests/fx2.c; the fuzz bound excluded page 11). run_tests.sh rc 0 (fx2: 53 checks passed), fuzz 8 seeds nothing found. Built 0.12.0 (E1705BBA) and installed: "done: the FM-1 runs FM-1_214001200".
