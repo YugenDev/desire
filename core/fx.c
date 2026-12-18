@@ -139,6 +139,10 @@ static void fx_crush(f32 *l, f32 *r, f32 s, int fresh)
         l[n] = a + (cr_post[0] - a) * cr_wm;
         r[n] = b + (cr_post[1] - b) * cr_wm;
     }
+    for (n = 0; n < 2; n++) {                    /* in silence the two low-passes decay into denormals: flush them */
+        if (cr_pre[n] > -1e-15f && cr_pre[n] < 1e-15f) cr_pre[n] = 0.0f;
+        if (cr_post[n] > -1e-15f && cr_post[n] < 1e-15f) cr_post[n] = 0.0f;
+    }
 }
 
 /* PHASER: four first-order all-passes a channel, swept 250 Hz to 3 kHz by a slow LFO (the right

@@ -95,6 +95,28 @@ static void effects(void)
     }
     f2[0] = f2[1] = f2[2] = f2[3] = 100;
     CHECK(run(&ip, f2, 300, &rin, &rout) < 4.0f && rout > 0.02, "all four at 100: finite and heard");
+    {   /* after a sound, a long silence: no effect may leave denormals behind (they cost a lot on the device) */
+        static const uint8_t AMT[3] = {50, 73, 100};
+        int e, a, k, n, den;
+        for (e = 0; e < 4; e++)
+            for (a = 0; a < 3; a++) {
+                f32 l[CTRL], r[CTRL];
+                f2[0] = f2[1] = f2[2] = f2[3] = 0;
+                f2[e] = AMT[a];
+                run(&ip, f2, 100, 0, 0);
+                den = 0;
+                for (k = 0; k < 6000; k++) {
+                    for (n = 0; n < CTRL; n++) l[n] = r[n] = 0.0f;
+                    fx_block(l, r, &ip, f2, 120.0f);
+                    if (k >= 5900)
+                        for (n = 0; n < CTRL; n++) {
+                            if (l[n] != 0.0f && fabsf(l[n]) < 1.17549435e-38f) den++;
+                            if (r[n] != 0.0f && fabsf(r[n]) < 1.17549435e-38f) den++;
+                        }
+                }
+                CHECK(den == 0, "an effect leaves no denormals after a long silence");
+            }
+    }
 }
 
 static void navigation(void)
