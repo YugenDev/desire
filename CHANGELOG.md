@@ -1,5 +1,29 @@
 # Changelog
 
+## desire 0.12.0
+
+COMPUTER is now a bass instrument built on Ninajirachi. Its eight algorithms are basses named after her tracks:
+LONDON, START, GROWTH, CSIRAC, FMYPC, BATTERY, INFOHAZ and IPOD. Each sits over a clean sub. The sources name the
+gear and describe the sound, but not the patches, so the file's header marks each patch as inference. The knobs and
+the picture are unchanged.
+
+The FX button now has a second page. Press FX on the FX page to open FX2, and press it again to go home. FX2 adds four
+effects to every instrument: DRIVE, CRUSH, PHASER and CHORUS. CHORUS turns into a flanger toward the top. An effect at
+0 costs nothing, and FX ALL copies them too. The saved state is now version 10. A state from an earlier version
+loads with the new effects off.
+
+A pass over the sound of every instrument:
+- The 21 instruments are within 2 dB of each other, and every instrument's algorithms are within about 2.5 dB of
+  each other. Before, COMPUTER was 10 dB under the rest and FEAR 8 dB over.
+- Aliasing on high notes is gone from IMAGE, ANGEL, AMNESIAC and DIABLO. Their FM depth or fold now follows the
+  pitch.
+- No more clicks from TUNNEL's arpeggio pluck, IRIS's sync, KILLING's glass and re-pluck, FREQUENCY's attacks or
+  CURRENTS's accent gate.
+- These knobs now change the sound across their whole travel: PRETTY's VOICE, ANGEL's AIR, LOVE's WARMTH, KARMA's
+  CUTOFF in AMNESIAC, FEAR's SNAP and BOUNCE, FLY's GLIDE, and the first quarter of EARRINGS's K1. DIABLO's K1 no
+  longer closes the filter below the note.
+- FEAR's hats were nearly silent and can be heard again.
+
 ## desire 0.11.0
 
 AMNESIAC replaces SPIRAL in slot 11 and is built on Radiohead. Its eight algorithms each rebuild a sound that a
