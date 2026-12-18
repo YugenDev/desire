@@ -17,7 +17,7 @@ What desire changes:
 | 2 | **FREQUENCY** | Sylvan Esso, *Free Love* | KOI | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
 | 3 | **VAMPIRE** | Vampire in the Corner | HAUNT | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
 | 4 | **TUNNEL** | Tunnel Vision | TIDE | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
-| 5 | **COMPUTER** | Ninajirachi, *I Love My Computer* | PIP | Ableton Operator, Wavetable and Simpler, Serum reese and noise, Voice Memos chops, Synplant-style mutation, a Pro-L limiter | her room's desk: CRTs, cartridges, cables, a cat, a battery |
+| 5 | **COMPUTER** | Ninajirachi, *I Love My Computer* | PIP | eight basses after her tracks (London Song's blown-out thump, Start Small's organ bass, the Growth Mix drop's FM growl, a CSIRAC reese, F*ck My Computer's synced saws, Battery Death's crushed warp, Infohazard's falling stack, iPod Touch's FM pluck), each over a clean sub | her room's desk: CRTs, cartridges, cables, a cat, a battery |
 | 6 | **IMAGE** | Image | BONK | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **KILLING** | Killing Time | URCHIN | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **ANGEL** | Angel on a Satellite | TWANG | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
@@ -205,7 +205,7 @@ it: the FM-1 isn't a sound card for the computer.
 | 7-8 | Stem 3: the next one again |
 | 9-10 | Stem 4: everything else |
 
-Each stem is an instrument at its own volume and MASTER, dry: ECHO, SPACE, TONE, the metronome and
+Each stem is an instrument at its own volume and MASTER, dry: ECHO, SPACE, TONE, DRIVE, CHORUS, PHASER, CRUSH, the metronome and
 the cue voice are only on 1-2, because they run over the whole mix. With fewer than three instruments
 on the loop's layers, the instrument in hand takes the next free stem, so without LAYERS what you
 play is on 3-4. Two layers on the same instrument share its stem. A layer keeps its stem while muted, so a take
@@ -249,7 +249,8 @@ to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts
 | ALGORITHM | One of the instrument's eight algorithms. Each keeps its own four knob settings |
 | KNOB 1–4 | Home screen: the instrument's four live modulations. Settings page: its four columns |
 | SELECT | Home screen: tempo. Settings page: next page. Writing steps: moves the cursor |
-| FX SEL ENV LFO GLO ARP SEQ | Open that settings page. Press it again, or HOME, to go back. SELECT goes on past SEQ to the MIDI and SETUP pages |
+| FX SEL ENV LFO GLO ARP SEQ | Open that settings page. Press it again, or HOME, to go back. SELECT goes on past SEQ to the MIDI, SETUP, PLAY and FX2 pages |
+| FX, twice | The FX2 page: DRIVE, CHORUS, PHASER and CRUSH, each 0 to 100 and off at 0, for every instrument (FX ALL copies them too). Press FX once more to go back. The whole chain is DRIVE, CRUSH, TONE, PHASER, CHORUS, ECHO, SPACE |
 | REC / PLAY | Loop: REC arms a take, again closes it, again overdubs. PLAY stops and starts it, and the loop is kept through a power-off. Step: REC turns step-write on and off, PLAY runs the pattern |
 | EDIT | Pins the knob strip on the home screen. On a settings page: back home with the strip up. Writing steps: leaves a rest |
 | OCT − / + | Octave, two each way. Press both for the middle octave |
