@@ -15,7 +15,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[NALGO] = {0.9f, 0.8f, 0.7f, 0.8f, 0.9f, 0.6f, 0.5f, 0.8f, 0.0f};
+static const f32 LEVEL[NALGO] = {0.98f, 0.53f, 0.66f, 0.65f, 0.9f, 0.72f, 0.5f, 1.0f, 0.0f};   /* leveled to within 2 dB on a C4 at velocity 100 */
 static const uint8_t DIV[8] = {4, 2, 3, 2, 2, 2, 4, 3};      /* the octave flips on step % DIV == PHA */
 static const uint8_t PHA[8] = {3, 1, 0, 1, 1, 1, 2, 1};
 static const uint8_t RM[8] = {1, 1, 1, 2, 1, 2, 1, 2};       /* steps per eighth note */
@@ -44,7 +44,7 @@ static void image_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo, i, step;
     f32 fk = b->k[0], gl = b->k[1], bd = b->k[2], sh = b->k[3], age = v->age;
-    f32 pitch = v->pitch + b->bend, q = 1.6f, fe, d, det, m1, m2, dd, idx = 0.0f, sp, tgt, g0 = v->s[1], g1, dg;
+    f32 pitch = v->pitch + b->bend, q = 1.6f, fe, d, det, m1, m2, dd, idx = 0.0f, hi, sp, tgt, g0 = v->s[1], g1, dg;
     f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], po = v->ph[3], ps = v->ph[4], pt = v->ph[5], oc = v->s[0];
     f32 rate = b->bpm * (1.0f / 60.0f) * 2.0f * (f32)RM[algo], ma, mb, drive = 1.0f + sh * 3.0f, rise;
     Svf fa;
@@ -55,7 +55,12 @@ static void image_render(Voice *v, const Blk *b, f32 *out, int n)
     switch (algo) {
     case 0: fe = 2.2f + 1.5f * (1.0f - exp2fx(-age * 0.8f)); break;                                              /* IMAGE */
     case 1: fe = 1.5f + 2.5f * exp2fx(-age * 5.0f); break;                                                       /* DISCO */
-    case 2: fe = 4.0f; m1 = 3.5f; m2 = 2.0f; idx = (0.5f + sh * 2.5f) * VEL_FM(v) * (0.4f + 0.6f * exp2fx(-age * 1.2f)); break; /* SPARKLE */
+    case 2:                                                                                                      /* SPARKLE */
+        fe = 4.0f; m1 = 3.5f; m2 = 2.0f;
+        hi = sat((pitch - 66.0f) * (1.0f / 30.0f));                                                              /* the sidebands of a 3.5 ratio fold over Nyquist up high: */
+        idx = (0.5f + sh * 2.5f) * VEL_FM(v) * (0.4f + 0.6f * exp2fx(-age * 1.2f)) * (1.0f - 0.65f * hi);        /* fewer of them, */
+        drive = 1.0f + sh * 3.0f * (1.0f - 0.5f * hi);                                                           /* and less drive into the clip */
+        break;
     case 3: fe = 1.5f + 2.0f * exp2fx(-age * 6.0f); pitch -= 12.0f; q = 2.4f; m1 = 0.5f; break;                  /* BASS */
     case 4: fe = 1.5f + 3.0f * exp2fx(-age * 9.0f); m1 = 1.2599f * (1.0f + det); m2 = 1.4983f * (1.0f - det); break; /* STAB */
     case 5: fe = 3.5f; pitch += 0.2f * tsin(age * 6.0f) * sat(age * 2.0f); m1 = 2.0f * (1.0f + det); break;      /* SHOP */

@@ -21,14 +21,14 @@ typedef struct KA {
     uint8_t wave, pat;
 } KA;
 static const KA KT[8] = {
-    /* KILLING */ {0.0f, 0.9f, 500.0f, 0.5f, 0.6f, 1.0f, 0.7f, 0, 0},
-    /* TICK    */ {0.0f, 0.18f, 900.0f, 0.9f, 0.4f, 1.0f, 0.8f, 1, 1},
-    /* TOCK    */ {-12.0f, 1.4f, 400.0f, 0.6f, 0.35f, 0.5f, 0.9f, 2, 2},
-    /* WAIT    */ {0.0f, 2.5f, 350.0f, 0.3f, 0.7f, 0.5f, 0.55f, 3, 3},
-    /* LOOP    */ {0.0f, 0.5f, 600.0f, 0.4f, 0.6f, 2.0f, 0.7f, 4, 0},
-    /* ALARM   */ {0.0f, 0.5f, 1200.0f, 0.4f, 0.2f, 2.0f, 0.4f, 5, 3},
-    /* SAND    */ {0.0f, 0.5f, 2500.0f, 0.9f, 0.5f, 1.0f, 0.8f, 6, 1},
-    /* MIDNITE */ {-12.0f, 3.0f, 500.0f, 0.5f, 0.5f, 0.5f, 0.8f, 7, 2},
+    /* KILLING */ {0.0f, 0.9f, 500.0f, 0.5f, 0.6f, 1.0f, 0.35f, 0, 0},
+    /* TICK    */ {0.0f, 0.18f, 900.0f, 0.9f, 0.4f, 1.0f, 0.79f, 1, 1},
+    /* TOCK    */ {-12.0f, 1.4f, 400.0f, 0.6f, 0.35f, 0.5f, 0.39f, 2, 2},
+    /* WAIT    */ {0.0f, 2.5f, 350.0f, 0.3f, 0.7f, 0.5f, 0.65f, 3, 3},
+    /* LOOP    */ {0.0f, 0.5f, 600.0f, 0.4f, 0.6f, 2.0f, 1.12f, 4, 0},
+    /* ALARM   */ {0.0f, 0.5f, 1200.0f, 0.4f, 0.2f, 2.0f, 0.7f, 5, 3},
+    /* SAND    */ {0.0f, 0.5f, 2500.0f, 0.9f, 0.5f, 1.0f, 1.65f, 6, 1},
+    /* MIDNITE */ {-12.0f, 3.0f, 500.0f, 0.5f, 0.5f, 0.5f, 0.42f, 7, 2},   /* lv: leveled to within 2.5 dB on a C4 at velocity 100 */
 };
 static const int8_t ARP[4][4] = {{0, 7, 12, 16}, {0, 12, 7, 19}, {0, 3, 7, 10}, {0, 5, 12, 17}};
 
@@ -56,6 +56,7 @@ static void killing_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 pe = exp2fx(-v->age * 1.4427f / dec), pe1 = exp2fx(-(v->age + (f32)n * isr) * 1.4427f / dec), dpe = (pe1 - pe) / (f32)n;
     f32 du = a->rt * b->bpm * (1.0f / 60.0f) * isr, u = v->s[3], step = v->s[4];
     f32 tk = v->s[2], ge = v->s[5], g = v->s[6], lpn = v->s[7], d = v->s[8], dg = v->s[9];
+    f32 ga = v->s[10], gm = v->s[11], ka = onepole_k(0.001f, b->sr);     /* the glass and the re-pluck, ramped in over a millisecond: no step at every beat */
     f32 pa = v->ph[0], pb = v->ph[1], pg = v->ph[2], pm = v->ph[3], pt = v->ph[4], pe0 = pe;
     f32 tkl = a->tk * tkn * 1.1f, gla = a->gl * (0.15f + 0.85f * gl), gi = 0.3f + 2.2f * gl;
     f32 tkd = 1.0f - onepole_k(0.012f, b->sr), gek = 1.0f - onepole_k(0.25f * exp2fx((dk - 0.5f) * 1.5f), b->sr);
@@ -82,16 +83,18 @@ static void killing_render(Voice *v, const Blk *b, f32 *out, int n)
         case 1: x = pulse_bl(pa, d, 0.15f); break;
         case 2: x = tsin(pa) + 0.35f * tsin(pa * 2.0f); break;
         case 3: x = 0.5f * (saw_bl(pa, d) + saw_bl(pb, d * 1.006f)); pb += d * 1.006f; break;
-        case 4: x = saw_bl(pa, d) * g; g *= gk; break;
-        case 5: x = pulse_bl(pa, d, 0.5f) * g; g *= gk; break;
+        case 4: x = saw_bl(pa, d) * gm; g *= gk; break;
+        case 5: x = pulse_bl(pa, d, 0.5f) * gm; g *= gk; break;
         case 6: x = nz * 0.8f; break;
         default: x = tsin(pa + (0.3f + 1.5f * pe) * tsin(pb)); pb += d * 3.5f; break;
         }
+        ga += (ge - ga) * ka;
+        gm += (g - gm) * ka;
         SVF_TICK(f, &v->s[0], x, lo, bp);
         lpn += 0.25f * (nz - lpn);
         hp = nz - lpn;
         ck = tk * (hp * 0.6f + 0.5f * tsin(pt)) * tkl;
-        gs = tsin(pg + gi * ge * tsin(pm)) * ge * gla;
+        gs = tsin(pg + gi * ga * tsin(pm)) * ga * gla;
         out[i] = (lo * pe + ck + gs * 0.5f) * a->lv;
         tk *= tkd; ge *= gek; pe += dpe;
         pa += d; pa -= (f32)ifloor(pa);
@@ -101,7 +104,11 @@ static void killing_render(Voice *v, const Blk *b, f32 *out, int n)
         pt += tf; pt -= (f32)ifloor(pt);
     }
     v->ph[0] = pa; v->ph[1] = pb; v->ph[2] = pg; v->ph[3] = pm; v->ph[4] = pt;
+    if (tk < 1e-15f) tk = 0.0f;                  /* nothing left to drift into a denormal */
+    if (ge < 1e-15f) ge = 0.0f;
+    if (g < 1e-15f) g = 0.0f;
     v->s[2] = tk; v->s[3] = u; v->s[4] = step; v->s[5] = ge; v->s[6] = g; v->s[7] = lpn; v->s[8] = d; v->s[9] = dg;
+    v->s[10] = ga; v->s[11] = gm;
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */

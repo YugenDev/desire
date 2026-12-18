@@ -16,7 +16,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[NALGO] = {0.62f, 0.52f, 0.75f, 0.38f, 0.5f, 0.62f, 0.42f, 0.42f, 0.0f};
+static const f32 LEVEL[NALGO] = {0.53f, 0.43f, 0.56f, 0.51f, 0.63f, 0.55f, 0.49f, 0.47f, 0.0f};      /* leveled to within 2 dB on a C4 at velocity 100 */
 static const f32 FLOOR[NALGO] = {0.35f, 0.4f, 0.0f, 0.5f, 0.2f, 0.3f, 0.5f, 0.8f};       /* what the pluck leaves between steps */
 static const f32 RATE[NALGO] = {1.0f, 1.0f, 1.0f, 2.0f, 0.5f, 1.0f, 1.0f, 0.5f};         /* steps against the sixteenths */
 static const int8_t PAT[NALGO][8] = {                                                     /* semitones above the note, per step */
@@ -50,6 +50,7 @@ static void tunnel_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 open = 1.0f - exp2fx(-age * (0.5f + 2.0f * sw)), q = 0.8f + 3.2f * fo, drive = 1.0f + 3.5f * gl;
     f32 det = (1.0f - 0.85f * fo) * 0.012f, nrm = LEVEL[algo], sub = 0.1f + 0.45f * gl;
     f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], ps = v->ph[3], pu = v->ph[4], px = v->ph[5];
+    f32 pg = v->s[6], jh = v->s[7], pgk = onepole_k(0.001f, b->sr);       /* the pluck's gate, ramped over a millisecond; IRIS's sync jump */
     f32 base = v->pitch + b->bend, d, d1, d2, ds, x, lo, bp, fc, y;
     Svf f;
 
@@ -78,16 +79,21 @@ static void tunnel_render(Voice *v, const Blk *b, f32 *out, int n)
         case 3: x = (saw_bl(pa, d) + saw_bl(pb, d1) + saw_bl(pc, d2)) * 0.4f; break;
         case 4: x = tsin(pa + (0.4f + 1.6f * pk) * (0.5f + sw) * tsin(pb)) * 0.9f; break;
         case 5: x = tsin(pa + (0.3f + 2.0f * sw) * pk * tsin(pb)) * 0.6f + 0.4f * saw_bl(pc, d); break;
-        case 6: x = saw_bl(pu, d * (1.5f + 3.0f * open)) * 0.8f + 0.2f * saw_bl(pa, d); break;
+        case 6: {                                /* the sync reset is a step too: band-limit it with the master's blep */
+            f32 jc = pa > 1.0f - d ? -pu * blep(pa, d) : pa < d ? jh * blep(pa, d) : 0.0f;
+            x = (saw_bl(pu, minf(d * (1.5f + 3.0f * open), 0.45f)) + jc) * 0.8f + 0.2f * saw_bl(pa, d);
+            break;
+        }
         default: x = (saw_bl(pa, d) + saw_bl(pb, d1) + saw_bl(pc, d2)) * 0.33f + 0.25f * tsin(pu); break;
         }
         x = softclip(x * drive);
         SVF_TICK(f, &v->s[0], x, lo, bp);
-        y = lo * (fl + (1.0f - fl) * pk);
+        pg += (pk - pg) * pgk;
+        y = lo * (fl + (1.0f - fl) * pg);
         out[i] = (y * (1.0f / (0.5f + 0.5f * drive)) + sub * tsin(px)) * nrm * (1.0f + 0.4f * sw * open);
         pk *= dk;
         ps += rate;
-        pa += d; if (pa >= 1.0f) { pa -= 1.0f; if (algo == 6) pu = 0.0f; }
+        pa += d; if (pa >= 1.0f) { pa -= 1.0f; if (algo == 6) { jh = -pu; pu = 0.0f; } }
         pb += algo == 4 ? d * 2.0f : algo == 5 ? d * 2.0f : d1; if (pb >= 1.0f) pb -= 1.0f;
         pc += algo == 5 ? d : d2; if (pc >= 1.0f) pc -= 1.0f;
         pu += algo == 6 ? d * (1.5f + 3.0f * open) : d * 2.0f; if (pu >= 1.0f) pu -= 1.0f;
@@ -96,6 +102,8 @@ static void tunnel_render(Voice *v, const Blk *b, f32 *out, int n)
     v->ph[0] = pa; v->ph[1] = pb; v->ph[2] = pc; v->ph[3] = ps; v->ph[4] = pu; v->ph[5] = px;
     v->s[4] = (f32)st_i;
     v->s[5] = pk;
+    v->s[6] = pg;
+    v->s[7] = jh;
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
