@@ -56,7 +56,7 @@ static void fly_render(Voice *v, const Blk *b, f32 *out, int n)
     const FA *a = &TA[b->algo];
     f32 air = b->k[0], tri = b->k[1] * a->tri, gl = b->k[2], sky = b->k[3], age = v->age;
     f32 vib = a->vib * (0.2f + sky) * sat(age * 2.0f - 0.4f) * tsin(v->ph[3]);
-    f32 p = v->pitch + b->bend + vib - a->scoop * gl * gl * 7.0f * exp2fx(-age * (12.0f - 7.0f * gl));
+    f32 p = v->pitch + b->bend + vib - a->scoop * gl * gl * (1.0f + 0.5f * (1.0f - gl)) * 7.0f * exp2fx(-age * (12.0f - 7.0f * gl));
     f32 f = minf(mtof(p) * b->isr, 0.45f), d1, d2, fc, c, s0 = v->s[0], s1 = v->s[1], nl = v->s[2], amp = 1.0f, shim, br, gs = 0.0f, gp = 0.0f;
     int i;
     Str ks;

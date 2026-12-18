@@ -31,11 +31,11 @@ static const Drum DRUMS[NDRUM] = {
     {110.0f, 0.3f, 0.020f, 0.10f, 0.2f, 0.20f, 1200, 0.10f, 1.0f, 0},   /* dark hit */
     {90.0f, 0.9f, 0.050f, 0.28f, 1.0f, 0.05f, 800, 0.03f, 0.0f, 0},     /* low tom */
     {135.0f, 0.8f, 0.045f, 0.22f, 1.0f, 0.05f, 1100, 0.03f, 0.0f, 0},   /* mid tom */
-    {1568.0f, 0.0f, 0.010f, 0.03f, 0.0f, 0.80f, 11000, 0.035f, 0.0f, 2},/* hat */
+    {1568.0f, 0.0f, 0.010f, 0.03f, 0.0f, 0.80f, 6500, 0.035f, 0.0f, 2},/* hat */
     {200.0f, 0.7f, 0.040f, 0.18f, 1.0f, 0.05f, 1500, 0.03f, 0.0f, 0},   /* high tom */
-    {2300.0f, 0.0f, 0.010f, 0.09f, 0.35f, 0.60f, 8500, 0.09f, 0.0f, 2}, /* metal hat */
+    {2300.0f, 0.0f, 0.010f, 0.09f, 0.35f, 0.60f, 5500, 0.09f, 0.0f, 2}, /* metal hat */
     {147.0f, 0.2f, 0.020f, 0.12f, 0.1f, 0.10f, 2000, 0.05f, 1.2f, 0},   /* stab */
-    {1760.0f, 0.0f, 0.010f, 0.20f, 0.0f, 0.80f, 11000, 0.30f, 0.0f, 2}, /* open hat */
+    {1760.0f, 0.0f, 0.010f, 0.20f, 0.0f, 0.80f, 6500, 0.30f, 0.0f, 2}, /* open hat */
     {40.0f, 1.2f, 0.060f, 0.90f, 0.6f, 0.50f, 7000, 0.80f, 0.5f, 2},    /* dread boom */
 };
 
@@ -55,6 +55,9 @@ static const Kit KITS[NALGO] = {
     {1.0f, 0.9f, 1.2f, 0.6f, 2.2f, 3.5f, 1.0f, 0.0f, 1.3f, 0},     /* EYE: bell-like */
     {0.9f, 1.2f, 1.1f, 0.9f, 1.0f, 2.0f, 0.9f, 0.2f, 3.0f, 2},     /* TREMBLE: wavering */
 };
+
+/* each algorithm's output level: the twelve hits' loudness over their first 0.4 s, evened out to within a dB or so */
+static const f32 LVL[NALGO] = {1.0f, 1.06f, 1.04f, 0.80f, 1.08f, 1.45f, 1.08f, 0.70f};
 
 static struct { int algo; f32 tune, tense, dark, bounce, snap, gap; } K;
 
@@ -78,7 +81,10 @@ static void fear_note(Voice *v, const Blk *b)
     v->s[4] = v->s[5] = v->s[7] = v->s[9] = 1.0f;    /* tone, noise, pitch drop, synth */
     v->s[2] = 1.0f;                                  /* the click */
     v->s[0] = v->s[1] = v->s[3] = 0.0f;
-    v->s[6] = maxf(0.0f, K.bounce - 0.3f) * 1.1f;    /* how loud it comes back the next time */
+    {                                                /* how loud it comes back the next time: nothing up to 30, then a first soft echo that grows evenly */
+        f32 u = maxf(0.0f, K.bounce - 0.3f) * (1.0f / 0.7f);
+        v->s[6] = u > 0.0f ? 0.05f + 0.7f * u * (0.4f + 0.6f * u) : 0.0f;
+    }
     v->s[10] = 0.0f;
     for (i = 0; i < 6; i++) v->ph[i] = 0.0f;
     v->u[1] = 0;
@@ -102,8 +108,9 @@ static void fear_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 ksy = 1.0f - onepole_k(d->tdec * dec * 2.5f + 0.05f, b->sr);
     f32 at = v->s[4], an = v->s[5], back = v->s[6], sw = v->s[7], se = v->s[9], cl = v->s[2], lp = v->s[3], lph = v->s[10];
     f32 ph = v->ph[0], ph2 = v->ph[1], fmi = k->fm * (0.5f + K.tense), nlev = d->nlev * k->noise, sy = d->syn * k->syn;
-    f32 fc = 16000.0f * exp2fx(-K.dark * 5.5f), ka = onepole_k(0.159f / fc, b->sr), f = 0.0f;
-    f32 click = K.snap * 0.8f, gate = k->gate * b->sr;
+    f32 fc = 16000.0f * exp2fx(-K.dark * (type == HAT || type == MHAT || type == OHAT ? 2.2f : 5.5f)), ka = onepole_k(0.159f / fc, b->sr), f = 0.0f;
+    f32 click = K.snap * 0.8f * (1.0f + 1.5f * K.snap), gate = k->gate * b->sr;
+    f32 lvl = LVL[K.algo], drv = k->drive * (0.85f + 1.2f * K.snap);
     int gated = (type == SNARE || type == HIT) && gate > 0.0f;
     svf_set(&fn, minf(d->nfc * exp2fx(semis * (1.0f / 24.0f)), 14000.0f), 0.9f, b->isr);
     svf_set(&fs, 150.0f + (600.0f + 5000.0f * K.tense) * se, 1.5f, b->isr);
@@ -111,7 +118,9 @@ static void fear_render(Voice *v, const Blk *b, f32 *out, int n)
     for (i = 0; i < n; i++) {
         f32 x = 0.0f, nz, lo, bp, nf;
         if (back > 0.04f && v->u[1] >= v->q[0]) {        /* BOUNCE: it lands again, sooner and softer */
-            at = an = se = back;
+            at += back;                                  /* (struck again on top of what is left, never cut down to it) */
+            an += back;
+            se += back;
             sw = 0.5f;
             back *= 0.62f;
             v->q[1] = (v->q[1] * 3u) >> 2;
@@ -156,9 +165,9 @@ static void fear_render(Voice *v, const Blk *b, f32 *out, int n)
         cl *= kc;
         v->u[1]++;
         if (k->am == 1) x *= 0.55f + 0.45f * tsin(lph * 0.5f);
-        x = softclip(x * k->drive);
+        x = softclip(x * drv);
         lp += ka * (x - lp);
-        out[i] = lp;
+        out[i] = lp * lvl;
     }
     v->s[2] = cl; v->s[3] = lp; v->s[4] = at; v->s[5] = an; v->s[6] = back; v->s[7] = sw; v->s[9] = se; v->s[10] = lph;
     v->ph[0] = ph; v->ph[1] = ph2;

@@ -39,7 +39,7 @@
 
 /* ---- sound ------------------------------------------------------------------------------ */
 /*                       CHANGE  CLIMAX  HALFLIF GOFORIT RUNNER  GLOOM   ONANDON ENDBEGN */
-static const f32 LV[8] = {0.58f, 1.80f, 0.82f, 0.64f, 0.65f, 0.41f, 1.15f, 0.65f};   /* level */
+static const f32 LV[8] = {0.58f, 1.80f, 0.82f, 0.64f, 0.73f, 0.41f, 1.53f, 0.65f};   /* level */
 static const f32 DR[8] = {1.8f, 1.0f, 1.0f, 1.2f, 0.9f, 2.0f, 0.9f, 1.4f};           /* drive */
 static const f32 CT[8] = {5.6f, 5.4f, 6.2f, 5.6f, 6.0f, 4.6f, 5.2f, 5.8f};           /* cutoff, octaves over 20 Hz */
 static const f32 FE[8] = {1.4f, 0.0f, -1.6f, 1.2f, 0.0f, 2.0f, 0.0f, 1.2f};          /* filter envelope, octaves */
