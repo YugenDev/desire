@@ -74,6 +74,10 @@ const PageDef pages[NPAGE] = {
     /* 0.4.0: FX for every instrument at once, a cap on the volume, the panel keys' velocity, a transpose */
     {"PLAY", {{"FX", PK_ENUM, 1, 0, 0, O_FXALL}, {"MAX VOL", PK_ENUM, 8, 0, 0, O_MAXVOL},
               {"KEY VEL", PK_ENUM, 6, 0, 0, O_KEYVEL}, {"TRANSP", PK_INT, 24, 0, -TRANS_MID, 0}}},
+    /* desire: FX pressed again on the FX page: four more effects, all off until turned up (FX2 is last, so the
+     * pages before it keep their numbers) */
+    {"FX2", {{"DRIVE", PK_PCT, 100, 0, 0, 0}, {"CHORUS", PK_PCT, 100, 0, 0, 0},
+             {"PHASER", PK_PCT, 100, 0, 0, 0}, {"CRUSH", PK_PCT, 100, 0, 0, 0}}},
 };
 static const ParamDef P_GRID = {"GRID", PK_ENUM, 2, 0, 0, O_GRID};
 
@@ -95,6 +99,7 @@ uint8_t *page_value(int pg, int i)
     case PG_LFO: return &ip->lfo[i];
     case PG_ENV: return &ip->env[i];
     case PG_FX: return &ip->fx[i];
+    case PG_FX2: return &st.fx2[st.inst][i];
     case PG_KEYS: return &st.keys[i];
     case PG_GLO: return &st.glo[i];
     case PG_SEQ: return &st.seq[i == 3 && st.seq[0] == SEQ_STEP ? 4 : i];
@@ -749,7 +754,7 @@ SMALL void h1_button(int btn, int down)
         }
     }
     switch (btn) {
-    case H1_BTN_FX: open_page(PG_FX); break;
+    case H1_BTN_FX: open_page(page == PG_FX || page == PG_FX2 ? PG_FX2 : PG_FX); break;   /* FX on FX: FX2; FX on FX2: home */
     case H1_BTN_SEL: open_page(PG_KEYS); break;
     case H1_BTN_ENV: open_page(PG_ENV); break;
     case H1_BTN_LFO: open_page(PG_LFO); break;
@@ -866,6 +871,8 @@ static APART void holds(void)
         int alg = st.ip[st.inst].algo, i;
         btn_fired[H1_BTN_SAVE] = 2;
         st.ip[st.inst] = insts[st.inst]->def;
+        for (i = 0; i < 4; i++)
+            st.fx2[st.inst][i] = 0;
         knobs_default(st.inst, -1);
         vis.algo_prev = alg;
         vis.algo = st.ip[st.inst].algo;
@@ -876,10 +883,12 @@ static APART void holds(void)
         mark_dirty();
     }
     if ((btn_held & (1u << H1_BTN_SAVE)) && btn_fired[H1_BTN_SAVE] == 2 && now - btn_ms[H1_BTN_SAVE] > HOLD_RESET_ALL) {
-        int i;                                   /* still held: everything, as it was the first time it was switched on */
+        int i, j;                                /* still held: everything, as it was the first time it was switched on */
         btn_fired[H1_BTN_SAVE] = 3;
         for (i = 0; i < NINST; i++) {
             st.ip[i] = insts[i]->def;
+            for (j = 0; j < 4; j++)
+                st.fx2[i][j] = 0;
             knobs_default(i, -1);
         }
         st.keys[0] = st.keys[1] = st.keys[2] = st.keys[3] = 0;
@@ -958,7 +967,10 @@ static APART void fx_all(void)
     int k, j;
     for (k = 0; k < NINST; k++)
         for (j = 0; j < 4; j++)
+        {
             st.ip[k].fx[j] = st.ip[st.inst].fx[j];
+            st.fx2[k][j] = st.fx2[st.inst][j];
+        }
 }
 
 static APART void set_param(int i, int v)
@@ -978,7 +990,7 @@ static APART void set_param(int i, int v)
     *q = (uint8_t)v;
     if (page == PG_KEYS && i == 3 && v != 1)
         eng_post(EV_UNLATCH, 0);
-    if (page == PG_FX && opt[OPT_FX])            /* FX ALL: every instrument's FX the same, so a change of */
+    if ((page == PG_FX || page == PG_FX2) && opt[OPT_FX])          /* FX ALL: every instrument's FX the same, so a change of */
         fx_all();                                /* instrument (or a layer of another) keeps the sound's FX */
     if (page == PG_MIDI || page == PG_SETUP || page == PG_PLAY) {
         opt_pack();
@@ -1457,6 +1469,9 @@ static void draw_page(void)
     int i, j;
     f32 intro = ease_out(page_t / 0.22f);
     g_text(12.0f, 14.0f, pd->title, 22.0f, 3.0f, 1.0f, 0);
+    if (page == PG_FX || page == PG_FX2) {       /* FX goes on to a second page, and from it home */
+        g_text(13.0f, 43.0f, page == PG_FX ? "FX AGAIN: MORE FX" : "FX AGAIN: HOME", 8.0f, 1.0f, 0.5f * intro, 0);
+    }
     if (page == PG_GLO) {                        /* what holding this page's button does */
         put_s(put_s(buf, "HOLD GLO: "), O_CLICK[st.seq[5] < 3 ? st.seq[5] : 0]);
         g_text(13.0f, 43.0f, buf, 8.0f, 1.0f, 0.5f * intro, 0);
@@ -1492,7 +1507,7 @@ static void draw_page(void)
         g_mode(G_MAX);
     }
     for (i = 1; i < PG_BUTTONS; i++)             /* the panel's two rows of six: a square where a button has a page */
-        rsquare(165.0f + (f32)PAGE_AT[i][0] * 11.0f, 12.0f + (f32)PAGE_AT[i][1] * 11.0f, 8.0f, i == page ? 1.0f : 0.3f);
+        rsquare(165.0f + (f32)PAGE_AT[i][0] * 11.0f, 12.0f + (f32)PAGE_AT[i][1] * 11.0f, 8.0f, i == (page == PG_FX2 ? PG_FX : page) ? 1.0f : 0.3f);
     for (i = 0; i < 4; i++) {
         const ParamDef *p = page_param(page, i);
         f32 cx = 30.0f + (f32)i * 60.0f;
@@ -1800,7 +1815,9 @@ uint32_t h1_button_leds(void)
     static const int8_t PAGE_BTN[PG_BUTTONS] = {H1_BTN_HOME, H1_BTN_FX, H1_BTN_SEL, H1_BTN_ENV, H1_BTN_LFO, H1_BTN_GLO, H1_BTN_ARP, H1_BTN_SEQ};
     uint32_t m = 0;
     int s = seq.mode == SEQ_LOOP ? seq.loop_state : LOOP_EMPTY, blink = fractf(tsec * 2.5f) < 0.5f;
-    if (page != PG_HOME && page < PG_BUTTONS)
+    if (page == PG_FX2)                          /* (the FX button, as FX2 opens from it) */
+        m |= 1u << H1_BTN_FX;
+    else if (page != PG_HOME && page < PG_BUTTONS)
         m |= 1u << PAGE_BTN[page];
     if (st.ip[st.inst].arp[0] && (page == PG_ARP || vis.beat < 0.25f))
         m |= 1u << H1_BTN_ARP;

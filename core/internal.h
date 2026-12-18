@@ -75,10 +75,11 @@ typedef struct InstParams {
 #define IP_CUT 0
 
 #define H1_MAGIC 0x31483148u     /* "H1H1" */
-#define H1_VERSION 9u
+#define H1_VERSION 10u
 /* Version 9 has room for NSLOT instruments of NALGO algorithms, and says in ninst how many it was saved
  * with: the slots from there on are taken as new when it is loaded, so instruments can be added without a
- * new version. Versions 4, 5, 6 and 8 are of fourteen instruments of eight algorithms (H1Old, below: only
+ * new version. Version 10 is version 9 with fx2 (the FX2 page) after it: a version 9 state is the same
+ * bytes without it. Versions 4, 5, 6 and 8 are of fourteen instruments of eight algorithms (H1Old, below: only
  * its offsets are used), their parts packed in bits (PART_V8); 7 was never released. Version 8 is H1Old
  * and no more. Version 6 is it up to the steps' velocities: those, the steps' layers and the layers came
  * with version 8. Versions 4 and 5 are the same up to steps: there a step held four notes, not eight
@@ -92,6 +93,7 @@ typedef struct InstParams {
 #define H1_VERSION_5_SIZE ((offsetof(H1Old, steps) + NSTEP * H1_OLD_SNOTE * 2u + 3u) & ~3u)
 #define H1_VERSION_6_SIZE ((offsetof(H1Old, step_vel) + 3u) & ~3u)
 #define H1_VERSION_8_SIZE sizeof(H1Old)
+#define H1_VERSION_9_SIZE 3656u  /* (what version 9 saved: a version 10 state up to fx2) */
 
 /* A recorded layer: what was played in one take on one part (an instrument and its algorithm), and that
  * part's settings as they stood when the take ended: its four knobs, ENV and LFO. While the take is
@@ -156,6 +158,7 @@ typedef struct H1State {
     uint8_t step_vel[NSTEP][NSNOTE];    /* each step note's velocity, 0 = 127 (version 8) */
     uint8_t step_lay[NSTEP][NSNOTE];    /* each step note's layer, 0 = none (it follows its part as it is now) */
     Layer layer[NLAYER];
+    uint8_t fx2[NSLOT][4];       /* FX2 page, 0..100 each: drive, chorus, phaser, crush (version 10; a version 9 state has none: all off) */
 } H1State;
 
 /* the four home knobs of an instrument's algorithm, and of the algorithm it is on */
@@ -252,8 +255,8 @@ extern const InstDef *const insts[NINST];
 static inline int part_ok(uint32_t p) { return PART_SOME(p) && PART_ALGO(p) < NALGOS(PART_INST(p)); }
 
 /* ---- settings pages ------------------------------------------------------------------- */
-enum { PG_HOME, PG_FX, PG_KEYS, PG_ENV, PG_LFO, PG_GLO, PG_ARP, PG_SEQ, PG_MIDI, PG_SETUP, PG_PLAY, NPAGE };
-#define PG_BUTTONS PG_MIDI       /* the pages from here on have no button: SELECT goes on to them from SEQ */
+enum { PG_HOME, PG_FX, PG_KEYS, PG_ENV, PG_LFO, PG_GLO, PG_ARP, PG_SEQ, PG_MIDI, PG_SETUP, PG_PLAY, PG_FX2, NPAGE };
+#define PG_BUTTONS PG_MIDI       /* the pages from here on have no button: SELECT goes on to them from SEQ (FX2: FX pressed on the FX page) */
 
 /* The MIDI and SETUP pages' settings (0.3.1): each 0 as it was before them. Saved packed in H1State.rsv, so
  * the state stays version 9 and a 0.3.0 reads it (and leaves them off). */

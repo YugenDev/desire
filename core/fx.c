@@ -1,6 +1,7 @@
 /* h1 - the shared effects: TONE (one knob, low-pass below the middle and high-pass above),
  * ECHO (tempo-synced ping-pong, run at half rate so 1.5 s fits in 64 KB) and SPACE (a small
- * comb/all-pass reverb). The four knobs of the FX page are all there is. */
+ * comb/all-pass reverb): the four knobs of the FX page. The FX2 page adds DRIVE, CRUSH, PHASER and CHORUS,
+ * each 0..100 and, at 0, not run at all (no work, the signal untouched). */
 #include "internal.h"
 #include "dsp.h"
 
@@ -57,11 +58,202 @@ static inline f32 echo_read(f32 delay)
     return (a + (b - a) * fr) * (1.0f / 32768.0f);
 }
 
-void fx_block(f32 *l, f32 *r, const InstParams *ip, f32 bpm)
+
+/* ---- FX2: DRIVE, CRUSH, PHASER, CHORUS ------------------------------------------------------
+ * Every amount is smoothed once per control block (so a knob never steps) and what it drives is
+ * ramped linearly across the block. At 0 the smoothed amount is snapped to exactly 0 and the effect
+ * is not run: the signal goes through untouched and nothing costs. */
+#define CH_N 1024u                               /* the chorus delay lines: 23 ms each at 44.1 kHz, 4 KB in all */
+static int16_t ch_buf[2][CH_N] H1_POOL;
+static uint32_t ch_w;
+static f32 ch_ph, ch_d0[2], ch_wm, ch_fb;
+static f32 ph_ph, ph_a0[2], ph_z[2][4], ph_y[2], ph_wm;
+static f32 dr_g, dr_c, dr_m;
+static f32 cr_ph, cr_hold[2], cr_pre[2], cr_post[2], cr_wm;
+static f32 s_amt[4];                             /* the smoothed amounts, 0..1: drive, chorus, phaser, crush */
+static uint8_t s_on[4];                          /* and whether each ran in the block before */
+
+static inline f32 fx2_smooth(int k, f32 target)
+{
+    f32 *s = &s_amt[k];
+    *s += (target - *s) * 0.08f;
+    if (target <= 0.0f && *s < 0.001f)
+        *s = 0.0f;
+    return *s;
+}
+
+/* DRIVE: tanh-like saturation (a rational, flat past +-3), with the gain made up for: the output is
+ * scaled so a signal around 0.4 comes out as loud as it went in, so more drive is more harmonics and
+ * sustain, not just more level. The wet comes in over the first fifth of the knob. */
+static inline f32 drive_shape(f32 v)
+{
+    f32 t = v > 3.0f ? 3.0f : v < -3.0f ? -3.0f : v, t2 = t * t;
+    return t * (27.0f + t2) / (27.0f + 9.0f * t2);
+}
+
+static void fx_drive(f32 *l, f32 *r, f32 s, int fresh)
+{
+    f32 g1 = 1.0f + 11.0f * s * s, c1 = 0.4f / drive_shape(0.4f * g1), m1 = s * 5.0f > 1.0f ? 1.0f : s * 5.0f;
+    f32 dg, dc, dm;
+    int n;
+    if (fresh) {
+        dr_g = 1.0f; dr_c = 1.0f; dr_m = 0.0f;
+    }
+    dg = (g1 - dr_g) * (1.0f / CTRL);
+    dc = (c1 - dr_c) * (1.0f / CTRL);
+    dm = (m1 - dr_m) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        f32 a = l[n], b = r[n];
+        dr_g += dg; dr_c += dc; dr_m += dm;
+        l[n] = a + (drive_shape(a * dr_g) * dr_c - a) * dr_m;
+        r[n] = b + (drive_shape(b * dr_g) * dr_c - b) * dr_m;
+    }
+}
+
+/* CRUSH: sample-rate reduction (a hold of 1 to 16 samples) and bit reduction (about 11 bits down to 3.5),
+ * the input low-passed below the new Nyquist before the hold, so the fold-back is what a cheap sampler
+ * makes of it and not harsh hash, and the stairs smoothed once more after it. */
+static void fx_crush(f32 *l, f32 *r, f32 s, int fresh)
+{
+    f32 hold = 1.0f + 15.0f * s * s, inv = 1.0f / hold;
+    f32 q = exp2fx(10.0f - 7.5f * s), iq = 1.0f / q;
+    f32 kp = 1.0f - exp2fx(-H1_TAU * 0.45f * inv * 1.442695f), ko = 1.0f - exp2fx(-H1_TAU * 0.9f * inv * 1.442695f);
+    f32 m1 = s * 5.0f > 1.0f ? 1.0f : s * 5.0f, dm;
+    int n;
+    if (fresh)
+        cr_wm = 0.0f;
+    dm = (m1 - cr_wm) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        f32 a = l[n], b = r[n];
+        cr_pre[0] += (a - cr_pre[0]) * kp;
+        cr_pre[1] += (b - cr_pre[1]) * kp;
+        cr_ph += inv;
+        if (cr_ph >= 1.0f) {
+            cr_ph -= 1.0f;
+            cr_hold[0] = (f32)ifloor(cr_pre[0] * q + 0.5f) * iq;
+            cr_hold[1] = (f32)ifloor(cr_pre[1] * q + 0.5f) * iq;
+        }
+        cr_post[0] += (cr_hold[0] - cr_post[0]) * ko;
+        cr_post[1] += (cr_hold[1] - cr_post[1]) * ko;
+        cr_wm += dm;
+        l[n] = a + (cr_post[0] - a) * cr_wm;
+        r[n] = b + (cr_post[1] - b) * cr_wm;
+    }
+}
+
+/* PHASER: four first-order all-passes a channel, swept 250 Hz to 3 kHz by a slow LFO (the right
+ * channel a quarter turn behind), with feedback from the last stage into the first that grows with the knob. */
+static void fx_phaser(f32 *l, f32 *r, f32 s, int fresh)
+{
+    f32 *c[2] = {l, r}, a1[2], da[2], fbk = 0.7f * s, wm1 = 0.5f * (s * 4.0f > 1.0f ? 1.0f : s * 4.0f), dwm;
+    int n, k, i;
+    ph_ph += (0.15f + 0.45f * s) * (f32)CTRL / SRf;
+    ph_ph -= (f32)ifloor(ph_ph);
+    for (k = 0; k < 2; k++) {
+        f32 fc = 250.0f * exp2fx(3.6f * (0.5f + 0.5f * tsin(ph_ph + 0.25f * (f32)k)));
+        f32 w = 3.14159265f * fc / SRf;
+        a1[k] = (1.0f - w) / (1.0f + w);
+    }
+    if (fresh) {
+        for (k = 0; k < 2; k++) {
+            ph_a0[k] = a1[k];
+            ph_y[k] = 0.0f;
+            for (i = 0; i < 4; i++)
+                ph_z[k][i] = 0.0f;
+        }
+        ph_wm = 0.0f;
+    }
+    for (k = 0; k < 2; k++)
+        da[k] = (a1[k] - ph_a0[k]) * (1.0f / CTRL);
+    dwm = (wm1 - ph_wm) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        ph_wm += dwm;
+        for (k = 0; k < 2; k++) {
+            f32 in = c[k][n], x = in + ph_y[k] * fbk + 1e-18f, y;
+            ph_a0[k] += da[k];
+            for (i = 0; i < 4; i++) {
+                y = ph_a0[k] * x + ph_z[k][i];
+                ph_z[k][i] = x - ph_a0[k] * y;
+                x = y;
+            }
+            ph_y[k] = x;
+            c[k][n] = in + (x - in) * ph_wm;
+        }
+    }
+}
+
+/* CHORUS: a short modulated delay a channel (int16 line, linear read), the two LFOs a quarter turn
+ * apart. Up the knob the delay shortens (12 ms to 3 ms), the sweep slows and feedback comes in past
+ * 40: it turns from a chorus into a flanger. */
+static void fx_chorus(f32 *l, f32 *r, f32 s, int fresh)
+{
+    f32 *c[2] = {l, r}, d1[2], dd[2], centre = 12.0f - 9.0f * s * s, depth = 3.0f * (1.0f - 0.5f * s);
+    f32 fb1 = s > 0.4f ? (s - 0.4f) : 0.0f, wm1 = 0.5f * (s * 4.0f > 1.0f ? 1.0f : s * 4.0f), dwm, dfb;
+    int n, k, i;
+    ch_ph += (0.9f - 0.6f * s * s) * (f32)CTRL / SRf;
+    ch_ph -= (f32)ifloor(ch_ph);
+    for (k = 0; k < 2; k++) {
+        d1[k] = (centre + depth * tsin(ch_ph + 0.25f * (f32)k)) * 0.001f * SRf;
+        if (d1[k] > (f32)(CH_N - 4u)) d1[k] = (f32)(CH_N - 4u);
+        if (d1[k] < 2.0f) d1[k] = 2.0f;
+    }
+    if (fresh) {
+        for (k = 0; k < 2; k++) {
+            ch_d0[k] = d1[k];
+            for (i = 0; i < (int)CH_N; i++)
+                ch_buf[k][i] = 0;
+        }
+        ch_wm = 0.0f;
+        ch_fb = 0.0f;
+    }
+    for (k = 0; k < 2; k++)
+        dd[k] = (d1[k] - ch_d0[k]) * (1.0f / CTRL);
+    dwm = (wm1 - ch_wm) * (1.0f / CTRL);
+    dfb = (fb1 - ch_fb) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        ch_wm += dwm;
+        ch_fb += dfb;
+        for (k = 0; k < 2; k++) {
+            f32 in = c[k][n], d, fr, a, b, y, w;
+            int32_t di;
+            uint32_t j;
+            ch_d0[k] += dd[k];
+            d = ch_d0[k];
+            di = ifloor(d);
+            fr = 1.0f - (d - (f32)di);
+            j = ch_w - (uint32_t)di - 1u;
+            a = (f32)ch_buf[k][j & (CH_N - 1u)];
+            b = (f32)ch_buf[k][(j + 1u) & (CH_N - 1u)];
+            y = (a + (b - a) * fr) * (1.0f / 32768.0f);
+            w = (in + y * ch_fb) * 32768.0f;
+            ch_buf[k][ch_w & (CH_N - 1u)] = (int16_t)(w > 32767.0f ? 32767.0f : w < -32768.0f ? -32768.0f : w);
+            c[k][n] = in + (y - in) * ch_wm;
+        }
+        ch_w++;
+    }
+}
+
+/* One effect of the four, if its smoothed amount is above zero; remembers whether it ran so it starts clean. */
+#define FX2_RUN(k, fn, l, r) do { f32 e_ = fx2_smooth(k, (f32)f2[k] * 0.01f); \
+    if (e_ > 0.0f) { fn(l, r, e_, !s_on[k]); s_on[k] = 1; } else s_on[k] = 0; } while (0)
+
+/* The chain: DRIVE, CRUSH, TONE, PHASER, CHORUS, ECHO, SPACE. What makes harmonics or folds the
+ * spectrum back (DRIVE, CRUSH) goes first, on the dry sound, and TONE comes after so a dark TONE also
+ * tames what they made. The phase and delay modulation (PHASER, CHORUS) work on that finished tone and
+ * ahead of the time effects, so ECHO repeats and SPACE reverberates the swept sound rather than
+ * sweeping its own tail; SPACE is last, as before. fx2: four amounts 0..100 (drive, chorus, phaser,
+ * crush), or 0 for none. */
+void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm)
 {
     static const f32 DIV[8] = {0.125f, 0.25f, 1.0f / 3.0f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f};   /* in beats */
     f32 x, send, fb, tgt, wet, room, t;
     int n, c, i;
+
+    static const uint8_t no_fx2[4];
+    const uint8_t *f2 = fx2 ? fx2 : no_fx2;
+
+    FX2_RUN(0, fx_drive, l, r);
+    FX2_RUN(3, fx_crush, l, r);
 
     /* TONE */
     t = (f32)ip->fx[3] * 0.01f;
@@ -91,6 +283,9 @@ void fx_block(f32 *l, f32 *r, const InstParams *ip, f32 bpm)
     else
         for (c = 0; c < 2; c++)
             tone_s[c][0] = tone_s[c][1] = (c ? r[CTRL - 1] : l[CTRL - 1]);
+
+    FX2_RUN(2, fx_phaser, l, r);
+    FX2_RUN(1, fx_chorus, l, r);
 
     /* ECHO */
     x = (f32)ip->fx[0] * 0.01f;

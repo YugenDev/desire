@@ -79,6 +79,10 @@ ASAN_OPTIONS=detect_leaks=0 build/h1song
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/*.c tests/v040.c -o build/h1v040 -lm
 ASAN_OPTIONS=detect_leaks=0 build/h1v040
+# desire: the FX2 page (DRIVE, CHORUS, PHASER, CRUSH), its navigation and its place in the state (versions 9 and 10)
+"${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
+    core/*.c tests/fx2.c -o build/h1fx2 -lm
+ASAN_OPTIONS=detect_leaks=0 build/h1fx2
 # 0.4.0: SONG, parts made of the layers
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/*.c tests/songmode.c -o build/h1songmode -lm

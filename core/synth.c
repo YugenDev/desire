@@ -6,7 +6,7 @@
 #include "dsp.h"
 
 void fx_init(f32 sr);
-void fx_block(f32 *l, f32 *r, const InstParams *ip, f32 bpm);
+void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm);
 
 f32 sin_tab[SIN_N + 1];
 H1State st;
@@ -2177,7 +2177,7 @@ static void block(f32 *L, f32 *R)
         level_out = lv;
     }
 
-    fx_block(L, R, &st.ip[cur_i], bpm);
+    fx_block(L, R, &st.ip[cur_i], st.fx2[cur_i], bpm);
 
     if (cue_p)
         cue_block(L, R);
