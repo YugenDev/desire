@@ -37,6 +37,8 @@ static const BAlgo BA[NALGO] = {
     /* NET    */ {3.6f, 1.1f, 2.0f, 0.30f, 5.6f, 8.0f, 6.5f, 0.65f, 4200.0f, 0.7f, 0.5f, 0.9f},
 };
 
+static const f32 BLV[NALGO] = {0.76f, 1.41f, 0.48f, 1.0f, 1.83f, 1.44f, 1.08f, 0.68f};   /* each algorithm's level, to match */
+
 /* the vowels in a row: mm, ooh, oh, aah, eh, ee. F1, F2 in Hz, and how much of F2 */
 #define NVOW 6
 static const f32 BF1[NVOW] = {260.0f, 330.0f, 460.0f, 780.0f, 550.0f, 280.0f};
@@ -120,7 +122,7 @@ static void butterfly_render(Voice *v, const Blk *b, f32 *out, int n)
 
     g2 *= s2.k;
     {
-        f32 gf1 = s1.k, gg = s[6], lp = s[4];
+        f32 gf1 = s1.k, gg = s[6], lp = s[4], lvl = BLV[b->algo];
         for (i = 0; i < n; i++) {
             f32 x = 0.0f, l1, l2, bp1, bp2;
             for (j = 0; j < 5; j++) {
@@ -134,7 +136,7 @@ static void butterfly_render(Voice *v, const Blk *b, f32 *out, int n)
             SVF_TICK(s2, s + 2, lp, l2, bp2);
             (void)l1; (void)l2;
             gg += dg;
-            out[i] = gg * (bp1 * gf1 * 0.85f + bp2 * g2 * 0.85f + lp * 0.21f);
+            out[i] = lvl * gg * (bp1 * gf1 * 0.85f + bp2 * g2 * 0.85f + lp * 0.21f);
         }
         s[4] = lp;
     }

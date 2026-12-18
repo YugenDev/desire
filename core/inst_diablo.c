@@ -28,7 +28,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[8] = {0.35f, 0.67f, 0.62f, 1.4f, 0.27f, 0.29f, 0.31f, 0.32f};
+static const f32 LEVEL[8] = {0.28f, 0.95f, 0.60f, 1.73f, 0.20f, 0.33f, 0.26f, 0.34f};
 static const f32 FEN[8] = {2.0f, 0.0f, 4.0f, 0.0f, 1.5f, 5.0f, 0.5f, 1.5f};      /* filter envelope depth */
 static const f32 FDK[8] = {5.0f, 0.8f, 7.0f, 0.0f, 12.0f, 14.0f, 2.0f, 4.0f};     /* and its decay rate, 1/s */
 static const f32 QS[8] = {1.0f, 0.5f, 0.6f, 1.0f, 0.8f, 1.0f, 1.8f, 1.0f};        /* resonance scale */
@@ -68,7 +68,7 @@ static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 cut = b->k[0], rs = b->k[1], dr = b->k[2], gl = b->k[3], age = v->age, vl = (f32)v->vel * (1.0f / 127.0f);
     f32 pitch = v->pitch + b->bend, d, fc, q, ae = exp2fx(-age * 5.0f), nrm = LEVEL[algo], x, y, z, drv = 1.0f + 5.0f * dr;
     f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], pd = v->ph[3], pe = v->ph[4], aux = 0.0f, aux2, gt, hp, qn, iq;
-    f32 dsub, ratio = 1.5f + 2.5f * dr;
+    f32 dsub, ratio = 1.5f + 2.5f * dr, flo, fmi, fold;
     Svf f1, f2;
     int crush = gl > 0.02f, sl = (int)(age * 13.0f);
 
@@ -82,6 +82,15 @@ static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
     aux2 = 0.045f + 0.015f * tsin(age * 7.0f);
     fc = 90.0f * exp2fx(7.4f * cut) * (0.35f + 0.65f * mtof(pitch) * (1.0f / 261.6f)) * (0.6f + 0.7f * vl);
     fc *= 1.0f + FEN[algo] * exp2fx(-age * FDK[algo]);
+    {                                            /* with CUTOFF at the bottom the filter closed under the note and the sound went: it now */
+        f32 ic = 1.0f - cut;                     /* stays a little over the note (a whisker at the middle of the knob) */
+        flo = 0.6f * mtof(pitch) * ic * ic * ic;
+    }
+    if (algo != 1) fc += flo;
+    fmi = 0.3f + 1.5f * ae;                      /* SUPERSO's FM index in turns: its sidebands must stay under Nyquist, or they fold back off the notes */
+    fmi = minf(fmi, 1.25f * maxf(0.05f, ((0.5f / d - 1.0f) * 0.5f - 1.0f) * (1.0f / 6.2832f)));
+    fold = minf(1.0f, 0.03f / d);                /* and so does the fold's, up high */
+    fold *= fold * (0.15f + 1.1f * dr);
     q = (0.6f + 12.0f * rs * rs) * QS[algo];
     gt = fractf(age * STR[algo]) < 1.0f - 0.8f * gl ? 1.0f : 0.0f;
     hp = 1.0f + 14.0f * gl * gl * CRW[algo];
@@ -91,7 +100,7 @@ static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
     switch (algo) {
     case 0: svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr); aux = 0.1f * ae; break;
     case 1:
-        fc *= 0.25f + 0.75f * (1.0f - exp2fx(-age * 1.6f));
+        fc = fc * (0.25f + 0.75f * (1.0f - exp2fx(-age * 1.6f))) + flo;
         svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr);
         break;
     case 3: {
@@ -122,8 +131,8 @@ static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
             x = l2;
             break;
         case 2:                                  /* Make Noise: sine FM, a wavefolder, then the low-pass gate */
-            x = tsin(pa + (0.3f + 1.5f * ae) * tsin(pb));
-            x = tsin(x * (0.15f + 1.1f * dr)) * (0.3f + 0.7f * ae);
+            x = tsin(pa + fmi * tsin(pb));
+            x = tsin(x * fold) * (0.3f + 0.7f * ae);
             SVF_TICK(f1, v->s, x, l1, b1);
             x = l1;
             break;

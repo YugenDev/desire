@@ -40,21 +40,21 @@ typedef struct EAlgo {
 
 static const EAlgo TA[NALGO] = {
     /* EARRING */ {0, 1, 2, 0.6f, 0.6f, 0.3f, 0.02f, 0.5f, 0.30f, 0.0f, 1800, 0.7f, 0.2f, 0.6f, 1.2f, 0.6f, 0, 0.6f,
-                   0, 0, 0, 1.0f, 1.40f, {0, 0, 0}},
+                   0, 0, 0, 1.0f, 1.30f, {0, 0, 0}},
     /* ROOMMAT */ {0, 1, 0, 0.4f, 0.3f, 0.8f, 0.0f, 0.3f, 0.10f, 0.0f, 700, 0.3f, 0.15f, 1.5f, 0.25f, 0.15f, 0, 0.5f,
-                   0, 0, 0, 1.1f, 1.17f, {0, 0, 0}},
+                   0, 0, 0, 1.1f, 0.54f, {0, 0, 0}},
     /* THAI    */ {0, 1, 1, 0.9f, 0.2f, 0.2f, 0.0f, 0.5f, 0.15f, 0.1f, 1100, 0.8f, 0.1f, 2.2f, 0.35f, 0.5f, 250, 5.0f,
-                   0, 0, 0, 1.3f, 1.84f, {0, 0, 0}},
+                   0, 0, 0, 1.3f, 1.41f, {0, 0, 0}},
     /* LADY    */ {0, 1, 0, 0.1f, 1.0f, 0.25f, 0.0f, 0.5f, 0.40f, 0.25f, 3000, 0.9f, 0.25f, 0.5f, 0.5f, 0.7f, 0, 5.5f,
-                   0, 0, 0, 1.0f, 0.68f, {0, 0, 0}},
+                   0, 0, 0, 1.0f, 0.61f, {0, 0, 0}},
     /* ARTHOUS */ {0, 3, 2, 0.6f, 0.5f, 0.3f, 0.0f, 0.5f, 0.25f, 0.0f, 1500, 0.8f, 0.2f, 0.8f, 1.5f, 0.5f, 0, 0.7f,
-                   0, 0, 0, 1.0f, 2.7f, {0, 7, 16}},
+                   0, 0, 0, 1.0f, 3.10f, {0, 7, 16}},
     /* SWEET   */ {1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4500, 0, 0.1f, 0, 0, 0, 0, 5.2f,
-                   0.55f, 1.6f, 0.15f, 1.0f, 1.44f, {0, 0, 0}},
+                   0.55f, 1.6f, 0.15f, 1.0f, 1.81f, {0, 0, 0}},
     /* RODRICK */ {1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3500, 0, 0.1f, 0, 0, 0, 0, 5.8f,
-                   0.9f, 1.3f, 0.25f, 2.2f, 1.24f, {0, 0, 0}},
+                   0.9f, 1.3f, 0.25f, 2.2f, 1.63f, {0, 0, 0}},
     /* PILLOW  */ {1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2200, 0, 0.1f, 0, 0, 0, 0, 3.8f,
-                   0.25f, 2.4f, 0.1f, 1.0f, 1.55f, {0, 0, 0}},
+                   0.25f, 2.4f, 0.1f, 1.0f, 2.81f, {0, 0, 0}},
 };
 
 typedef struct EB {                              /* what block() works out for each algorithm */
@@ -68,7 +68,10 @@ static void earrings_block(const Blk *b)
     const EAlgo *a = &TA[b->algo];
     EB *s = &S[b->algo];
     static const f32 CR[3] = {0.513f, 0.863f, 9.75f}, CD[3] = {1.4f, 1.4f, 0.35f};
-    s->cm = exp2fx(5.0f * (b->k[0] - 0.55f));
+    {                                            /* CUTOFF: the spectrum's energy sits in the first octaves above the note, so the knob */
+        f32 k = b->k[0];                         /* spends its first quarter on less of them: the middle stays where it was */
+        s->cm = exp2fx(5.0f * (0.35f * k + 0.65f * k * k - 0.389f));
+    }
     s->wet = 0.85f * b->k[1];
     s->lfo = b->k[2];
     s->dr = a->dr * (0.5f + 3.5f * b->k[3] * b->k[3]);
