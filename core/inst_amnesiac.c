@@ -51,7 +51,7 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[NALGO] = {0.5f, 1.45f, 2.0f, 0.8f, 0.49f, 2.0f, 1.35f, 0.98f, 0.0f};
+static const f32 LEVEL[NALGO] = {0.54f, 1.13f, 2.0f, 0.8f, 0.5f, 1.74f, 1.55f, 0.9f, 0.0f};
 static const signed char ARP[8] = {0, 3, 7, 10, 12, 10, 7, 3}, SCL[5] = {0, 3, 7, 10, 12}, CHD[4] = {0, 5, 3, 7};
 static const f32 DFC[3] = {120.0f, 1900.0f, 7500.0f}, DQ[3] = {2.0f, 1.1f, 0.8f}, CLU[5] = {0.0f, 0.5f, -0.5f, 1.0f, -1.0f};
 #define ADV(p, inc) do { (p) += (inc); (p) -= (f32)(int)(p); } while (0)
@@ -94,12 +94,12 @@ static void a_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo, i, k, sn;
     f32 isr = b->isr, bs = (f32)n * isr, cm = exp2fx(4.0f * b->k[0] - 2.0f), wob = b->k[1], dr = b->k[2], sp = b->k[3];
-    f32 pitch = v->pitch + b->bend + wob * (0.45f * tsin(tw) + 0.12f * tsin(tf)), d, nrm = LEVEL[algo], tt = v->age;
+    f32 pitch = v->pitch + b->bend + wob * (0.45f * tsin(tw) + 0.12f * tsin(tf)), d, nrm = LEVEL[algo] * (algo == 2 && (v->note % 12) < 5 ? 1.3f : 1.0f), tt = v->age;   /* (IDIOTEQ's drums were 3 dB under its chords) */
     f32 sps = clampf(b->bpm, 40.0f, 240.0f) * (1.0f / 15.0f) * isr, sb16 = sps * (f32)n, fb = 0.45f + 0.35f * sp;
     f32 *s = v->s, *ap = v->r[0].w, *a = v->r[1].w;
     f32 p0 = v->ph[0], p1 = v->ph[1], p2 = v->ph[2], p3 = v->ph[3], p4 = v->ph[4], p5 = v->ph[5];
     f32 e1 = a[0], e2 = a[1], e3 = a[2], e4 = a[3], k1 = 0.999f, k2 = 0.999f, w0 = 0.0f, w1 = 0.0f, w2 = 0.0f, w3 = 0.0f, w4 = 0.0f;
-    f32 ci[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    f32 ci[4] = {0.0f, 0.0f, 0.0f, 0.0f}, bcap = 3.0f;
     Svf sa, sb;
 
     if (algo == 1) { sp = 0.2f + 0.8f * sp; fb = 0.8f; }         /* the palme-like ring */
@@ -146,7 +146,8 @@ static void a_render(Voice *v, const Blk *b, f32 *out, int n)
         w1 = minf(d * 2.0f * (1.0f + 5.0f * (1.0f - e3) * (1.0f - e3)), 0.3f);
         w2 = tt >= 0.55f ? 1.0f : 0.0f;
         k1 = DK(1.8f); k2 = DK(0.03f);
-        svf_set(&sa, 2600.0f * cm, 0.8f, isr); svf_set(&sb, 1200.0f * cm, 0.8f, isr);
+        { f32 c3 = cm * cm * 1.5f;                  /* (CUTOFF here swept a piano whose modes sit under it: twice the octaves, same middle) */
+            svf_set(&sa, 2600.0f * c3, 0.8f, isr); svf_set(&sb, 1200.0f * c3, 0.8f, isr); }
         break;
     case 4:
         p3 += sb16 * 0.5f * (1.0f / 7.0f); p3 -= (f32)(int)p3;
@@ -168,6 +169,7 @@ static void a_render(Voice *v, const Blk *b, f32 *out, int n)
         if ((uint32_t)sn != v->q[0]) { v->q[0] = (uint32_t)sn; e2 = 1.0f; if (sn == 0) e1 = 1.0f; }
         sn = STEP(p5, 8);
         if ((uint32_t)sn != v->q[1]) { v->q[1] = (uint32_t)sn; e3 = 1.0f; }
+        bcap = maxf(0.05f, (0.5f / (7.0f * d + 1.0e-4f) - 1.0f) * 0.159f);     /* the bell's FM index kept under Nyquist: no fold-back on high notes */
         w2 = d * 2.0f * exp2fx((f32)ARP[v->q[0] & 7u] * (1.0f / 12.0f));
         w3 = d * 2.003f * exp2fx((f32)ARP[v->q[1] & 7u] * (1.0f / 12.0f));
         k1 = DK(1.4f); k2 = DK(0.28f);
@@ -250,7 +252,7 @@ static void a_render(Voice *v, const Blk *b, f32 *out, int n)
             ADV(p0, d); ADV(p1, ci[0]); ADV(p2, ci[1]); ADV(p3, ci[2]); ADV(p4, ci[3]);
             break;
         case 6:                                  /* an FM bell, and two arps of one loop at two speeds */
-            x = tsin(p0 + (0.5f + 2.2f * e1) * tsin(p1)) * e1;
+            x = tsin(p0 + minf(0.5f + 2.2f * e1, bcap) * tsin(p1)) * e1;
             z = tsin(p2 + 0.9f * e2 * tsin(p2)) * e2 + tsin(p3 + 0.9f * e3 * tsin(p3)) * e3;
             SVF_TICK(sa, &s[0], x * 0.6f + z * 0.5f, lo, bp);
             y = lo;

@@ -24,13 +24,13 @@ typedef struct LAlgo {
 
 static const LAlgo LA[NALGO] = {
     {0.25f, 0.30f, 0.0f, 0.35f, 5.4f, 0.60f, 2.5f, 0.09f, 0.00f, 0.0f, 3200.0f, 0.95f},   /* LOVE */
-    {0.00f, 0.50f, 0.0f, 0.60f, 6.2f, 0.35f, 4.0f, 0.12f, 0.00f, 0.0f, 4200.0f, 0.90f},   /* THEREMN */
-    {0.10f, 0.25f, 0.0f, 0.20f, 5.0f, 1.00f, 9.0f, 0.25f, 0.00f, 0.0f, 3600.0f, 0.95f},   /* GLIDE */
+    {0.00f, 0.50f, 0.0f, 0.60f, 6.2f, 0.35f, 4.0f, 0.12f, 0.00f, 0.0f, 4200.0f, 0.61f},   /* THEREMN */
+    {0.10f, 0.25f, 0.0f, 0.20f, 5.0f, 1.00f, 9.0f, 0.25f, 0.00f, 0.0f, 3600.0f, 0.67f},   /* GLIDE */
     {0.15f, 0.35f, 0.0f, 1.30f, 3.8f, 0.30f, 3.0f, 0.10f, 0.25f, 0.0f, 3000.0f, 0.90f},   /* WOBBLE */
-    {0.30f, 0.20f, 0.0f, 0.30f, 5.6f, 0.50f, 2.0f, 0.08f, 0.00f, 0.5f, 3800.0f, 0.85f},   /* HEARTS */
-    {0.50f, 0.15f, 1.0f, 0.25f, 4.6f, 0.80f, 3.0f, 0.15f, 0.00f, 0.0f, 2600.0f, 0.65f},   /* HALO */
-    {0.80f, 0.50f, 1.6f, 0.30f, 5.0f, 0.90f, 1.5f, 0.10f, 0.00f, 0.0f, 1700.0f, 0.65f},   /* CHOIR */
-    {0.20f, 0.25f, 0.6f, 1.00f, 2.8f, 0.50f, 6.0f, 0.30f, 0.50f, 0.0f, 2800.0f, 0.80f},   /* SPACE */
+    {0.30f, 0.20f, 0.0f, 0.30f, 5.6f, 0.50f, 2.0f, 0.08f, 0.00f, 0.5f, 3800.0f, 0.93f},   /* HEARTS */
+    {0.50f, 0.15f, 1.0f, 0.25f, 4.6f, 0.80f, 3.0f, 0.15f, 0.00f, 0.0f, 2600.0f, 0.91f},   /* HALO */
+    {0.80f, 0.50f, 1.6f, 0.30f, 5.0f, 0.90f, 1.5f, 0.10f, 0.00f, 0.0f, 1700.0f, 0.85f},   /* CHOIR */
+    {0.20f, 0.25f, 0.6f, 1.00f, 2.8f, 0.50f, 6.0f, 0.30f, 0.50f, 0.0f, 2800.0f, 1.0f},    /* SPACE */
 };
 
 static void love_block(const Blk *b) { (void)b; }
@@ -59,7 +59,7 @@ static void love_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 vm = 0.0578f * a->vib * (0.1f + 1.8f * kv);
     f32 vd = vm * sat((age - 0.05f) / a->vdeep), dd = (vm * sat((age1 - 0.05f) / a->vdeep) - vd) / (f32)n;
     f32 h2 = a->h2 * (0.15f + 1.7f * kw), nrm = 1.0f / (1.0f + 0.8f * h2);
-    f32 c = clampf(a->cut * (1.9f - 1.5f * kw) * b->isr * H1_TAU, 0.02f, 0.95f);
+    f32 c = clampf(a->cut * 1.9f * exp2fx(-2.25f * kw * (0.4f + 0.6f * kw)) * b->isr * H1_TAU, 0.02f, 0.95f);
     f32 bl = a->bell * exp2fx(-6.0f * age), dt3 = a->det * 0.0035f, air = ka * 0.5f;
     f32 vr = a->vrate * b->isr, tr = 5.5f * b->isr;
     int i;

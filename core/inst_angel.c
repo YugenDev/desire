@@ -25,14 +25,14 @@ typedef struct AAlgo {
 } AAlgo;
 
 static const AAlgo AA[NALGO] = {
-    /* ANGEL   */ {{1.0f, 2.0f, 3.01f}, {1.0f, 0.5f, 0.25f}, {1.4f, 0.9f, 0.5f}, 0.0f, 1.0f, 0.7f},
-    /* HARP    */ {{1.0f, 2.0f, 3.0f}, {1.0f, 0.45f, 0.2f}, {1.6f, 0.7f, 0.3f}, 0.0f, 1.1f, 0.5f},
+    /* ANGEL   */ {{1.0f, 2.0f, 3.01f}, {1.0f, 0.5f, 0.25f}, {1.4f, 0.9f, 0.5f}, 0.0f, 0.89f, 0.7f},
+    /* HARP    */ {{1.0f, 2.0f, 3.0f}, {1.0f, 0.45f, 0.2f}, {1.6f, 0.7f, 0.3f}, 0.0f, 0.90f, 0.5f},
     /* HALO    */ {{1.0f, 2.0f, 1.004f}, {0.6f, 0.35f, 0.5f}, {2.6f, 1.8f, 2.6f}, 0.0f, 0.9f, 1.4f},
     /* ORBIT   */ {{1.0f, 2.0f, 2.99f}, {1.0f, 0.45f, 0.25f}, {1.5f, 0.8f, 0.4f}, 0.0f, 1.0f, 0.6f},
-    /* SIGNAL  */ {{1.0f, 3.0f, 2.0f}, {1.0f, 0.5f, 0.3f}, {1.0f, 0.4f, 0.5f}, 0.0f, 0.95f, 0.5f},
-    /* STARS   */ {{1.0f, 3.0f, 5.4f}, {1.0f, 0.6f, 0.4f}, {0.9f, 0.4f, 0.25f}, 12.0f, 0.9f, 0.5f},
-    /* CELESTA */ {{1.0f, 4.0f, 9.9f}, {1.0f, 0.5f, 0.2f}, {1.3f, 0.35f, 0.15f}, 0.0f, 1.0f, 0.5f},
-    /* WINGS   */ {{1.0f, 2.0f, 3.0f}, {1.0f, 0.4f, 0.2f}, {1.2f, 0.7f, 0.4f}, 0.0f, 1.0f, 0.6f},
+    /* SIGNAL  */ {{1.0f, 3.0f, 2.0f}, {1.0f, 0.5f, 0.3f}, {1.0f, 0.4f, 0.5f}, 0.0f, 1.34f, 0.5f},
+    /* STARS   */ {{1.0f, 3.0f, 5.4f}, {1.0f, 0.6f, 0.4f}, {0.9f, 0.4f, 0.25f}, 12.0f, 0.97f, 0.5f},
+    /* CELESTA */ {{1.0f, 4.0f, 9.9f}, {1.0f, 0.5f, 0.2f}, {1.3f, 0.35f, 0.15f}, 0.0f, 0.95f, 0.5f},
+    /* WINGS   */ {{1.0f, 2.0f, 3.0f}, {1.0f, 0.4f, 0.2f}, {1.2f, 0.7f, 0.4f}, 0.0f, 0.95f, 0.6f},
 };
 
 static void angel_block(const Blk *b) { (void)b; }
@@ -57,8 +57,9 @@ static void angel_render(Voice *v, const Blk *b, f32 *out, int n)
     const AAlgo *A = &AA[b->algo];
     int algo = b->algo, i, j;
     f32 shine = b->k[0], halo = b->k[1], air = b->k[3];
+    f32 fcl = air < 0.5f ? 400.0f * exp2fx(7.86f * air) : 6100.0f * exp2fx(2.78f * (air - 0.5f));   /* AIR: the tone's low-pass, 0.4 .. 6.1 .. 16 kHz, an octave-even travel */
     f32 ds = exp2fx((b->k[2] - 0.5f) * 4.0f), pitch = v->pitch + b->bend + A->tr, age = v->age;
-    f32 f0, d[3], g[3], w[3], sm = 0.1f + 1.8f * shine, hd, hw, hg, kl = 0.15f + 0.85f * air, ck = 0.5f * air + 0.05f;
+    f32 f0, d[3], g[3], w[3], sm = 0.1f + 1.8f * shine, hd, hw, hg, kl = 1.0f - exp2fx(-9.0647f * fcl * b->isr), ck = 0.5f * air + 0.05f;
     f32 p[6], s0 = v->s[0], s1 = v->s[1], s2 = v->s[2], sw = v->s[3], hs = v->s[4], cl = v->s[5], lp = v->s[6], w1 = v->s[7], w2 = v->s[8];
     f32 wh = 0.0f, trm = 0.0f, idx = 0.0f;
 
@@ -73,7 +74,10 @@ static void angel_render(Voice *v, const Blk *b, f32 *out, int n)
         w[j] = A->a[j] * (j ? sm : 1.0f);
         if (d[j] > 0.4f) w[j] = 0.0f;
     }
-    if (algo == 4) idx = (0.4f + 3.0f * shine) * VEL_FM(v);                       /* SIGNAL: the ping's index, falling with the ring */
+    if (algo == 4) {                                                              /* SIGNAL: the ping's index, falling with the ring */
+        idx = (0.4f + 3.0f * shine) * VEL_FM(v);
+        idx = minf(idx, maxf(0.03f, (0.45f / (A->r[1] * maxf(f0, 1.0e-4f)) - 1.0f) * 0.159f));   /* (and kept to what fits under Nyquist: no fold-back high up) */
+    }
     if (algo == 3) trm = 0.4f * sat(age * 1.5f);
     if (algo == 7) wh = 3.0f * (0.3f + air) * age * 4.0f * exp2fx(-age * 3.6f);   /* WINGS: air rushing past */
     hd = 0.003f + 0.004f * halo;

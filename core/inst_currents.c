@@ -44,7 +44,8 @@
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[NALGO] = {0.9f, 0.8f, 0.83f, 1.1f, 0.78f, 0.67f, 2.6f, 0.76f, 0.79f};
+static const f32 LEVEL[NALGO] = {0.95f, 0.72f, 0.83f, 1.8f, 0.72f, 0.75f, 2.6f, 0.78f, 0.7f};
+static const f32 ZL[3] = {0.63f, 0.9f, 2.0f};   /* LONER: the kick, snare and hat were 16 dB apart; now within about 5 */
 #define ADV(p, inc) do { (p) += (inc); (p) -= (f32)(int)(p); } while (0)
 #define DK(t) exp2fx(-1.4427f * isr / (t))
 
@@ -68,7 +69,7 @@ static void d_note(Voice *v, const Blk *b)
 static void d_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     int algo = b->algo, i, zn = ((int)v->note + 7) % 12 / 4;       /* LONER: 0 kick, 1 snare, 2 hat */
-    f32 isr = b->isr, cm = exp2fx(2.0f * b->k[0] - 1.0f), pm = b->k[1], tp = b->k[2], dr = b->k[3], nrm = LEVEL[algo];
+    f32 isr = b->isr, cm = exp2fx(2.0f * b->k[0] - 1.0f), pm = b->k[1], tp = b->k[2], dr = b->k[3], nrm = LEVEL[algo] * (algo == 6 ? ZL[zn] : 1.0f);
     f32 pitch = v->pitch + b->bend + 0.22f * tp * (tsin(b->time * 0.55f + v->r1) + 0.35f * tsin(b->time * 6.1f + v->r2));
     f32 lfo = tsin(b->time * 0.6f), sw = 0.5f + 0.5f * tsin(b->time * (algo == 7 ? 0.18f : 0.31f));
     f32 d = minf(mtof(pitch) * isr, 0.3f), fk = clampf(mtof(pitch - 24.0f), 36.0f, 110.0f);
@@ -77,7 +78,7 @@ static void d_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], pd = v->ph[3], pe = v->ph[4], pf = v->ph[5];
     f32 ta = v->s[4], e1 = v->s[5], e2 = v->s[6], e3 = v->s[7], gl = v->s[8], ax = v->s[9], rp = v->s[10];
     f32 d1 = 0.999f, d2 = 0.999f, d3 = 0.999f, g1 = d, g2 = 0.0f, g3 = 0.0f, rate = 0.0f;
-    f32 *apx = v->r[0].w, lz = v->r[1].w[0];
+    f32 *apx = v->r[0].w, lz = v->r[1].w[0], gs = v->s[11];
     Svf sa, sb;
 
     switch (algo) {
@@ -146,7 +147,8 @@ static void d_render(Voice *v, const Blk *b, f32 *out, int n)
             if (ax >= 1.0f) { ax -= 1.0f; rp = 1.0f - rp; e1 = e2 = 1.0f; }
             g1 = rp > 0.5f ? d : d * 0.5f;
             SVF_TICK(sa, &v->s[0], 0.55f * pulse_bl(pa, g1, 0.38f) + tsin(pa) + 0.4f * tsin(pa * 2.0f), lo, bp);
-            y = softclip(lo * (1.5f + 9.0f * dr)) * (0.15f + 0.85f * e1);
+            gs += (0.15f + 0.85f * e1 - gs) * 0.02f;     /* the octave accents ramp in over about a millisecond, not a step */
+            y = softclip(lo * (1.5f + 9.0f * dr)) * gs;
             ADV(pa, g1);
             e1 *= d1; e2 *= d2;
             break;
@@ -220,6 +222,7 @@ static void d_render(Voice *v, const Blk *b, f32 *out, int n)
     v->ph[0] = pa; v->ph[1] = pb; v->ph[2] = pc; v->ph[3] = pd; v->ph[4] = pe; v->ph[5] = pf;
     v->s[4] = ta; v->s[5] = e1; v->s[6] = e2; v->s[7] = e3; v->s[8] = gl; v->s[9] = ax; v->s[10] = rp;
     v->r[1].w[0] = lz;
+    v->s[11] = gs;
 }
 
 /* ---- picture: the sphere in its flow, one ink. The flow stays still between notes; the trace is the small thing that moves ---- */
