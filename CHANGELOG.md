@@ -1,5 +1,21 @@
 # Changelog
 
+## Desire 0.15.0
+
+LETHE has a new picture: an icy valley under falling snow with a far fire, a hunched shadow built of stacked
+slabs that sways and leans on each note, and a horned mourner whose tears fall as beads of light. Both
+figures are original designs. The fire's size, the sway, the snow and the light follow the four knobs. One
+scene serves all eight algorithms now.
+
+LIBERTIES' picture turns warm red and an original stag walks the footbridge, stopping to lift its head on
+each note while the roofs and the sky warm with what is played. The per-algorithm signs in its sky are gone.
+DRONE slows the stag and rings the moon, GRIT brings rain, TREM throbs the lamps and HAZE the fog. The
+hidden thing is unchanged.
+
+A slot rebuilt as another instrument now drops the old instrument's colour when the saved state loads, so
+LIBERTIES and STAGEDIVE show their own colours on an FM-1 that ran an earlier version. A colour set by hand
+is kept. The README's knob table had LIBERTIES' and STAGEDIVE's rows wrong; they are fixed.
+
 ## Desire 0.14.0
 
 Two instruments are new. Slot 5 is **LIBERTIES**, after Fontaines D.C.: a picked post-punk bass, a jangly

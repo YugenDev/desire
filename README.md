@@ -31,13 +31,13 @@ the pictures use generic figures only, with no likeness, logo or cover art copie
 | 2 | **TRANSMIT** | Sylvan Esso, *Free Love* | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
 | 3 | **NOCTURNE** | Vampire in the Corner | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
 | 4 | **WORMHOLE** | Tunnel Vision | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
-| 5 | **LIBERTIES** | Fontaines D.C., *Dogrel* to *Romance* | post-punk bass, jangle, spring-reverb overdrive, feedback, a swarm drone, accordion, tape strings, a spoken-sung voice | a Dublin night: terraces, a footbridge and lamps over the river, a drone-ringed moon, rain |
+| 5 | **LIBERTIES** | Fontaines D.C., *Dogrel* to *Romance* | post-punk bass, jangle, spring-reverb overdrive, feedback, a swarm drone, accordion, tape strings, a spoken-sung voice | a Dublin night in warm red: an original stag crossing the footbridge, lifting its head at each note, terraces, lamps, the river, a drone-ringed moon, rain |
 | 6 | **TELESHOP** | Image | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **HOURGLASS** | Killing Time | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **SERAPH** | Angel on a Satellite | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
 | 9 | **UNDERTOW** | Tame Impala, Kevin Parker's albums (2010-2025) | nine documented sounds: Let It Happen's Juno-106 pad and skipping loop, The Less I Know the Better's octave-down guitar-synth bass, the Pro One lead, the D-50 / JV-1080 bells and choir, The Slow Rush's SH-101, Borderline's resonant 60 Hz kick, Lonerism's dbx-squashed drums, Elephant's phased fuzz, Deadbeat's 808 through an amp (DEADBT the ninth) | flow lines bending round a sphere with a live oscilloscope trace; per algorithm a swirl, a ring of lights, a recursive ridge, a sand doorway, a fence with a light leak, confetti |
 | 10 | **ETHER** | Love Is Everywhere | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
-| 11 | **LETHE** | Radiohead, OK Computer to A Moon Shaped Pool (1997-2016) | eight documented sounds: Everything in Its Right Place's Prophet-5, How to Disappear Completely's Ondes Martenot, Idioteque's gated-noise drums and four chords, Karma Police's self-oscillating delay, Paranoid Android's Mutator-filtered solo, Climbing Up the Walls' string clusters, Reckoner's bells and phasing arpeggios, Bloom's drifting loops | angular snow peaks with one band of colour; per algorithm a flickering word, smudges, a maze, motorway doodles, LED strands, a dot cloud, wax drips, trees in fog |
+| 11 | **LETHE** | Radiohead, OK Computer to A Moon Shaped Pool (1997-2016) | eight documented sounds: Everything in Its Right Place's Prophet-5, How to Disappear Completely's Ondes Martenot, Idioteque's gated-noise drums and four chords, Karma Police's self-oscillating delay, Paranoid Android's Mutator-filtered solo, Climbing Up the Walls' string clusters, Reckoner's bells and phasing arpeggios, Bloom's drifting loops | an icy valley with a far fire and snow: a hunched shadow of stacked slabs that sways and leans on each note, and a horned mourner whose tears fall as light (original figures) |
 | 12 | **CHROME** | Daft Punk, Homework to Random Access Memories (1997-2013) | eight documented sounds: Da Funk's TB-303 acid bass, Around the World's one bass sound, One More Time's hard-tuned voice, Harder Better Faster Stronger's vocoded riff, Digital Love's Wurlitzer and solo, Giorgio by Moroder's modular arpeggio, Get Lucky's chicken-scratch guitar and bass, the TRON: Legacy strings and brass | a pyramid of light bars that lights with the notes over a scrolling LED strip; per algorithm a fox with a boombox, stairs, vocoder bars, a sunset, a patch-cable rack, gold glitter, a neon grid |
 | 13 | **AIRBORNE** | Fly to You | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
 | 14 | **TREMOR** | Fear, Sex | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
@@ -59,7 +59,7 @@ no recordings in the firmware.
 | 2 | **TRANSMIT** | SHAPE, MOTION, PUSH, RADIO | STATIC, MAYBE, BREEZE, CIRCLE, SPOKES, HUSH, SKYLINE, ESCAPE |
 | 3 | **NOCTURNE** | DARK, FANG, CAPE, MIST | FANG, SHADOW, ORGAN, CAPE, BITE, NIGHT, MIRROR, BATS |
 | 4 | **WORMHOLE** | SPEED, FOCUS, SWEEP, GLOW | VORTEX, FOCUS, PULSE, RUSH, COUNT, WARP, IRIS, LIGHT |
-| 5 | **LIBERTIES** | Fontaines D.C., *Dogrel* to *Romance* | post-punk bass, jangle, spring-reverb overdrive, feedback, a swarm drone, accordion, tape strings, a spoken-sung voice | a Dublin night: terraces, a footbridge and lamps over the river, a drone-ringed moon, rain |
+| 5 | **LIBERTIES** | DRONE, GRIT, TREM, HAZE | COBBLE, JANGLE, TANK, HOWL, SWARM, BELLOWS, REELS, MUTTER |
 | 6 | **TELESHOP** | FUNK, GLIMMR, BUILD, SHINE | GLOSS, DISCO, SPARKLE, BASS, STAB, SHOP, MONSTER, SCISSOR |
 | 7 | **HOURGLASS** | TICK, SWING, GLASS, DECAY | IDLE, TICK, TOCK, WAIT, LOOP, ALARM, SAND, MIDNITE |
 | 8 | **SERAPH** | SHINE, HALO, DECAY, AIR | GRACE, HARP, HALO, ORBIT, SIGNAL, STARS, CELESTA, WINGS |
@@ -74,7 +74,7 @@ no recordings in the firmware.
 | 17 | **KEEPSAKE** | CUTOFF, CHORUS, LFO, DRIVE | HOOP, BUNKBED, TAKEOUT, BELLE, CINEMA, CANDY, DIARY, SLUMBER |
 | 18 | **CALLEJERO** | WARP, BODY, GRIT, 808 | BANCO, DIGNO, BUTACA, VERDAD, RECLAMO, OTONO, ACERCA, BULLA |
 | 19 | **CHRYSALIS** | VOWEL, CHOIR, SWELL, AIR | AAH, OOH, CHILD, HYMN, HUM, CATHED, WALTZ, MESH |
-| 20 | **STAGEDIVE** | Turnstile, *Glow On* and *Never Enough* | down-tuned chugs, a gang shout, a dream pad, a synth organ, a driven bass, a hit kit with cowbell, a chorus lead, Rhodes-like keys | a pit under a pink sky and a double rainbow, a stage diver leaping on each note, speaker stacks |
+| 20 | **STAGEDIVE** | DRIVE, GLOW, PUNCH, CROWD | CHUG, GANG, HAZE, SWELL, BOUNCE, STOMP, GLINT, TINE |
 
 Also new over h1:
 
