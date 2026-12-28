@@ -429,6 +429,27 @@ static APART void peak(f32 k0)                   /* BORDER's EQ: a curve whose n
     g_poly(p, 7, 0, 2.4f, 0.9f);
 }
 
+/* the battery: the tide. The water at the foot of the picture stands as high as the charge; on USB power the
+ * waves roll and a crest crosses them; on a low battery the water line blinks */
+static APART void tide(const Vis *vis)
+{
+    f32 b = sat(vis->batt), k = batt_blink(vis), y = 235.0f - 19.0f * b, ph = 0.0f, p[34];
+    int i;
+    if (vis->batt < 0.0f) return;
+    if (vis->batt_usb) ph = (f32)ifloor(vis->t * 6.0f) * (1.0f / 12.0f);
+    for (i = 0; i < 17; i++) {
+        p[2 * i] = 40.0f + 10.0f * (f32)i;
+        p[2 * i + 1] = y + 2.5f * tsin((f32)i * 0.25f - ph);
+    }
+    if (y < 232.0f) g_rect(40.0f, y + 4.0f, 160.0f, 236.0f - y, 0.2f);
+    g_poly(p, 17, 0, 2.0f, 0.85f * k);
+    for (i = 0; i < 4; i++) g_line(32.0f, 235.0f - 19.0f * (f32)i * (1.0f / 3.0f), 36.0f, 235.0f - 19.0f * (f32)i * (1.0f / 3.0f), 1.0f, 0.45f);
+    if (vis->batt_usb) {
+        i = (int)(vis->t * 8.0f) % 15;
+        g_poly(p + 2 * i, 3, 0, 3.5f, 1.0f);
+    }
+}
+
 static SMALL void d_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo;
@@ -474,6 +495,7 @@ static SMALL void d_draw(const Vis *vis)
         break;
     }
     g_dim(1.0f);
+    tide(vis);
 }
 
 const InstDef inst_currents = {

@@ -244,6 +244,23 @@ static APART void satellite(f32 shine, f32 t)
     }
 }
 
+/* the battery: the satellite's solar cells, lit from the bus outward, four a side. On USB power a light runs
+ * along them; on a low battery the lit ones blink */
+static APART void cells(const Vis *vis)
+{
+    f32 n = 4.0f * sat(vis->batt), k = batt_blink(vis);
+    int s, i, run = (int)(vis->t * 6.0f) % 6;
+    if (vis->batt < 0.0f) return;
+    for (s = -1; s <= 1; s += 2)
+        for (i = 0; i < 4; i++) {
+            f32 x = sx + (s < 0 ? -30.0f - 10.0f * (f32)i : 20.0f + 10.0f * (f32)i), lit = sat(n - (f32)i), a;
+            if (!i) lit = maxf(lit, 0.6f);                /* (one is left to blink when empty) */
+            a = 0.85f * sat(lit * 1.5f) * k;
+            if (vis->batt_usb) a = i == run ? 1.0f : a * 0.6f;
+            if (a > 0.05f) g_rect(x + 2.0f, sy - 4.0f, 6.0f, 8.0f, a);
+        }
+}
+
 static SMALL void angel_draw(const Vis *vis)
 {
     int algo = vis->algo, i, nf;
@@ -319,6 +336,7 @@ static SMALL void angel_draw(const Vis *vis)
         }
     }
     satellite(shine, t);
+    cells(vis);
     angel(sx - 4.0f, sy - 9.0f, halo, algo);
 
     /* the signal rings: arcs leaving the dish; SIGNAL keeps a pair going */

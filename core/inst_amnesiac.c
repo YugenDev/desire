@@ -437,6 +437,17 @@ static APART void sc_trees(f32 t, uint32_t nn)   /* BLOOM: three rows of trees, 
     }
 }
 
+/* the battery: the snow line under the range, a thin band of the same bone as long as the charge. On USB power
+ * a glint travels along it; on a low battery it blinks */
+static APART void snowline(const Vis *vis)
+{
+    f32 w = 6.0f + 80.0f * sat(vis->batt);
+    if (vis->batt < 0.0f) return;
+    g_rect(120.0f - w, 195.0f, 2.0f * w, 2.0f, 0.6f * batt_blink(vis));
+    if (vis->batt_usb)
+        g_rect(120.0f - w + (2.0f * w - 14.0f) * (f32)((int)(vis->t * 8.0f) % 12) * (1.0f / 11.0f), 194.0f, 14.0f, 4.0f, 1.0f);
+}
+
 static SMALL void a_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, j, k;
@@ -467,6 +478,7 @@ static SMALL void a_draw(const Vis *vis)
     default: sc_trees(t, seen_n); break;
     }
     g_dim(1.0f);
+    snowline(vis);
 }
 
 const InstDef inst_amnesiac = {

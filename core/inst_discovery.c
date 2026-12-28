@@ -388,6 +388,22 @@ static APART void sc_bands(f32 t)                /* a 12-band vocoder display: b
     }
 }
 
+/* the battery: a meter of gold steps at the left edge, the pyramid's two metals, lit from the bottom. On USB power
+ * a step climbs it; on a low battery the lit ones blink */
+static APART void meter(const Vis *vis)
+{
+    f32 n = 6.0f * sat(vis->batt), k = batt_blink(vis);
+    int i, run = (int)(vis->t * 6.0f) % 6;
+    if (vis->batt < 0.0f) return;
+    for (i = 0; i < 6; i++) {
+        f32 y = 110.0f - 11.0f * (f32)i, w = 8.0f + 1.6f * (f32)i, lit = sat(n - (f32)i), a;
+        if (!i) lit = maxf(lit, 0.6f);                    /* (one is left to blink when empty) */
+        a = 0.18f + (((i & 1) ? 0.72f : 0.8f) - 0.18f) * sat(lit * 1.5f) * k;
+        if (vis->batt_usb) a = i == run ? 1.0f : a * 0.75f;
+        g_rect(8.0f, y, w, 7.0f, a);
+    }
+}
+
 static SMALL void d_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, pc = (int)maxf(vis->last_pitch, 0.0f), oct = imin(pc / 12 - 1, 9);
@@ -414,6 +430,7 @@ static SMALL void d_draw(const Vis *vis)
     pyramid(pc * 7 / 12, lev);
     led(t, algo, pc, vis->notes != 0u, imax(oct, 0));
     g_dim(1.0f);
+    meter(vis);
 }
 
 const InstDef inst_discovery = {

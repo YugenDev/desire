@@ -235,6 +235,30 @@ static APART void mirror(const Vis *vis)
     }
 }
 
+/* the battery: the flight's fuel gauge, top left: the needle from empty (west) to full (east). On USB power
+ * a light goes round the dial (refuelling); on a low battery needle and empty mark blink */
+static APART void fuel(const Vis *vis)
+{
+    const f32 x = 24.0f, y = 26.0f, r = 16.0f;
+    f32 b = sat(vis->batt), k = batt_blink(vis), an;
+    int i;
+    if (vis->batt < 0.0f) return;
+    g_mode(G_PAINT); g_disc(x, y, r + 5.0f, 0.0f); g_mode(G_MAX);
+    g_arc(x, y, r, 0.5f, 1.0f, 1.4f, 0.6f);
+    for (i = 0; i <= 4; i++) {
+        an = 0.5f + 0.125f * (f32)i;
+        g_line(x + (r - 4.0f) * cos_turns(an), y + (r - 4.0f) * sin_turns(an), x + r * cos_turns(an), y + r * sin_turns(an), 1.2f, 0.7f);
+    }
+    g_arc(x, y, r + 2.5f, 0.5f, 0.6f, 2.0f, k);           /* the reserve */
+    an = 0.53f + 0.44f * b;
+    g_line(x, y, x + (r - 3.0f) * cos_turns(an), y + (r - 3.0f) * sin_turns(an), 2.2f, k);
+    g_disc(x, y, 2.6f, 1.0f);
+    if (vis->batt_usb) {
+        an = 0.5f + 0.4f * (f32)((int)(vis->t * 8.0f) % 6) * 0.2f;
+        g_arc(x, y, r, an, an + 0.1f, 3.5f, 1.0f);
+    }
+}
+
 static SMALL void fly_draw(const Vis *vis)
 {
     f32 dt = vis->dt, t = vis->t, air = q10(vis->k[0]), tri = q10(vis->k[1]), gl = q10(vis->k[2]), sky = q10(vis->k[3]), lev = sat(vis->level * 3.0f);
@@ -357,6 +381,7 @@ static SMALL void fly_draw(const Vis *vis)
 
     for (i = 0; i < 3; i++)
         bird(bd[i][0], bd[i][1], bd[i][2], bd[i][3], sz, fq[2], 1.0f);
+    fuel(vis);
     mirror(vis);
 }
 

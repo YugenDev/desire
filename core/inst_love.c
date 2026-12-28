@@ -141,6 +141,30 @@ static APART void bloom(const Heart *h, f32 size, f32 a)
     }
 }
 
+/* the battery: four little hearts on the theremin's front, filled as far as the charge goes. On USB power a beat
+ * runs through them; on a low battery they blink */
+static APART void charge_hearts(const Vis *vis)
+{
+    f32 n = 4.0f * sat(vis->batt), k = batt_blink(vis);
+    int i, run = (int)(vis->t * 4.0f) % 4;
+    if (vis->batt < 0.0f) return;
+    for (i = 0; i < 4; i++) {
+        f32 x = 118.0f + 14.0f * (f32)i, y = 196.0f, lit = sat(n - (f32)i), s = 5.0f, a;
+        if (!i) lit = maxf(lit, 0.5f);                    /* (one is left to blink when empty) */
+        a = sat(lit * 1.5f) * k;
+        if (vis->batt_usb) {
+            if (i == run) { s = 6.5f; a = 1.0f; }
+            else a *= 0.55f;
+        }
+        if (a > 0.05f) {
+            g_disc(x - 0.45f * s, y - 0.3f * s, 0.55f * s, a);
+            g_disc(x + 0.45f * s, y - 0.3f * s, 0.55f * s, a);
+            g_fill((const f32[]){x - 0.95f * s, y - 0.1f * s, x + 0.95f * s, y - 0.1f * s, x, y + 1.05f * s}, 3, a);
+        }
+        heart(x, y + 0.2f * s, s * 1.05f, 1.0f, 0.35f);
+    }
+}
+
 static SMALL void love_draw(const Vis *vis)
 {
     const LScene *s = &LS[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
@@ -204,7 +228,6 @@ static SMALL void love_draw(const Vis *vis)
     g_line(168.0f, 220.0f, 172.0f, 234.0f, 1.8f, 0.7f);
     g_ring(84.0f, 202.0f, 5.0f, 1.3f, 0.8f);
     g_ring(104.0f, 202.0f, 5.0f, 1.3f, 0.8f);
-    g_line(126.0f, 202.0f, 160.0f, 202.0f, 1.3f, 0.5f);
     g_line(AX, 184.0f, AX, AY, 2.2f, 0.9f);
     g_disc(AX, AY, 2.6f, 1.0f);
     g_line(66.0f, 184.0f, 66.0f, 164.0f, 1.8f, 0.8f);
@@ -252,6 +275,7 @@ static SMALL void love_draw(const Vis *vis)
         }
     }
     g_dim(1.0f);
+    charge_hearts(vis);
 }
 
 const InstDef inst_love = {

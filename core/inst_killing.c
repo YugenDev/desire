@@ -184,6 +184,36 @@ static APART void mystify(int np, int nt, f32 sp, f32 a, uint32_t *r)
     }
 }
 
+/* the battery: a sand timer of its own standing on the floor. The sand still up is the charge; on USB power it
+ * runs back up, and on a low battery it blinks */
+static APART void timer(const Vis *vis)
+{
+    const f32 x = 22.0f, y = 205.0f, w = 9.0f, h = 17.0f;
+    f32 b = sat(vis->batt), k = batt_blink(vis), q[8], u;
+    int i;
+    if (vis->batt < 0.0f) return;
+    g_mode(G_PAINT); g_rect(x - w - 5.0f, y - h - 3.0f, 2.0f * w + 10.0f, 2.0f * h + 6.0f, 0.0f); g_mode(G_MAX);
+    for (i = -1; i <= 1; i += 2) {
+        g_line(x - w - 3.0f, y + h * (f32)i, x + w + 3.0f, y + h * (f32)i, 2.4f, 0.75f);
+        g_line(x + (w + 2.0f) * (f32)i, y - h, x + (w + 2.0f) * (f32)i, y + h, 1.0f, 0.3f);
+        g_line(x - w, y + h * (f32)i, x, y, 1.0f, 0.45f);
+        g_line(x + w, y + h * (f32)i, x, y, 1.0f, 0.45f);
+    }
+    u = 0.2f + 0.8f * b;                                  /* up: what is left (a little even when empty) */
+    g_fill((const f32[]){x - w * u, y - h * u, x + w * u, y - h * u, x, y}, 3, k);
+    u = 1.0f - b;                                         /* down: what has run */
+    if (u > 0.05f) {
+        q[0] = x - w; q[1] = y + h; q[2] = x + w; q[3] = y + h;
+        q[4] = x + w * (1.0f - u); q[5] = y + h - h * u; q[6] = x - w * (1.0f - u); q[7] = q[5];
+        g_fill(q, 4, 0.45f);
+    }
+    if (vis->batt_usb)
+        for (i = 0; i < 3; i++) {                         /* grains climbing back through the neck */
+            f32 p = fractf((f32)ifloor(vis->t * 8.0f) * 0.125f + (f32)i * (1.0f / 3.0f));
+            g_disc(x + (f32)(i - 1) * 2.0f * absf(p - 0.5f), y + 12.0f - 24.0f * p, 1.6f, 1.0f);
+        }
+}
+
 static SMALL void killing_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nt, np;
@@ -290,6 +320,7 @@ static SMALL void killing_draw(const Vis *vis)
             g_disc(84.0f + p * 60.0f, 140.0f + 70.0f * p * p - 40.0f * p * (1.0f - p) * (1.0f + pop), 1.2f, 0.6f * fade);
         }
     }
+    timer(vis);
 }
 
 const InstDef inst_killing = {
