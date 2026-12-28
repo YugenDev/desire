@@ -253,6 +253,16 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
         if (i < NINST)
             inst_default(i);
     }
+    {                                            /* a slot rebuilt as another instrument drops the colour the old one
+                                                  * came with (a colour chosen by hand is not one of these and stays) */
+        static const uint8_t retired[][4] = {{5, 110, 200, 255}, {5, 70, 225, 130}, {20, 255, 45, 40}};
+        for (n = 0; n < sizeof retired / sizeof retired[0]; n++) {
+            uint8_t *k = st.ink[retired[n][0]];
+            if (k[0] == retired[n][1] && k[1] == retired[n][2] && k[2] == retired[n][3])
+                for (j = 0; j < 3; j++)
+                    k[j] = insts[retired[n][0]]->ink[j];
+        }
+    }
     opt_unpack();                                /* (0.3.0 and before kept zeros there: every setting as it was) */
     st.ninst = NINST;
     st.version = H1_VERSION;

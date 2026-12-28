@@ -212,6 +212,17 @@ int main(void)
           "the thirteenth as new");
     CHECK(st.ninst == NINST, "and the count is now's");
 
+    /* ---- an instrument whose slot was rebuilt drops the old one's colour, and keeps one chosen by hand ---- */
+    h1_init(44100);
+    st.ink[5][0] = 110; st.ink[5][1] = 200; st.ink[5][2] = 255;      /* MAINFRAME's */
+    st.ink[20][0] = 255; st.ink[20][1] = 45; st.ink[20][2] = 40;     /* SIMMER's */
+    st.ink[2][0] = 1; st.ink[2][1] = 2; st.ink[2][2] = 3;            /* someone's own */
+    memcpy(blob, h1_state(&size), size);
+    h1_init(44100);
+    CHECK(h1_state_load(blob, size) == 0, "a state with retired colours loads");
+    CHECK(!memcmp(st.ink[5], insts[5]->ink, 3) && !memcmp(st.ink[20], insts[20]->ink, 3), "the rebuilt slots take their new colours");
+    CHECK(st.ink[2][0] == 1 && st.ink[2][1] == 2 && st.ink[2][2] == 3, "a colour chosen by hand is kept");
+
     printf("ninth: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }
