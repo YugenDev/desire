@@ -203,7 +203,7 @@ int main(void)
     to(11, 4);
     h1_midi(0xB0, 22, 0);
     memcpy(blob, h1_state(&size), size);
-    CHECK(size == 3740u, "a version 10 state is 3740 bytes: version 9's 3656 and the FX2 table");   /* (was 3656 at version 9) */
+    CHECK(size == 3824u, "a version 11 state is 3824 bytes: version 9's 3656 and the fx2 and fx3 tables");   /* (was 3656 at version 9) */
     ((H1State *)(void *)blob)->ninst = 12;
     h1_init(44100);
     CHECK(h1_state_load(blob, size) == 0, "it loads");

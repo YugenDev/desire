@@ -36,10 +36,13 @@ wait 600
 said GLOW
 tap FX
 wait 100
-said PAGE
+said COLOR. DRIVE. CRUSH. TONE. WIDTH
 tap FX
 wait 100
-said DRIVE
+said MOTION. CHORUS. PHASER. TREMOLO. PAN
+tap FX
+wait 100
+said SPACE. ECHO. TIME. SPACE. DUCK
 tap FX
 wait 100
 said HOME

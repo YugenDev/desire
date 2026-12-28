@@ -7,7 +7,7 @@ what follows is h1's design. Identifiers keep h1's names (`h1.h`, `h1_frame`, `H
 core/        the whole firmware: portable C99, single-precision float, no libc, no malloc
   h1.h         the public face: panel in, sound and picture out
   synth.c      voices, envelopes, LFO, arp, loop recorder, step sequencer, the event queue from the UI
-  fx.c         the effects over the mix: drive, crush, tone, phaser, chorus, echo, space
+  fx.c         the effects over the mix: drive, crush, tone, phaser, chorus, width, tremolo, pan, echo, space, duck
   gfx.c        anti-aliased lines, discs, rings, ellipses, filled polygons, a stroke font
   ui.c         what every control does, the splash, the name flash, the knob strip, the settings pages
   inst_*.c     one file per instrument: its sound and its picture, side by side
@@ -186,9 +186,11 @@ CC 20-23 as the home knobs turn. Never a note or a CC 123 that came in over MIDI
 echoes its input does not loop. A note-on or a knob goes out only while the USB queue has room to spare
 (app.c), so a full queue never leaves a note-off out. The device sends it over USB; the FM-1's TRS jack is an input only.
 
-The saved state is version 10 (3740 bytes; 7 was never released). Version 10 is version 9 (3656 bytes) and
-the FX2 page's four effects for every instrument after it (`fx2`): a version 9 state loads whole with FX2
-off. It has room for 21 instruments
+The saved state is version 11 (3824 bytes; 7 was never released). Version 11 is version 10 (3740 bytes) and
+four more effects for every instrument after it (`fx3`: width, tremolo, pan, duck), and version 10 is version 9
+(3656 bytes) with drive, chorus, phaser and crush (`fx2`) after it: an older state loads whole with what it
+did not have switched off. The effects pages (COLOR, MOTION, SPACE) are views over these two tables and
+`InstParams.fx`. It has room for 21 instruments
 (`NSLOT`) of nine algorithms each, and keeps in `ninst` how many instruments it was saved with: on a
 load, the slots from there on come up as new, so adding an instrument (h1 did, with TILT and PLUNK) needs no new
 version; they are last in PRESETS so that an instrument's number, which a recorded note's part holds,
@@ -240,7 +242,7 @@ The largest buffers in the pool:
 | Echo | 64 |
 | Reverb | 48 |
 | Two RGB565 bands for the panel | 19 |
-| Chorus (FX2) | 4 |
+| Chorus | 4 |
 
 These are link-time numbers. Stack depth has not been measured on hardware. Frame and audio time
 can be: send MIDI CC 119 to the FM-1 while a screen reader is listening (`base/tools/fm1_remote.py

@@ -19,7 +19,7 @@ static void inst_default(int i)
     st.ink[i][1] = insts[i]->ink[1];
     st.ink[i][2] = insts[i]->ink[2];
     for (j = 0; j < 4; j++)
-        st.fx2[i][j] = 0;
+        st.fx2[i][j] = st.fx3[i][j] = 0;
 }
 
 static void defaults(void)
@@ -105,7 +105,7 @@ const void *h1_state(uint32_t *size)
 }
 
 /* Take a saved blob. Call it right after h1_init, before the audio starts. Anything that does not
- * look like a state of this version or of one it can read (4, 5, 6, 8 and 9) is refused, and every value is clamped to
+ * look like a state of this version or of one it can read (4, 5, 6, 8, 9 and 10) is refused, and every value is clamped to
  * its range.
  *
  * The blob is bytes at any address: it is copied out a byte at a time and nothing is read from it as
@@ -116,11 +116,12 @@ typedef char v5_is_920_bytes[H1_VERSION_5_SIZE == 920u ? 1 : -1];   /* must not 
 typedef char v6_is_1880_bytes[H1_VERSION_6_SIZE == 1880u ? 1 : -1];
 typedef char v8_is_3160_bytes[H1_VERSION_8_SIZE == 3160u ? 1 : -1];
 typedef char v9_is_3656_bytes[offsetof(H1State, fx2) == H1_VERSION_9_SIZE ? 1 : -1];   /* desire: 21 slots; version 9 is up to fx2 */
-typedef char v10_is_3740_bytes[sizeof(H1State) == 3740u ? 1 : -1];   /* version 10: fx2 after it, 21 x 4 */
+typedef char v10_is_3740_bytes[offsetof(H1State, fx3) == H1_VERSION_10_SIZE ? 1 : -1];   /* version 10: fx2 after it, 21 x 4 */
+typedef char v11_is_3824_bytes[sizeof(H1State) == 3824u ? 1 : -1];   /* version 11: fx3 after that */
 typedef char old_head_is_the_same[offsetof(H1Old, ip) == offsetof(H1State, ip) ? 1 : -1];
 typedef char the_slots_hold_the_instruments[NINST <= NSLOT && NSLOT * NALGO < 255 ? 1 : -1];
 typedef char meta_holds_the_layers[H1_META_N == 6 + 3 * NLAYER ? 1 : -1];
-typedef char v10_fits_a_store_object[sizeof(H1State) <= 3840u ? 1 : -1];
+typedef char v11_fits_a_store_object[sizeof(H1State) <= 3840u ? 1 : -1];
 static void bytes(void *to, const uint8_t *from, uint32_t n)
 {
     uint8_t *d = (uint8_t *)to;
@@ -177,7 +178,7 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
     int i, j, pg, a, had;
     if (!blob)
         return -1;
-    was = size == sizeof st ? H1_VERSION : size == H1_VERSION_9_SIZE ? 9u : size == H1_VERSION_8_SIZE ? 8u : size == H1_VERSION_6_SIZE ? 6u
+    was = size == sizeof st ? H1_VERSION : size == H1_VERSION_10_SIZE ? 10u : size == H1_VERSION_9_SIZE ? 9u : size == H1_VERSION_8_SIZE ? 8u : size == H1_VERSION_6_SIZE ? 6u
         : size == H1_VERSION_5_SIZE ? 5u : size == H1_VERSION_4_SIZE ? 4u : 0u;
     if (!was)
         return -1;
@@ -185,11 +186,10 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
         ((uint8_t *)&magic)[n] = b[n];
     if (magic != H1_MAGIC || b[offsetof(H1State, version)] != was)
         return -1;                               /* (refused: nothing has been touched) */
-    if (was == H1_VERSION || was == 9u) {
-        if (was == 9u)                           /* version 9 is this one up to fx2: that stays all off */
-            for (n = 0; n < sizeof st; n++)
-                d[n] = 0;
-        bytes(d, b, was == 9u ? H1_VERSION_9_SIZE : (uint32_t)sizeof st);
+    if (was >= 9u) {
+        for (n = 0; n < sizeof st; n++)          /* 9 is this one up to fx2, 10 up to fx3: the rest stays all off */
+            d[n] = 0;
+        bytes(d, b, size);
         had = st.ninst < NINST ? st.ninst : NINST;
     } else {
         /* An older state, of fourteen instruments of eight algorithms: each of its tables goes to the start
@@ -246,7 +246,7 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
         for (n = 0; n < 3u; n++)
             st.ink[i][n] = 0;
         for (j = 0; j < 4; j++)
-            st.fx2[i][j] = 0;
+            st.fx2[i][j] = st.fx3[i][j] = 0;
         for (a = 0; a < NALGO; a++)
             for (j = 0; j < 4; j++)
                 st.knob[i][a][j] = 0;

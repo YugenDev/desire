@@ -221,9 +221,11 @@ int main(void)
     h1_encoder(H1_ENC_SELECT, 1);
     CHECK(h1_page() == PG_PLAY, "past SETUP: PLAY (0.4.0)");
     h1_encoder(H1_ENC_SELECT, 1);
-    CHECK(h1_page() == PG_FX2, "past PLAY: FX2 (desire: the page FX opens a second time)");
+    CHECK(h1_page() == PG_FX2, "past PLAY: MOTION (desire: the page FX opens a second time)");
     h1_encoder(H1_ENC_SELECT, 1);
-    CHECK(h1_page() == PG_FX, "past FX2: round to FX");
+    CHECK(h1_page() == PG_FX3, "past MOTION: SPACE");
+    h1_encoder(H1_ENC_SELECT, 1);
+    CHECK(h1_page() == PG_FX, "past SPACE: round to COLOR");
     tap(H1_BTN_HOME);
     go(300);
 

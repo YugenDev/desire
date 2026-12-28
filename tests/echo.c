@@ -9,7 +9,7 @@
 #include "../core/internal.h"
 
 void fx_init(f32 sr);
-void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm);
+void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, const uint8_t *fx3, f32 bpm);
 
 #define HEAR (44100 / CTRL)                      /* one second of blocks */
 static f32 take[2][HEAR * CTRL];
@@ -21,7 +21,7 @@ static void silence(InstParams *ip, long blocks)
     for (b = 0; b < blocks; b++) {
         memset(l, 0, sizeof l);
         memset(r, 0, sizeof r);
-        fx_block(l, r, ip, 0, 120.0f);
+        fx_block(l, r, ip, 0, 0, 120.0f);
     }
 }
 
@@ -34,7 +34,7 @@ static void listen(InstParams *ip, f32 *out)     /* a 50 ms note, then what the 
             int t = b * CTRL + n;
             l[n] = r[n] = t < 2205 ? 0.5f * sinf(6.2831853f * 440.0f * (f32)t / 44100.0f) : 0.0f;
         }
-        fx_block(l, r, ip, 0, 120.0f);
+        fx_block(l, r, ip, 0, 0, 120.0f);
         for (n = 0; n < CTRL; n++)
             out[b * CTRL + n] = l[n] - (b * CTRL + n < 2205 ? 0.5f * sinf(6.2831853f * 440.0f * (f32)(b * CTRL + n) / 44100.0f) : 0.0f);
     }

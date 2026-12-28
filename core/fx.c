@@ -1,7 +1,8 @@
 /* h1 - the shared effects: TONE (one knob, low-pass below the middle and high-pass above),
  * ECHO (tempo-synced ping-pong, run at half rate so 1.5 s fits in 64 KB) and SPACE (a small
- * comb/all-pass reverb): the four knobs of the FX page. The FX2 page adds DRIVE, CRUSH, PHASER and CHORUS,
- * each 0..100 and, at 0, not run at all (no work, the signal untouched). */
+ * comb/all-pass reverb). DRIVE, CRUSH, PHASER, CHORUS, WIDTH, TREMOLO, PAN and DUCK go with them, each
+ * 0..100 and, at 0, not run at all (no work, the signal untouched). The pages COLOR, MOTION and SPACE
+ * show them by role (ui.c). */
 #include "internal.h"
 #include "dsp.h"
 
@@ -59,7 +60,7 @@ static inline f32 echo_read(f32 delay)
 }
 
 
-/* ---- FX2: DRIVE, CRUSH, PHASER, CHORUS ------------------------------------------------------
+/* ---- DRIVE, CRUSH, PHASER, CHORUS, WIDTH, TREMOLO, PAN, DUCK --------------------------------
  * Every amount is smoothed once per control block (so a knob never steps) and what it drives is
  * ramped linearly across the block. At 0 the smoothed amount is snapped to exactly 0 and the effect
  * is not run: the signal goes through untouched and nothing costs. */
@@ -70,10 +71,14 @@ static f32 ch_ph, ch_d0[2], ch_wm, ch_fb;
 static f32 ph_ph, ph_a0[2], ph_z[2][4], ph_y[2], ph_wm;
 static f32 dr_g, dr_c, dr_m;
 static f32 cr_ph, cr_hold[2], cr_pre[2], cr_post[2], cr_wm;
-static f32 s_amt[4];                             /* the smoothed amounts, 0..1: drive, chorus, phaser, crush */
-static uint8_t s_on[4];                          /* and whether each ran in the block before */
+static f32 wd_lp, wd_z, wd_g, wd_q;
+static f32 tr_ph, tr_g, pn_ph, pn_g[2];
+static f32 dk_env, dk_g;
+/* the smoothed amounts, 0..1: drive, chorus, phaser, crush (fx2's order), width, tremolo, pan, duck (fx3's) */
+static f32 s_amt[8];
+static uint8_t s_on[8];                          /* and whether each ran in the block before */
 
-static inline f32 fx2_smooth(int k, f32 target)
+static inline f32 fx_smooth(int k, f32 target)
 {
     f32 *s = &s_amt[k];
     *s += (target - *s) * 0.08f;
@@ -237,27 +242,119 @@ static void fx_chorus(f32 *l, f32 *r, f32 s, int fresh)
     }
 }
 
-/* One effect of the four, if its smoothed amount is above zero; remembers whether it ran so it starts clean. */
-#define FX2_RUN(k, fn, l, r) do { f32 e_ = fx2_smooth(k, (f32)f2[k] * 0.01f); \
-    if (e_ > 0.0f) { fn(l, r, e_, !s_on[k]); s_on[k] = 1; } else s_on[k] = 0; } while (0)
+/* WIDTH: the difference between the channels is scaled up, and a little of the middle, above the bass
+ * and turned in phase by an all-pass, is added to one side and taken from the other, so a mono sound
+ * spreads too. What goes to one side leaves the other: the mono sum is unchanged. */
+static void fx_width(f32 *l, f32 *r, f32 s, int fresh)
+{
+    f32 kh = 1.0f - exp2fx(-H1_TAU * 250.0f * 1.442695f / SRf), w = 3.14159265f * 900.0f / SRf;
+    f32 c = (1.0f - w) / (1.0f + w), dg, dq;
+    int n;
+    if (fresh) {
+        wd_lp = wd_z = wd_q = 0.0f;
+        wd_g = 1.0f;
+    }
+    dg = (1.0f + s - wd_g) * (1.0f / CTRL);
+    dq = (0.6f * s - wd_q) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        f32 m = (l[n] + r[n]) * 0.5f, side = (l[n] - r[n]) * 0.5f, x, y;
+        wd_lp += (m - wd_lp) * kh;
+        x = m - wd_lp;
+        y = c * x + wd_z;
+        wd_z = x - c * y;
+        wd_g += dg; wd_q += dq;
+        side = side * wd_g + y * wd_q;
+        l[n] = m + side;
+        r[n] = m - side;
+    }
+    if (wd_lp > -1e-15f && wd_lp < 1e-15f) wd_lp = 0.0f;   /* (silence: no denormals) */
+    if (wd_z > -1e-15f && wd_z < 1e-15f) wd_z = 0.0f;
+}
 
-/* The chain: DRIVE, CRUSH, TONE, PHASER, CHORUS, ECHO, SPACE. What makes harmonics or folds the
+/* TREMOLO: the level dips once every eighth note, deeper up the knob. PAN: the sound goes from side to
+ * side once every two beats, further up the knob. Both gains are worked out once a block and ramped
+ * across it; both start at the top of their swing's quiet end (no change), so neither steps in. */
+static void fx_tremolo(f32 *l, f32 *r, f32 s, f32 bpm, int fresh)
+{
+    f32 d;
+    int n;
+    if (fresh) {
+        tr_ph = 0.0f;
+        tr_g = 1.0f;
+    }
+    tr_ph += bpm * (2.0f / 60.0f) * (f32)CTRL / SRf;
+    tr_ph -= (f32)ifloor(tr_ph);
+    d = (1.0f - s * (0.5f - 0.5f * tsin(tr_ph + 0.25f)) - tr_g) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        tr_g += d;
+        l[n] *= tr_g;
+        r[n] *= tr_g;
+    }
+}
+
+static void fx_pan(f32 *l, f32 *r, f32 s, f32 bpm, int fresh)
+{
+    f32 pos, dl, dr;
+    int n;
+    if (fresh) {
+        pn_ph = 0.0f;
+        pn_g[0] = pn_g[1] = 1.0f;
+    }
+    pn_ph += bpm * (0.5f / 60.0f) * (f32)CTRL / SRf;
+    pn_ph -= (f32)ifloor(pn_ph);
+    pos = 0.95f * s * tsin(pn_ph);
+    dl = ((pos > 0.0f ? 1.0f - pos : 1.0f) - pn_g[0]) * (1.0f / CTRL);
+    dr = ((pos < 0.0f ? 1.0f + pos : 1.0f) - pn_g[1]) * (1.0f / CTRL);
+    for (n = 0; n < CTRL; n++) {
+        pn_g[0] += dl;
+        pn_g[1] += dr;
+        l[n] *= pn_g[0];
+        r[n] *= pn_g[1];
+    }
+}
+
+/* DUCK: the gain of the echo's and the reverb's returns, from the level of the dry sound going into them:
+ * a quick follower down, a slow one (about 0.2 s) back up, so the tail swells in as the notes stop. */
+static f32 duck_gain(const f32 *l, const f32 *r, f32 s, int fresh)
+{
+    f32 peak = 0.0f;
+    int n;
+    if (fresh) {
+        dk_env = 0.0f;
+        dk_g = 1.0f;
+    }
+    for (n = 0; n < CTRL; n++)
+        peak = maxf(peak, maxf(absf(l[n]), absf(r[n])));
+    dk_env += (peak - dk_env) * (peak > dk_env ? 0.25f : 0.004f);
+    if (dk_env < 1e-9f)
+        dk_env = 0.0f;
+    return 1.0f - 0.9f * s * sat((dk_env - 0.004f) * 6.0f);
+}
+
+static void fx_time(f32 *l, f32 *r, const InstParams *ip, f32 bpm);
+
+/* One effect, if its smoothed amount (e_) is above zero; remembers whether it ran so it starts clean. */
+#define FX_RUN(k, amount, call) do { f32 e_ = fx_smooth(k, (f32)(amount) * 0.01f); \
+    if (e_ > 0.0f) { int fresh_ = !s_on[k]; call; s_on[k] = 1; } else s_on[k] = 0; } while (0)
+
+/* The chain: DRIVE, CRUSH, TONE, PHASER, CHORUS, WIDTH, TREMOLO, PAN, ECHO, SPACE (DUCK on what those two
+ * return). What makes harmonics or folds the
  * spectrum back (DRIVE, CRUSH) goes first, on the dry sound, and TONE comes after so a dark TONE also
  * tames what they made. The phase and delay modulation (PHASER, CHORUS) work on that finished tone and
  * ahead of the time effects, so ECHO repeats and SPACE reverberates the swept sound rather than
- * sweeping its own tail; SPACE is last, as before. fx2: four amounts 0..100 (drive, chorus, phaser,
- * crush), or 0 for none. */
-void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm)
+ * sweeping its own tail. The level and the place (WIDTH, TREMOLO, PAN) move the finished sound, WIDTH
+ * first so it does not undo what PAN does. SPACE is last, as before. fx2: four amounts 0..100 (drive,
+ * chorus, phaser, crush), fx3: four more (width, tremolo, pan, duck); 0 for none. */
+void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, const uint8_t *fx3, f32 bpm)
 {
-    static const f32 DIV[8] = {0.125f, 0.25f, 1.0f / 3.0f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f};   /* in beats */
-    f32 x, send, fb, tgt, wet, room, t;
-    int n, c, i;
+    f32 t;
+    int n, c;
 
-    static const uint8_t no_fx2[4];
-    const uint8_t *f2 = fx2 ? fx2 : no_fx2;
+    static const uint8_t none[4];
+    const uint8_t *f2 = fx2 ? fx2 : none, *f3 = fx3 ? fx3 : none;
 
-    FX2_RUN(0, fx_drive, l, r);
-    FX2_RUN(3, fx_crush, l, r);
+    FX_RUN(0, f2[0], fx_drive(l, r, e_, fresh_));
+    FX_RUN(3, f2[3], fx_crush(l, r, e_, fresh_));
 
     /* TONE */
     t = (f32)ip->fx[3] * 0.01f;
@@ -288,8 +385,39 @@ void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm)
         for (c = 0; c < 2; c++)
             tone_s[c][0] = tone_s[c][1] = (c ? r[CTRL - 1] : l[CTRL - 1]);
 
-    FX2_RUN(2, fx_phaser, l, r);
-    FX2_RUN(1, fx_chorus, l, r);
+    FX_RUN(2, f2[2], fx_phaser(l, r, e_, fresh_));
+    FX_RUN(1, f2[1], fx_chorus(l, r, e_, fresh_));
+    FX_RUN(4, f3[0], fx_width(l, r, e_, fresh_));
+    FX_RUN(5, f3[1], fx_tremolo(l, r, e_, bpm, fresh_));
+    FX_RUN(6, f3[2], fx_pan(l, r, e_, bpm, fresh_));
+
+    {   /* ECHO and SPACE; with DUCK, what they added is taken at a lower gain */
+        f32 amt = fx_smooth(7, (f32)f3[3] * 0.01f);
+        if (amt > 0.0f) {
+            f32 dry[2][CTRL], to = duck_gain(l, r, amt, !s_on[7]), d = (to - dk_g) * (1.0f / CTRL);
+            for (n = 0; n < CTRL; n++) {
+                dry[0][n] = l[n];
+                dry[1][n] = r[n];
+            }
+            fx_time(l, r, ip, bpm);
+            for (n = 0; n < CTRL; n++) {
+                dk_g += d;
+                l[n] = dry[0][n] + (l[n] - dry[0][n]) * dk_g;
+                r[n] = dry[1][n] + (r[n] - dry[1][n]) * dk_g;
+            }
+            s_on[7] = 1;
+        } else {
+            fx_time(l, r, ip, bpm);
+            s_on[7] = 0;
+        }
+    }
+}
+
+static void fx_time(f32 *l, f32 *r, const InstParams *ip, f32 bpm)
+{
+    static const f32 DIV[8] = {0.125f, 0.25f, 1.0f / 3.0f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f};   /* in beats */
+    f32 x, send, fb, tgt, wet, room;
+    int n, c, i;
 
     /* ECHO */
     x = (f32)ip->fx[0] * 0.01f;

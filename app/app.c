@@ -883,7 +883,9 @@ static void speak(void)
             quiet = 1;                                      /* the knobs all changed with it: not said */
         }
         if (where || page != page_was) {
-            d = say_cat(t, end, page ? "PAGE" : "HOME");
+            const char *title = 0;                            /* the page's own title (COLOR, MOTION, SPACE, ...) */
+            if (page) h1_control(H1_ENC_SELECT, 0, 0, 0, &title);
+            d = say_cat(t, end, page ? (title && *title ? title : "PAGE") : "HOME");
             for (k = H1_ENC_K1; k <= H1_ENC_K4; k++) {
                 const char *name = 0;
                 h1_control(k, 0, 0, &name, 0);

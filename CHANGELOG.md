@@ -1,5 +1,20 @@
 # Changelog
 
+## Desire 0.16.0
+
+The effects are now three pages grouped by role. FX opens COLOR (DRIVE, CRUSH, TONE, WIDTH), again MOTION
+(CHORUS, PHASER, TREMOLO, PAN), again SPACE (ECHO, TIME, SPACE, DUCK), and once more goes home. Each page
+shows its name, which of the three it is and where FX goes next; SELECT reaches all three.
+
+Four effects are new, each off at 0. WIDTH spreads the sound in stereo and leaves the mono sum as it was.
+TREMOLO dips the level every eighth note and PAN moves it from side to side every two beats, both at the
+tempo. DUCK turns the echo and reverb down while notes are sounding and lets the tail back up after them.
+FX ALL copies all three pages, and a reset clears them.
+
+The saved state is version 11. A state from 0.15.0 or earlier loads with the new effects off.
+
+LETHE's picture is back as it was before 0.15.0.
+
 ## Desire 0.15.0
 
 LETHE has a new picture: an icy valley under falling snow with a far fire, a hunched shadow built of stacked

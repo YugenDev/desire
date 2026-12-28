@@ -6,7 +6,7 @@ Custom firmware for the M-VAVE FM-1: twenty-one instruments, each a full-screen 
 play, inspired by Caroline Polachek's *Desire, I Want to Turn Into You*, Magdalena Bay's *Imaginal Disk*
 and nine more records. Every instrument has eight algorithms (UNDERTOW has nine) and four live knobs that
 shape the sound and the picture together. A loop recorder with layers, a step sequencer, an arpeggiator,
-a metronome and two pages of effects come with it, and over one USB cable the FM-1 is an audio input (the
+a metronome and three pages of effects come with it, and over one USB cable the FM-1 is an audio input (the
 mix and four stems) and a MIDI device.
 
 Desire is an unofficial fork of [h1](https://github.com/jakehandy/h1) by Jake Handy. It is not affiliated
@@ -81,13 +81,13 @@ Also new over h1:
 - **A splash** at start: the 21 instruments as small signs on an orbit, popping in one after another, a
   light running round them, and DESIRE settling in the middle. Any key, button or encoder skips it. Under
   each instrument's name, the instruments as a subway line with the one in hand lit.
-- **FX2**, a second effects page: press FX on the FX page for DRIVE, CHORUS, PHASER and CRUSH, each 0 to
-  100 and off at 0, for every instrument.
+- **Three effects pages**, by role: press FX for COLOR (DRIVE, CRUSH, TONE, WIDTH), again for MOTION
+  (CHORUS, PHASER, TREMOLO, PAN) and again for SPACE (ECHO, TIME, SPACE, DUCK), for every instrument.
 - **Pictures built for the panel**: each keeps its background still between notes and steps slow motion,
   so a frame sends about 3-41 KB on average to the screen.
 
 <p>
-<img src="docs/img/page.png" width="200" alt="The FX page: four columns, one per knob"> <img src="docs/img/hud.png" width="200" alt="REVERIE with the knob strip pinned">
+<img src="docs/img/page.png" width="200" alt="A settings page: four columns, one per knob"> <img src="docs/img/hud.png" width="200" alt="REVERIE with the knob strip pinned">
 </p>
 
 ## Try it in the browser
@@ -184,8 +184,8 @@ it: the FM-1 isn't a sound card for the computer.
 | 7-8 | Stem 3: the next one again |
 | 9-10 | Stem 4: everything else |
 
-Each stem is an instrument at its own volume and MASTER, dry: ECHO, SPACE, TONE, DRIVE, CHORUS, PHASER, CRUSH, the metronome and
-the cue voice are only on 1-2, because they run over the whole mix. With fewer than three instruments
+Each stem is an instrument at its own volume and MASTER, dry: the effects (COLOR, MOTION and SPACE), the
+metronome and the cue voice are only on 1-2, because they run over the whole mix. With fewer than three instruments
 on the loop's layers, the instrument in hand takes the next free stem, so without LAYERS what you
 play is on 3-4. Two layers on the same instrument share its stem. A layer keeps its stem while muted, so a take
 in a DAW keeps its tracks; a layer with no notes left takes none. A recording app that wants stereo
@@ -228,8 +228,8 @@ to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts
 | ALGORITHM | One of the instrument's eight algorithms. Each keeps its own four knob settings |
 | KNOB 1–4 | Home screen: the instrument's four live modulations. Settings page: its four columns |
 | SELECT | Home screen: tempo. Settings page: next page. Writing steps: moves the cursor |
-| FX SEL ENV LFO GLO ARP SEQ | Open that settings page. Press it again, or HOME, to go back. SELECT goes on past SEQ to the MIDI, SETUP, PLAY and FX2 pages |
-| FX, twice | The FX2 page: DRIVE, CHORUS, PHASER and CRUSH, each 0 to 100 and off at 0, for every instrument (FX ALL copies them too). Press FX once more to go back. The whole chain is DRIVE, CRUSH, TONE, PHASER, CHORUS, ECHO, SPACE |
+| FX SEL ENV LFO GLO ARP SEQ | Open that settings page. Press it again, or HOME, to go back. SELECT goes on past SEQ to the MIDI, SETUP, PLAY, MOTION and SPACE pages |
+| FX, again and again | The three effects pages, then home. COLOR: DRIVE, CRUSH, TONE, WIDTH. MOTION: CHORUS, PHASER, TREMOLO (dips every eighth note), PAN (side to side every two beats). SPACE: ECHO, TIME, SPACE, DUCK (the echo and reverb go down while notes sound). All but TIME and TONE are 0 to 100 and off at 0, for every instrument (FX ALL copies all three pages). The chain is DRIVE, CRUSH, TONE, PHASER, CHORUS, WIDTH, TREMOLO, PAN, ECHO, SPACE, with DUCK on what ECHO and SPACE return |
 | REC / PLAY | Loop: REC arms a take, again closes it, again overdubs. PLAY stops and starts it, and the loop is kept through a power-off. Step: REC turns step-write on and off, PLAY runs the pattern |
 | EDIT | Pins the knob strip on the home screen. On a settings page: back home with the strip up. Writing steps: leaves a rest |
 | OCT − / + | Octave, two each way. Press both for the middle octave |

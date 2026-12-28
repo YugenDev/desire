@@ -1,9 +1,9 @@
-/* The FX2 page (DRIVE, CHORUS, PHASER, CRUSH), on the core alone. Run by tests/run_tests.sh.
+/* DRIVE, CHORUS, PHASER and CRUSH (the fx2 table), on the core alone. Run by tests/run_tests.sh.
  *
  *   effects     each of the four at 100 changes the sound; at 0 (and after being turned back down) the signal
  *               comes out bit for bit as it went in; DRIVE keeps its level; nothing blows up
- *   navigation  FX, FX again (FX2), FX again (home); the other page buttons keep their toggle; SELECT reaches FX2
- *   state       a version 9 state loads with FX2 off and all else as it was; a version 10 one round-trips it;
+ *   navigation  FX goes COLOR, MOTION, SPACE, home; the other page buttons keep their toggle; SELECT reaches MOTION
+ *   state       a version 9 state loads with FX2 off and all else as it was; the current one round-trips it;
  *               FX ALL copies it; resetting an instrument clears it */
 #include <math.h>
 #include <stdio.h>
@@ -13,7 +13,7 @@
 #include "../core/dsp.h"
 
 void fx_init(f32 sr);
-void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, f32 bpm);
+void fx_block(f32 *l, f32 *r, const InstParams *ip, const uint8_t *fx2, const uint8_t *fx3, f32 bpm);
 
 static int fails, checks;
 #define CHECK(c, what) do { checks++; if (!(c)) { fails++; printf("FAIL line %d: %s\n", __LINE__, what); } } while (0)
@@ -52,7 +52,7 @@ static f32 run(const InstParams *ip, const uint8_t *fx2, int blocks, double *rin
         source(a, b);
         memcpy(l, a, sizeof l);
         memcpy(r, b, sizeof r);
-        fx_block(l, r, ip, fx2, 120.0f);
+        fx_block(l, r, ip, fx2, 0, 120.0f);
         for (n = 0; n < CTRL; n++) {
             f32 d = fabsf(l[n] - a[n]), e = fabsf(r[n] - b[n]);
             if (!(d <= 1e9f) || !(e <= 1e9f)) return 1e9f;      /* NaN or runaway */
@@ -107,7 +107,7 @@ static void effects(void)
                 den = 0;
                 for (k = 0; k < 6000; k++) {
                     for (n = 0; n < CTRL; n++) l[n] = r[n] = 0.0f;
-                    fx_block(l, r, &ip, f2, 120.0f);
+                    fx_block(l, r, &ip, f2, 0, 120.0f);
                     if (k >= 5900)
                         for (n = 0; n < CTRL; n++) {
                             if (l[n] != 0.0f && fabsf(l[n]) < 1.17549435e-38f) den++;
@@ -126,40 +126,41 @@ static void navigation(void)
     go(200);
     CHECK(h1_page() == PG_HOME, "starts on the home screen");
     tap(H1_BTN_FX);
-    CHECK(h1_page() == PG_FX, "FX opens the FX page");
+    CHECK(h1_page() == PG_FX, "FX opens COLOR");
     tap(H1_BTN_FX);
-    CHECK(h1_page() == PG_FX2, "FX again opens FX2");
+    CHECK(h1_page() == PG_FX2, "FX again opens MOTION");
     CHECK((h1_button_leds() >> H1_BTN_FX & 1u) == 1u, "and the FX button stays lit");
     tap(H1_BTN_FX);
-    CHECK(h1_page() == PG_HOME, "FX once more: home");
+    tap(H1_BTN_FX);
+    CHECK(h1_page() == PG_HOME, "FX through SPACE: home");
     tap(H1_BTN_FX);
     tap(H1_BTN_FX);
     tap(H1_BTN_SEL);
-    CHECK(h1_page() == PG_KEYS, "from FX2, another page's button goes to that page");
+    CHECK(h1_page() == PG_KEYS, "from MOTION, another page's button goes to that page");
     tap(H1_BTN_SEL);
     CHECK(h1_page() == PG_HOME, "which still toggles home");
     tap(H1_BTN_FX);
     tap(H1_BTN_ENV);
     tap(H1_BTN_FX);
-    CHECK(h1_page() == PG_FX, "FX from another page opens FX, not FX2");
+    CHECK(h1_page() == PG_FX, "FX from another page opens COLOR, not MOTION");
     tap(H1_BTN_HOME);
     CHECK(h1_page() == PG_HOME, "HOME leaves");
     tap(H1_BTN_FX);
     tap(H1_BTN_FX);
     h1_encoder(H1_ENC_SELECT, 1);
-    CHECK(h1_page() == PG_FX, "SELECT on from FX2 wraps round to FX");
-    for (n = 0, i = 0; i < NPAGE; i++) {         /* and one full turn of SELECT visits FX2 once */
+    CHECK(h1_page() == PG_FX3, "SELECT on from MOTION: SPACE");
+    for (n = 0, i = 0; i < NPAGE - 1; i++) {         /* and one full turn of SELECT visits MOTION once */
         h1_encoder(H1_ENC_SELECT, 1);
         if (h1_page() == PG_FX2) n++;
     }
-    CHECK(n == 1, "SELECT visits FX2 once in a turn");
+    CHECK(n == 1, "SELECT visits MOTION once in a turn");
     tap(H1_BTN_HOME);
     tap(H1_BTN_FX);
     tap(H1_BTN_FX);
     h1_control_set(H1_ENC_K2, 30);
-    CHECK(st.fx2[st.inst][1] == 30 && st.fx2[st.inst][0] == 0, "a knob on FX2 sets that instrument's effect");
+    CHECK(st.fx2[st.inst][2] == 30 && st.fx2[st.inst][1] == 0, "a knob on MOTION sets that instrument's effect");
     h1_encoder(H1_ENC_PRESET, 1);
-    CHECK(st.fx2[st.inst][1] == 0, "and the next instrument has its own");
+    CHECK(st.fx2[st.inst][2] == 0, "and the next instrument has its own");
     h1_encoder(H1_ENC_PRESET, -1);
     tap(H1_BTN_HOME);
 }
@@ -180,14 +181,14 @@ static void state(void)
         for (j = 0; j < 4; j++)
             st.fx2[i][j] = (uint8_t)(i * 4 + j + 1);
     p = (const uint8_t *)h1_state(&size);
-    CHECK(size == sizeof(H1State) && size == 3740u, "a version 10 state is 3740 bytes");
-    CHECK(p[offsetof(H1State, version)] == 10, "and says so");
+    CHECK(size == sizeof(H1State) && size == 3824u, "a version 11 state is 3824 bytes");
+    CHECK(p[offsetof(H1State, version)] == 11, "and says so");
     memcpy(full, p, size);
 
     memcpy(blob, full, H1_VERSION_9_SIZE);       /* a version 9 state: what is before fx2, version 9 */
     blob[offsetof(H1State, version)] = 9;
     CHECK(h1_state_load(blob, (uint32_t)H1_VERSION_9_SIZE) == 0, "a version 9 state loads");
-    CHECK(st.version == 10 && st.ip[3].fx[0] == 37 && st.keys[1] == 4 && st.glo[0] == 140 && st.knob[2][1][3] == 66
+    CHECK(st.version == 11 && st.ip[3].fx[0] == 37 && st.keys[1] == 4 && st.glo[0] == 140 && st.knob[2][1][3] == 66
           && st.steps[5][0] == 40, "with everything else as it was");
     for (i = 0, j = 0; i < NSLOT * 4; i++)
         j |= ((const uint8_t *)st.fx2)[i];
@@ -196,7 +197,7 @@ static void state(void)
     blob[offsetof(H1State, version)] = 10;
     CHECK(h1_state_load(blob, (uint32_t)H1_VERSION_9_SIZE) != 0, "and a version 10 byte on version 9's size");
 
-    CHECK(h1_state_load(full, size) == 0, "a version 10 state loads");
+    CHECK(h1_state_load(full, size) == 0, "the saved state loads");
     CHECK(st.fx2[0][0] == 1 && st.fx2[3][2] == 15 && st.fx2[NSLOT - 1][3] == NSLOT * 4, "and keeps FX2 as saved");
     full[offsetof(H1State, fx2) + 5] = 250;
     CHECK(h1_state_load(full, size) == 0 && st.fx2[1][1] == 100, "a value out of range is clamped");
@@ -208,7 +209,7 @@ static void state(void)
     opt[OPT_FX] = 1;
     tap(H1_BTN_FX);
     tap(H1_BTN_FX);
-    h1_control_set(H1_ENC_K3, 40);
+    h1_control_set(H1_ENC_K2, 40);               /* PHASER */
     CHECK(st.fx2[0][2] == 40 && st.fx2[7][2] == 40 && st.fx2[NINST - 1][2] == 40, "FX ALL gives every instrument the FX2 in hand");
     opt[OPT_FX] = 0;
     tap(H1_BTN_HOME);

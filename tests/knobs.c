@@ -293,7 +293,7 @@ int main(void)
     to(7, 3);
     set4(9, 9, 9, 9);
     to(4, 6);
-    tap(H1_BTN_FX);
+    tap(H1_BTN_FX); h1_encoder(H1_ENC_SELECT, -1);
     h1_control_set(H1_ENC_K1, 77);               /* ECHO, a page of the instrument */
     tap(H1_BTN_HOME);
     tap(H1_BTN_SAVE);
@@ -304,14 +304,14 @@ int main(void)
     CHECK(as_new() && h1_algorithm() == 6, "hold SAVE: the algorithm in hand's knobs are as new");
     to(4, 2);
     CHECK(are(1, 2, 3, 4), "and the instrument's other algorithms are left alone");
-    tap(H1_BTN_FX);
+    tap(H1_BTN_FX); h1_encoder(H1_ENC_SELECT, -1);
     CHECK(knob(0) == 77, "and its pages");
     tap(H1_BTN_HOME);
     to(4, 6);
     set4(5, 6, 7, 8);
     hold(H1_BTN_SAVE, 2800);
     CHECK(h1_instrument() == 4 && all_as_new(4), "held on: every algorithm of the instrument is as new");
-    tap(H1_BTN_FX);
+    tap(H1_BTN_FX); h1_encoder(H1_ENC_SELECT, -1);
     CHECK(knob(0) == insts[4]->def.fx[0], "and its pages");
     tap(H1_BTN_HOME);
     to(7, 3);

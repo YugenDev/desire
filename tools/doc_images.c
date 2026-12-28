@@ -1,6 +1,6 @@
 /* Renders the README's pictures from the core itself, so they are the real firmware:
  *   docs/img/desire/<instrument>.png   every instrument, a chord just played (240 x 240)
- *   docs/img/page.png                  a settings page (FX)
+ *   docs/img/page.png                  a settings page (COLOR, the first effects page)
  *   docs/img/hud.png                   the home screen with the knob strip pinned (EDIT)
  * Build and run from the repository root (any C99 compiler, no libraries):
  *   cc -std=c99 -O2 -Icore core/[a-z]*.c tools/doc_images.c -lm -o build/doc_images && build/doc_images
