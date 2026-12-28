@@ -114,9 +114,9 @@ New instruments (S2), appended after PLUNK:
 - T76 [S24] delegated (parallel with T77, disjoint files): COMPUTER as Ninajirachi's basses — status: done (f75a651, 0a928a1)
 - T77 [S25] delegated (parallel with T76): FX2 page, state version 10 — status: done (2af036d, verifier fixes 5a11872). Risk: item 1 (persisted state format) -> independent verifier.
 
-- [ ] T78 S26 delegated (writer, parallel with T79): SIMMER -> Turnstile in core/inst_diablo.c
-- [ ] T79 S27 delegated (writer, parallel with T78): MAINFRAME -> Fontaines D.C. in core/inst_computer.c
-- [ ] T80 S26-S27 inline: shared surfaces (README tables and gallery, splash icons in ui.c, h1_loop_mid.py names, CHANGELOG), suite, build, install
+- [x] T78 S26 delegated (writer, parallel with T79): SIMMER -> Turnstile in core/inst_diablo.c: STAGEDIVE (db26174)
+- [x] T79 S27 delegated (writer, parallel with T78): MAINFRAME -> Fontaines D.C. in core/inst_computer.c: LIBERTIES
+- [~] T80 S26-S27 inline: shared surfaces (README tables and gallery, splash icons in ui.c, h1_loop_mid.py names, CHANGELOG), suite, build, install
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -166,3 +166,4 @@ New instruments (S2), appended after PLUNK:
 - L46 (2026-12-27): "antes de hacer la instalacion ahora dale un barrido general al codigo para dejarlo con las mejores practicas posibles y listo para publicarlo" -> release/CI workflows build desire packages, dist/desire.rfm1 names Desire, README gallery and install route are Desire's, docs use FM-1_214, LF via .gitattributes, one -Wconversion fix (2d42f9d). Tests 0 failed, fuzz clean, 0.13.0 installed: FM-1_214001300. Open: app/fm1.toml repo and git origin still point to jakehandy/h1.
 - L47 (2026-12-28, user): "Quiero que los instrumentos de simmer y mainframe ahora sean basados en los artistas turnstile y fointaines DC"
 - L48: docs rewrite committed as b73bf1c, not pushed yet. Mapping taken in the order given. Route: two parallel writers (independent units, disjoint files, each research plus a full instrument), parent owns shared files.
+- L49 (2026-12-28, user): "Sí, subí todo junto cuando esté listo". Pushed 30aa875..7f0a071 to YugenDev/desire main. Suite 0 failed, fuzz clean, 0.14.0 built (FM-1_214001400, SRAM free 34052 B). Install pending: the port "Desire 2" is listed but does not answer.
