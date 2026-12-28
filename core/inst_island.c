@@ -329,7 +329,7 @@ static SMALL void island_draw(const Vis *vis)
 }
 
 const InstDef inst_island = {
-    "ISLAND",
+    "CASTAWAY",
     {110, 225, 210},
     {"VOWEL", "FLIP", "BREATH", "GRIT"},
     {"YELP", "AH", "OOH", "YODEL", "BRAT", "SIREN", "CHOIR", "ROBOT"},

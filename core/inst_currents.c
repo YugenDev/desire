@@ -367,10 +367,10 @@ static SMALL void d_draw(const Vis *vis)
 }
 
 const InstDef inst_currents = {
-    "CURRENTS",
+    "UNDERTOW",
     {150, 80, 255},
     {"CUTOFF", "PHASER", "TAPE", "DRIVE"},
-    {"LETIT", "LESSI", "PROONE", "D50", "SLOWRSH", "BORDER", "LONER", "ELEPHNT", "DEADBT"},
+    {"YIELD", "ENVY", "PROONE", "D50", "TIDAL", "EDGE", "ALONE", "TUSK", "STOMP"},
     {{45, 55, 40, 30}, 0, {6, 60, 100, 78}, {0, 55, 0, 0}, {0, 3, 10, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.27f,
     d_block, d_note, d_render, 0, d_draw,

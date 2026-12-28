@@ -1,13 +1,13 @@
-/* CURRENTS's ninth algorithm, DEADBT, and what it took: an instrument may have nine algorithms, so a part
+/* UNDERTOW's ninth algorithm, STOMP, and what it took: an instrument may have nine algorithms, so a part
  * (an instrument and its algorithm, what a recorded note remembers) is counted, not packed in bits, the
  * state is version 9 and a loop saved is version 2. Run by tests/run_tests.sh: the core alone.
  *
- *   ALGORITHM     CURRENTS turns through nine, every other instrument through eight
- *   DEADBT        sounds, about as loud as CURRENTS's other algorithms
+ *   ALGORITHM     UNDERTOW turns through nine, every other instrument through eight
+ *   STOMP        sounds, about as loud as UNDERTOW's other algorithms
  *   version 8     a 0.2.2 state loads: its knobs, its steps' and layers' parts read the old way
  *   slots         a version 9 state saved with fewer instruments: the ones after come up as new
  *   loop v1       a 0.2.2 loop loads, its notes' parts read the old way
- *   round trip    DEADBT, its knobs and a loop played on it come back from a save */
+ *   round trip    STOMP, its knobs and a loop played on it come back from a save */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +16,7 @@
 #include "../core/h1.h"
 
 #define OLD_PART(inst, algo) ((uint8_t)(0x80u | ((uint32_t)(inst) << 3) | ((uint32_t)(algo) & 7u)))
-#define CURRENTS 9
+#define UNDERTOW 9
 
 static uint32_t ms;
 static int fails, checks;
@@ -42,11 +42,11 @@ static void go(int msec)
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void to(int inst, int algo) { h1_control_set(H1_ENC_PRESET, inst); h1_control_set(H1_ENC_ALGO, algo); }
 
-static double phrase(int algo)                   /* the same notes on one of CURRENTS's algorithms: how loud */
+static double phrase(int algo)                   /* the same notes on one of UNDERTOW's algorithms: how loud */
 {
     int k;
     h1_init(44100);
-    to(CURRENTS, algo);
+    to(UNDERTOW, algo);
     go(200);
     energy = 0.0;
     peak = 0;
@@ -70,15 +70,15 @@ int main(void)
 
     /* ---- ALGORITHM ---- */
     h1_init(44100);
-    CHECK(NALGOS(CURRENTS) == 9 && !strcmp(insts[CURRENTS]->algo[8], "DEADBT"), "CURRENTS has nine algorithms, the ninth DEADBT");
+    CHECK(NALGOS(UNDERTOW) == 9 && !strcmp(insts[UNDERTOW]->algo[8], "STOMP"), "UNDERTOW has nine algorithms, the ninth STOMP");
     for (i = 0; i < NINST; i++)
-        if (i != CURRENTS)
+        if (i != UNDERTOW)
             CHECK(NALGOS(i) == 8, "every other instrument has eight");
-    to(CURRENTS, 7);
+    to(UNDERTOW, 7);
     h1_encoder(H1_ENC_ALGO, 1);
-    CHECK(h1_algorithm() == 8, "on CURRENTS ALGORITHM turns on from ELEPHNT to DEADBT");
+    CHECK(h1_algorithm() == 8, "on UNDERTOW ALGORITHM turns on from TUSK to STOMP");
     h1_encoder(H1_ENC_ALGO, 1);
-    CHECK(h1_algorithm() == 0, "and from DEADBT round to LETIT");
+    CHECK(h1_algorithm() == 0, "and from STOMP round to YIELD");
     to(2, 7);
     h1_encoder(H1_ENC_ALGO, 1);
     CHECK(h1_algorithm() == 0, "on another instrument it goes round after the eighth");
@@ -86,9 +86,9 @@ int main(void)
     CHECK(h1_algorithm() == 7, "and cannot be set to a ninth");
     CHECK(1u + 15u * NALGO + 8u <= 255u && PART_INST(PART(13, 8)) == 13 && PART_ALGO(PART(13, 8)) == 8 && !PART_SOME(0),
           "a part fits sixteen instruments of nine in a byte, and 0 is none");
-    CHECK(!part_ok(PART(2, 8)) && part_ok(PART(CURRENTS, 8)), "a ninth algorithm is a part only where there is one");
+    CHECK(!part_ok(PART(2, 8)) && part_ok(PART(UNDERTOW, 8)), "a ninth algorithm is a part only where there is one");
 
-    /* ---- DEADBT sounds, as loud as the rest ---- */
+    /* ---- STOMP sounds, as loud as the rest ---- */
     for (a = 0; a < NALGO; a++) {
         e[a] = phrase(a);
         if (a == 8)
@@ -96,12 +96,12 @@ int main(void)
         if (e[a] < lo) lo = e[a];
         if (e[a] > hi) hi = e[a];
     }
-    CHECK(peak > 400000, "DEADBT is heard");
-    CHECK(e[8] > lo * 0.5 && e[8] < hi * 2.0, "and sits among CURRENTS's others, within 3 dB of their range");
+    CHECK(peak > 400000, "STOMP is heard");
+    CHECK(e[8] > lo * 0.5 && e[8] < hi * 2.0, "and sits among UNDERTOW's others, within 3 dB of their range");
 
     /* ---- a version 8 state (0.2.2): fourteen instruments of eight algorithms, its parts in bits ---- */
     h1_init(44100);
-    to(CURRENTS, 3);
+    to(UNDERTOW, 3);
     h1_midi(0xB0, 20, 127);                      /* GROWL's first knob, as saved */
     p = (const uint8_t *)h1_state(&size);
     memset(blob, 0xAA, sizeof blob);
@@ -121,17 +121,17 @@ int main(void)
         o->version = 8;
         o->step_part[5][0] = OLD_PART(4, 6);
         o->steps[5][0] = 61;
-        o->layer[2].part = OLD_PART(CURRENTS, 3);
+        o->layer[2].part = OLD_PART(UNDERTOW, 3);
         o->knob[13][7][2] = 42;                  /* the last of the fourteen's last knob table entry */
     }
     h1_init(44100);
     st.knob[14][1][0] = 7;                       /* (a slot past the fourteen: what is there now must not show through) */
     CHECK(h1_state_load(blob, (uint32_t)H1_VERSION_8_SIZE) == 0, "a version 8 state loads");
-    CHECK(h1_instrument() == CURRENTS && h1_algorithm() == 3, "with what it held");
-    CHECK(KNOBS(CURRENTS, 3)[0] == 100, "its knobs kept");
+    CHECK(h1_instrument() == UNDERTOW && h1_algorithm() == 3, "with what it held");
+    CHECK(KNOBS(UNDERTOW, 3)[0] == 100, "its knobs kept");
     CHECK(st.step_part[5][0] == PART(4, 6), "a step's part read the old way");
-    CHECK(st.layer[2].part == PART(CURRENTS, 3), "a layer's part read the old way");
-    CHECK(!memcmp(st.knob[CURRENTS][8], insts[CURRENTS]->def.knob0, 4), "DEADBT's knobs as new");
+    CHECK(st.layer[2].part == PART(UNDERTOW, 3), "a layer's part read the old way");
+    CHECK(!memcmp(st.knob[UNDERTOW][8], insts[UNDERTOW]->def.knob0, 4), "STOMP's knobs as new");
     CHECK(st.knob[13][7][2] == 42, "the knob table read across, instrument by instrument");
     CHECK(st.knob[14][1][0] == (NINST > 14 ? insts[NINST > 14 ? 14 : 0]->def.knob0[0] : 0) && st.ninst == NINST,
           "the slot past the fourteen as new (or empty), and the count saved");
@@ -141,7 +141,7 @@ int main(void)
 
     /* ---- a loop saved by 0.2.2 (version 1): its parts read the old way ---- */
     h1_init(44100);
-    to(CURRENTS, 3);
+    to(UNDERTOW, 3);
     tap(H1_BTN_REC);
     h1_key(7, 1); go(150); h1_key(7, 0); go(150);
     tap(H1_BTN_REC);
@@ -152,8 +152,8 @@ int main(void)
     CHECK(lsize > 12u && p[4] == 2, "a loop is saved as version 2");
     memcpy(lblob, p, lsize);
     for (i = 12; i + 8 <= (int)lsize; i += 8)
-        if (lblob[i + 4] == PART(CURRENTS, 3))
-            lblob[i + 4] = OLD_PART(CURRENTS, 3);
+        if (lblob[i + 4] == PART(UNDERTOW, 3))
+            lblob[i + 4] = OLD_PART(UNDERTOW, 3);
     lblob[4] = 1;
     h1_init(44100);
     CHECK(h1_loop_load(lblob, lsize) == 0, "a version 1 loop loads");
@@ -161,13 +161,13 @@ int main(void)
     {
         int n = 0, ok = 1;
         for (i = 12; i + 8 <= (int)lsize; i += 8, n++)
-            ok &= p[i + 4] == PART(CURRENTS, 3) || p[i + 4] == 0;
+            ok &= p[i + 4] == PART(UNDERTOW, 3) || p[i + 4] == 0;
         CHECK(n > 0 && ok, "its notes' parts read the old way");
     }
 
-    /* ---- DEADBT saved and back ---- */
+    /* ---- STOMP saved and back ---- */
     h1_init(44100);
-    to(CURRENTS, 8);
+    to(UNDERTOW, 8);
     h1_midi(0xB0, 21, 127);                      /* HEAT */
     tap(H1_BTN_REC);
     h1_key(9, 1); go(150); h1_key(9, 0); go(150);
@@ -182,13 +182,13 @@ int main(void)
     memcpy(lblob, p, lsize);
     h1_init(44100);
     CHECK(h1_state_load(blob + 0, size) == 0 && h1_loop_load(lblob, lsize) == 0, "both load again");
-    CHECK(h1_instrument() == CURRENTS && h1_algorithm() == 8 && st.knob[CURRENTS][8][1] == 100, "on DEADBT, its knobs where they were");
+    CHECK(h1_instrument() == UNDERTOW && h1_algorithm() == 8 && st.knob[UNDERTOW][8][1] == 100, "on STOMP, its knobs where they were");
     p = (const uint8_t *)h1_loop(&lsize);
     {
         int n = 0, ok = 1;
         for (i = 12; i + 8 <= (int)lsize; i += 8, n++)
-            ok &= p[i + 4] == PART(CURRENTS, 8) || p[i + 4] == 0;
-        CHECK(n > 0 && ok, "and the loop's notes still on DEADBT");
+            ok &= p[i + 4] == PART(UNDERTOW, 8) || p[i + 4] == 0;
+        CHECK(n > 0 && ok, "and the loop's notes still on STOMP");
     }
     energy = 0.0;
     tap(H1_BTN_PLAY);

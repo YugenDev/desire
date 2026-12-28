@@ -432,10 +432,10 @@ static SMALL void computer_draw(const Vis *vis)
 }
 
 const InstDef inst_computer = {
-    "COMPUTER",
+    "MAINFRAME",
     {110, 200, 255},
     {"PUMP", "CRUNCH", "CHOP", "SHINE"},
-    {"IPOD", "SING", "INFOHAZ", "CSIRAC", "BATTERY", "DELETE", "LONDON", "ILOVEMY"},
+    {"POCKET", "CHIRP", "PLUNGE", "VACUUM", "CHARGE", "ERASE", "FOG", "ADORE"},
     {{50, 50, 30, 50}, 0, {0, 40, 80, 30}, {0, 55, 0, 0}, {22, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.761f,
     computer_block, computer_note, computer_render, 0, computer_draw,

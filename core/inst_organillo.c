@@ -385,10 +385,10 @@ static SMALL void org_draw(const Vis *vis)
 }
 
 const InstDef inst_organillo = {
-    "ORGANILLO",
+    "CALLEJERO",
     {250, 168, 56},
     {"WARP", "BODY", "GRIT", "808"},
-    {"SENTADO", "MEREZCO", "COMODIG", "HONESTO", "EXIGES", "CAYENDO", "VEN", "RUIDO"},
+    {"BANCO", "DIGNO", "BUTACA", "VERDAD", "RECLAMO", "OTONO", "ACERCA", "BULLA"},
     {{50, 40, 50, 25}, 0, {3, 55, 100, 70}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.14f,
     org_block, org_note, org_render, 0, org_draw,

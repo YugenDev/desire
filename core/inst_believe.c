@@ -299,10 +299,10 @@ static SMALL void believe_draw(const Vis *vis)
 }
 
 const InstDef inst_believe = {
-    "BELIEVE",
+    "DEVOTION",
     {255, 236, 170},
     {"GLOW", "LIFT", "SPREAD", "AIR"},
-    {"BELIEVE", "HALO", "ANTHEM", "PRAYER", "CANDLE", "WHISTLE", "EUPHOR", "VIGIL"},
+    {"FAITH", "HALO", "ANTHEM", "PRAYER", "CANDLE", "WHISTLE", "RAPTURE", "VIGIL"},
     {{50, 25, 45, 30}, 0, {10, 40, 85, 55}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.428f,
     believe_block, believe_note, believe_render, 0, believe_draw,

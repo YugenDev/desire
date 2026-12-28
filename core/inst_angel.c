@@ -360,10 +360,10 @@ static SMALL void angel_draw(const Vis *vis)
 }
 
 const InstDef inst_angel = {
-    "ANGEL",
+    "SERAPH",
     {220, 235, 255},
     {"SHINE", "HALO", "DECAY", "AIR"},
-    {"ANGEL", "HARP", "HALO", "ORBIT", "SIGNAL", "STARS", "CELESTA", "WINGS"},
+    {"GRACE", "HARP", "HALO", "ORBIT", "SIGNAL", "STARS", "CELESTA", "WINGS"},
     {{50, 40, 50, 50}, 0, {0, 50, 100, 38}, {0, 55, 0, 0}, {14, 3, 22, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.169f,
     angel_block, angel_note, angel_render, 0, angel_draw,

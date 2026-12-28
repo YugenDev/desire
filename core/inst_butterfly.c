@@ -380,10 +380,10 @@ static SMALL void butterfly_draw(const Vis *vis)
 }
 
 const InstDef inst_butterfly = {
-    "BUTTERFLY",
+    "CHRYSALIS",
     {255, 214, 120},
     {"VOWEL", "CHOIR", "SWELL", "AIR"},
-    {"AAH", "OOH", "CHILD", "HYMN", "HUM", "CATHED", "WALTZ", "NET"},
+    {"AAH", "OOH", "CHILD", "HYMN", "HUM", "CATHED", "WALTZ", "MESH"},
     {{45, 55, 50, 35}, 0, {30, 60, 100, 85}, {0, 55, 0, 0}, {18, 30, 55, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.428f,
     butterfly_block, butterfly_note, butterfly_render, 0, butterfly_draw,

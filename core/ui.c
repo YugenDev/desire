@@ -1211,101 +1211,101 @@ static APART void draw_icon(int i, f32 t)
 {
     f32 u;
     switch (i) {
-    case 0:                                      /* PRETTY: the cover's subway car */
+    case 0:                                      /* REVERIE: the cover's subway car */
         ib(-1.0f, -0.6f, 1.0f, 0.5f); ib(-0.75f, -0.35f, -0.1f, 0.1f); ib(0.1f, -0.35f, 0.75f, 0.1f);
         id(-0.55f, 0.72f, 0.16f, 1.0f); id(0.55f, 0.72f, 0.16f, 1.0f);
         break;
-    case 1:                                      /* BELIEVE: a sun coming up */
+    case 1:                                      /* DEVOTION: a sun coming up */
         ia(0.0f, 0.45f, 0.5f, 0.5f, 1.0f); il(-1.0f, 0.45f, 1.0f, 0.45f);
         for (u = 0.0f; u < 0.9f; u += 0.2f) {
             f32 c = cos_turns(0.55f + u), s = sin_turns(0.55f + u);
             il(0.68f * c, 0.45f + 0.68f * s, 0.98f * c, 0.45f + 0.98f * s);
         }
         break;
-    case 2:                                      /* FREQUENCY: the boombox */
+    case 2:                                      /* TRANSMIT: the boombox */
         ib(-1.0f, -0.4f, 1.0f, 0.65f); ir(-0.5f, 0.13f, 0.3f); ir(0.5f, 0.13f, 0.3f);
         il(-0.6f, -0.4f, -0.6f, -0.75f); il(-0.6f, -0.75f, 0.6f, -0.75f); il(0.6f, -0.75f, 0.6f, -0.4f);
         break;
-    case 3:                                      /* VAMPIRE: a lip and two fangs */
+    case 3:                                      /* NOCTURNE: a lip and two fangs */
         il(-0.9f, -0.25f, 0.9f, -0.25f); ia(0.0f, -0.25f, 0.9f, 0.02f, 0.48f);
         it(-0.5f, -0.25f, -0.2f, -0.25f, -0.35f, 0.4f, 1.0f); it(0.2f, -0.25f, 0.5f, -0.25f, 0.35f, 0.4f, 1.0f);
         break;
-    case 4:                                      /* TUNNEL: wire rings flying at you */
+    case 4:                                      /* WORMHOLE: wire rings flying at you */
         u = fractf(t * 0.8f);
         ir(0.0f, 0.0f, 1.0f); ir(0.0f, 0.0f, 0.3f + 0.6f * u); ir(0.0f, 0.0f, 0.2f);
         il(-0.14f, -0.14f, -0.7f, -0.7f); il(0.14f, -0.14f, 0.7f, -0.7f); il(-0.14f, 0.14f, -0.7f, 0.7f); il(0.14f, 0.14f, 0.7f, 0.7f);
         break;
-    case 5:                                      /* COMPUTER: the screen she loves, a heart on it */
+    case 5:                                      /* MAINFRAME: the screen she loves, a heart on it */
         ib(-1.0f, -0.8f, 1.0f, 0.4f); il(0.0f, 0.4f, 0.0f, 0.75f); il(-0.5f, 0.8f, 0.5f, 0.8f);
         id(-0.14f, -0.32f, 0.17f, 1.0f); id(0.14f, -0.32f, 0.17f, 1.0f); it(-0.3f, -0.27f, 0.3f, -0.27f, 0.0f, 0.05f, 1.0f);
         break;
-    case 6:                                      /* IMAGE: the low-poly product on its pedestal */
+    case 6:                                      /* TELESHOP: the low-poly product on its pedestal */
         u = 0.35f * sin_turns(t * 0.6f);
         il(0.0f, -1.0f, -0.8f, -0.25f); il(-0.8f, -0.25f, 0.0f, 0.7f); il(0.0f, 0.7f, 0.8f, -0.25f); il(0.8f, -0.25f, 0.0f, -1.0f);
         il(-0.8f, -0.25f, 0.8f, -0.25f); il(0.0f, -1.0f, u, -0.25f); il(u, -0.25f, 0.0f, 0.7f);
         il(-0.6f, 0.95f, 0.6f, 0.95f);
         break;
-    case 7:                                      /* KILLING: the clock on the wall, its hand going round */
+    case 7:                                      /* HOURGLASS: the clock on the wall, its hand going round */
         ir(0.0f, 0.0f, 1.0f); il(0.0f, 0.0f, 0.0f, -0.55f);
         il(0.0f, 0.0f, 0.78f * cos_turns(t * 0.5f - 0.25f), 0.78f * sin_turns(t * 0.5f - 0.25f));
         id(0.0f, 0.0f, 0.14f, 1.0f);
         break;
-    case 8:                                      /* ANGEL: a satellite, panels out */
+    case 8:                                      /* SERAPH: a satellite, panels out */
         g_rect(ic_x - 0.25f * ic_s, ic_y - 0.25f * ic_s, 0.5f * ic_s, 0.5f * ic_s, ic_a);
         ib(-1.0f, -0.3f, -0.45f, 0.3f); ib(0.45f, -0.3f, 1.0f, 0.3f); il(-0.45f, 0.0f, -0.25f, 0.0f); il(0.25f, 0.0f, 0.45f, 0.0f);
         il(0.0f, -0.25f, 0.0f, -0.7f); id(0.0f, -0.8f, 0.14f, 1.0f);
         break;
-    case 9:                                      /* CURRENTS: a wave rolling by */
+    case 9:                                      /* UNDERTOW: a wave rolling by */
         for (u = -1.0f; u < 0.95f; u += 0.125f) {
             il(u, 0.4f * sin_turns(u * 0.75f + t * 0.5f) - 0.15f, u + 0.125f, 0.4f * sin_turns((u + 0.125f) * 0.75f + t * 0.5f) - 0.15f);
             il(u, 0.25f * sin_turns(u * 0.75f + t * 0.5f + 0.3f) + 0.5f, u + 0.125f, 0.25f * sin_turns((u + 0.125f) * 0.75f + t * 0.5f + 0.3f) + 0.5f);
         }
         break;
-    case 10:                                     /* LOVE: the theremin, rod and loop */
+    case 10:                                     /* ETHER: the theremin, rod and loop */
         ib(-0.8f, 0.3f, 0.6f, 0.75f); il(0.45f, 0.3f, 0.45f, -1.0f); ia(-0.8f, 0.05f, 0.3f, 0.25f, 1.0f);
         break;
-    case 11:                                     /* AMNESIAC: a tear */
+    case 11:                                     /* LETHE: a tear */
         id(0.0f, 0.35f, 0.55f, 0.85f); it(0.0f, -1.0f, -0.52f, 0.2f, 0.52f, 0.2f, 0.85f);
         break;
-    case 12:                                     /* DISCOVERY: the helmet and its visor */
+    case 12:                                     /* CHROME: the helmet and its visor */
         g_ellipse(ic_x, ic_y, 0.78f * ic_s, ic_s, 1.3f, ic_a);
         g_rect(ic_x - 0.62f * ic_s, ic_y - 0.25f * ic_s, 1.24f * ic_s, 0.45f * ic_s, ic_a * 0.9f);
         il(0.0f, 0.55f, 0.0f, 0.9f);
         break;
-    case 13:                                     /* FLY: a gull at six in the morning */
+    case 13:                                     /* AIRBORNE: a gull at six in the morning */
         u = 0.08f * sin_turns(t * 1.2f);
         ia(-0.45f, 0.15f + u, 0.48f, 0.55f, 0.95f); ia(0.45f, 0.15f + u, 0.48f, 0.55f, 0.95f);
         break;
-    case 14:                                     /* FEAR: the heartbeat kick */
+    case 14:                                     /* TREMOR: the heartbeat kick */
         il(-1.0f, 0.1f, -0.45f, 0.1f); il(-0.45f, 0.1f, -0.22f, -0.85f); il(-0.22f, -0.85f, 0.05f, 0.8f);
         il(0.05f, 0.8f, 0.28f, 0.1f); il(0.28f, 0.1f, 1.0f, 0.1f);
         break;
-    case 15:                                     /* CHANGE: the 8-ball */
+    case 15:                                     /* ORACLE: the 8-ball */
         id(0.0f, 0.0f, 1.0f, 0.35f); ir(0.0f, 0.0f, 1.0f); id(0.12f, -0.12f, 0.46f, 0.0f);
         ir(0.12f, -0.12f, 0.46f); g_text(ic_x + 0.12f * ic_s, ic_y - 0.42f * ic_s, "8", 0.6f * ic_s, 1.1f, ic_a, 1);
         break;
-    case 16:                                     /* ISLAND: a palm on a little island */
+    case 16:                                     /* CASTAWAY: a palm on a little island */
         ia(0.0f, 1.0f, 0.95f, 0.5f, 1.0f); il(0.0f, 0.05f, 0.15f, -0.65f);
         il(0.15f, -0.65f, -0.6f, -0.45f); il(0.15f, -0.65f, 0.9f, -0.4f); il(0.15f, -0.65f, -0.3f, -1.0f); il(0.15f, -0.65f, 0.6f, -1.05f);
         break;
-    case 17:                                     /* EARRINGS: a hoop and its pearl, swinging */
+    case 17:                                     /* KEEPSAKE: a hoop and its pearl, swinging */
         u = 0.12f * sin_turns(t * 0.9f);
         id(0.0f, -0.85f, 0.15f, 1.0f); il(0.0f, -0.85f, u, -0.4f); ir(u, 0.2f, 0.6f); id(u * 1.4f, 0.85f, 0.2f, 1.0f);
         break;
-    case 18:                                     /* ORGANILLO: the organ's pipes */
+    case 18:                                     /* CALLEJERO: the organ's pipes */
         il(-1.0f, 0.85f, 1.0f, 0.85f);
         for (u = -0.8f; u < 0.9f; u += 0.4f) {
             f32 top = -1.0f + 0.5f * absf(u) * 1.25f;
             il(u, 0.85f, u, top); id(u, 0.45f, 0.1f, 1.0f);
         }
         break;
-    case 19:                                     /* BUTTERFLY: the net's catch */
+    case 19:                                     /* CHRYSALIS: the net's catch */
         u = 0.4f + 0.6f * absf(cos_turns(t * 0.9f));
         it(0.0f, -0.05f, -u, -0.95f, -u * 0.95f, 0.15f, 0.8f); it(0.0f, -0.05f, u, -0.95f, u * 0.95f, 0.15f, 0.8f);
         it(0.0f, 0.05f, -u * 0.7f, 0.85f, -u * 0.5f, 0.15f, 0.55f); it(0.0f, 0.05f, u * 0.7f, 0.85f, u * 0.5f, 0.15f, 0.55f);
         il(0.0f, -0.6f, 0.0f, 0.6f);
         break;
-    default:                                     /* DIABLO: a head with horns */
+    default:                                     /* SIMMER: a head with horns */
         ir(0.0f, 0.3f, 0.6f);
         it(-0.55f, 0.0f, -0.2f, -0.25f, -0.75f, -1.0f, 1.0f); it(0.55f, 0.0f, 0.2f, -0.25f, 0.75f, -1.0f, 1.0f);
         id(-0.22f, 0.25f, 0.1f, 1.0f); id(0.22f, 0.25f, 0.1f, 1.0f);

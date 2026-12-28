@@ -358,10 +358,10 @@ static SMALL void change_draw(const Vis *vis)
 }
 
 const InstDef inst_change = {
-    "CHANGE",
+    "ORACLE",
     {40, 225, 255},
     {"SPREAD", "SNAP", "CUTOFF", "MOD"},
-    {"CHANGE", "CLIMAX", "HALFLIF", "GOFORIT", "RUNNER", "GLOOM", "ONANDON", "ENDBEGN"},
+    {"SHIFT", "PEAK", "ISOTOPE", "DARE", "SPRINT", "MURK", "ENDLESS", "CHICAGO"},
     {{50, 50, 20, 15}, 0, {0, 50, 100, 80}, {0, 55, 0, 0}, {0, 3, 18, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.27f,
     change_block, change_note, change_render, 0, change_draw,

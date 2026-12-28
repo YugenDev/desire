@@ -203,10 +203,10 @@ static SMALL void tunnel_draw(const Vis *vis)
 }
 
 const InstDef inst_tunnel = {
-    "TUNNEL",
+    "WORMHOLE",
     {80, 200, 255},
     {"SPEED", "FOCUS", "SWEEP", "GLOW"},
-    {"TUNNEL", "VISION", "PULSE", "RUSH", "COUNT", "WARP", "IRIS", "LIGHT"},
+    {"VORTEX", "FOCUS", "PULSE", "RUSH", "COUNT", "WARP", "IRIS", "LIGHT"},
     {{50, 40, 50, 50}, 0, {10, 60, 80, 50}, {0, 55, 0, 0}, {20, 4, 45, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.424f,
     tunnel_block, tunnel_note, tunnel_render, 0, tunnel_draw,

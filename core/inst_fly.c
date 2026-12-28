@@ -361,10 +361,10 @@ static SMALL void fly_draw(const Vis *vis)
 }
 
 const InstDef inst_fly = {
-    "FLY",
+    "AIRBORNE",
     {150, 170, 255},
     {"AIR", "TRIO", "GLIDE", "SKY"},
-    {"FLY", "TRIO", "DAWN", "GUITAR", "GLIDE", "GATE", "CLOUD", "JET"},
+    {"SOAR", "TRIO", "DAWN", "GUITAR", "GLIDE", "GATE", "CLOUD", "JET"},
     {{50, 60, 40, 50}, 0, {4, 50, 70, 60}, {0, 55, 0, 0}, {20, 4, 50, 55}, {0, 3, 1, 60}, {0, 0, 0}},
     0.27f,
     fly_block, fly_note, fly_render, 0, fly_draw,

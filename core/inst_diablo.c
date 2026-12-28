@@ -331,10 +331,10 @@ static SMALL void diablo_draw(const Vis *vis)
 }
 
 const InstDef inst_diablo = {
-    "DIABLO",
+    "SIMMER",
     {255, 45, 40},
     {"CUTOFF", "RESO", "DRIVE", "GLITCH"},
-    {"DUMBAI", "PIRLO", "SUPERSO", "SHEESH", "GANGSTA", "DIOSA", "PUEDE", "DIABLO"},
+    {"OASIS", "VOLANTE", "SONICO", "ASOMBRO", "BANDIDO", "DIVA", "QUIZAS", "CUERNOS"},
     {{45, 25, 25, 20}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.5f,
     diablo_block, diablo_note, diablo_render, 0, diablo_draw,

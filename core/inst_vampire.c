@@ -287,10 +287,10 @@ static SMALL void vampire_draw(const Vis *vis)
 }
 
 const InstDef inst_vampire = {
-    "VAMPIRE",
+    "NOCTURNE",
     {170, 120, 255},
     {"DARK", "FANG", "CAPE", "MIST"},
-    {"VAMPIRE", "CORNER", "ORGAN", "CAPE", "BITE", "NIGHT", "MIRROR", "BATS"},
+    {"FANG", "SHADOW", "ORGAN", "CAPE", "BITE", "NIGHT", "MIRROR", "BATS"},
     {{35, 30, 20, 30}, 0, {20, 60, 80, 50}, {5, 12, 22, 2}, {34, 6, 78, 42}, {0, 3, 1, 60}, {0, 0, 0}},
     0.225f,
     vampire_block, vampire_note, vampire_render, 0, vampire_draw,

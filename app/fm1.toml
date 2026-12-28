@@ -49,7 +49,7 @@ lcd_panel = true
 # the name people see on a listing; name above stays "h1" (file names, id, USB names)
 title = "Desire"
 tagline = "Twenty-one animated instruments for the FM-1, after Desire, I Want to Turn Into You"
-repo = "https://github.com/jakehandy/h1"   # upstream h1: desire has no repository of its own yet
+repo = "https://github.com/YugenDev/desire"
 licence = "MIT"
 credits = "Desire is an unofficial fan fork of h1 by Jake Handy (MIT), not affiliated with Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Radiohead, Djo, Malcolm Todd, LATIN MAFIA, CA7RIEL & Paco Amoroso or M-VAVE. h1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments."
 author = "Jake Handy (h1); Desire fork"
@@ -57,4 +57,4 @@ description = "A fork of h1 themed on Caroline Polachek's Desire, I Want to Turn
 tags = ["synth", "sequencer", "experimental"]
 install = "https://github.com/jakehandy/h1#install"
 site = "https://jakehandy.com/h1"
-screenshot = "docs/img/desire/pretty.png"
+screenshot = "docs/img/desire/reverie.png"

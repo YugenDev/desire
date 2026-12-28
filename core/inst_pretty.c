@@ -295,10 +295,10 @@ static SMALL void pretty_draw(const Vis *vis)
 }
 
 const InstDef inst_pretty = {
-    "PRETTY",
+    "REVERIE",
     {255, 196, 214},
     {"HAZE", "VOICE", "WOBBLE", "SHINE"},
-    {"DREAM", "PRETTY", "STREAM", "LULL", "MIRROR", "SUGAR", "COMMUTE", "DAYDRM"},
+    {"DREAM", "GLIMMER", "STREAM", "LULL", "MIRROR", "SUGAR", "COMMUTE", "DRIFT"},
     {{40, 50, 35, 50}, 0, {0, 60, 100, 50}, {0, 55, 0, 0}, {8, 4, 30, 42}, {0, 3, 1, 60}, {0, 0, 0}},
     0.27f,
     pretty_block, pretty_note, pretty_render, 0, pretty_draw,

@@ -288,10 +288,10 @@ static SMALL void image_draw(const Vis *vis)
 }
 
 const InstDef inst_image = {
-    "IMAGE",
+    "TELESHOP",
     {255, 110, 200},
     {"FUNK", "GLIMMR", "BUILD", "SHINE"},
-    {"IMAGE", "DISCO", "SPARKLE", "BASS", "STAB", "SHOP", "MONSTER", "SCISSOR"},
+    {"GLOSS", "DISCO", "SPARKLE", "BASS", "STAB", "SHOP", "MONSTER", "SCISSOR"},
     {{50, 50, 45, 5}, 0, {0, 50, 100, 40}, {0, 55, 0, 0}, {0, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.319f,
     image_block, image_note, image_render, 0, image_draw,

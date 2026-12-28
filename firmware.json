@@ -9,8 +9,8 @@
   "tags": ["synth", "sequencer", "experimental"],
   "install": "https://github.com/jakehandy/h1#install",
   "site": "https://jakehandy.com/h1",
-  "source": "https://github.com/jakehandy/h1",
-  "screenshot": "docs/img/desire/pretty.png",
+  "source": "https://github.com/YugenDev/desire",
+  "screenshot": "docs/img/desire/reverie.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],

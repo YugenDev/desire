@@ -16,6 +16,13 @@ its source taken from `app/fm1.toml`'s `repo`. The README shows Desire's 21 inst
 and installs Desire from a terminal instead of sending people to h1's Hub listing. The docs name Desire's
 identity and files. Source text is LF everywhere (`.gitattributes`).
 
+The instruments and their algorithms have new names that point at the records instead of quoting them: PRETTY is
+REVERIE, BELIEVE DEVOTION, FREQUENCY TRANSMIT, VAMPIRE NOCTURNE, TUNNEL WORMHOLE, COMPUTER MAINFRAME, IMAGE TELESHOP,
+KILLING HOURGLASS, ANGEL SERAPH, CURRENTS UNDERTOW, LOVE ETHER, AMNESIAC LETHE, DISCOVERY CHROME, FLY AIRBORNE, FEAR
+TREMOR, CHANGE ORACLE, ISLAND CASTAWAY, EARRINGS KEEPSAKE, ORGANILLO CALLEJERO, BUTTERFLY CHRYSALIS and DIABLO SIMMER.
+Algorithms named after a song became a word for what it is about (MAINFRAME's LONDON is FOG, LETHE's KARMA is BADGE).
+Slots, sounds, knobs and saved settings are unchanged. The screen reader says "Desire" at start instead of "h1".
+
 ## Desire 0.12.0
 
 COMPUTER is now a bass instrument built on Ninajirachi. Its eight algorithms are basses named after her tracks:

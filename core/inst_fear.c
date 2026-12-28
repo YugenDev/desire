@@ -309,10 +309,10 @@ SMALL static void fear_draw(const Vis *vis)
 }
 
 const InstDef inst_fear = {
-    "FEAR",
+    "TREMOR",
     {255, 50, 90},
     {"TENSE", "DARK", "BOUNCE", "SNAP"},
-    {"FEAR", "PULSE", "HEART", "DREAD", "NERVE", "SHIVER", "EYE", "TREMBLE"},
+    {"PANIC", "PULSE", "HEART", "DREAD", "NERVE", "SHIVER", "EYE", "TREMBLE"},
     {{50, 50, 30, 15}, 0, {0, 50, 100, 75}, {0, 55, 0, 0}, {0, 3, 10, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.26f,
     fear_block, fear_note, fear_render, 0, fear_draw,

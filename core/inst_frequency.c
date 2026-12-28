@@ -405,10 +405,10 @@ static SMALL void fq_draw(const Vis *vis)
 }
 
 const InstDef inst_frequency = {
-    "FREQUENCY",
+    "TRANSMIT",
     {200, 255, 100},
     {"SHAPE", "MOTION", "PUSH", "RADIO"},
-    {"FREQ", "WHATIF", "EASY", "RING", "FERRIS", "NUMB", "ROOFTOP", "RUNAWAY"},
+    {"STATIC", "MAYBE", "BREEZE", "CIRCLE", "SPOKES", "HUSH", "SKYLINE", "ESCAPE"},
     {{50, 50, 50, 30}, 0, {0, 60, 100, 50}, {0, 55, 0, 0}, {22, 5, 46, 55}, {0, 3, 1, 60}, {0, 0, 0}},
     0.475f,
     fq_block, fq_note, fq_render, 0, fq_draw,

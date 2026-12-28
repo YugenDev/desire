@@ -417,10 +417,10 @@ static SMALL void d_draw(const Vis *vis)
 }
 
 const InstDef inst_discovery = {
-    "DISCOVERY",
+    "CHROME",
     {255, 205, 110},
     {"CUTOFF", "RESO", "PUMP", "VOCODE"},
-    {"DAFUNK", "AROUND", "ONEMORE", "HARDER", "DIGITAL", "GIORGIO", "LUCKY", "TRON"},
+    {"GROOVE", "ROTATE", "ENCORE", "FORGE", "BINARY", "CLICK", "FORTUNE", "GRID"},
     {{45, 50, 55, 45}, 0, {2, 55, 100, 46}, {0, 55, 0, 0}, {10, 4, 34, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.3f,
     d_block, d_note, d_render, 0, d_draw,

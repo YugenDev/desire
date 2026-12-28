@@ -470,10 +470,10 @@ static SMALL void a_draw(const Vis *vis)
 }
 
 const InstDef inst_amnesiac = {
-    "AMNESIAC",
+    "LETHE",
     {218, 226, 200},
     {"CUTOFF", "WOBBLE", "DRIFT", "SPACE"},
-    {"EVERYTH", "DISAPPR", "IDIOTEQ", "KARMA", "PARANOI", "CLIMBNG", "RECKONR", "BLOOM"},
+    {"ORDER", "VANISH", "MACHINE", "BADGE", "CIRCUIT", "ASCEND", "TALLY", "CORAL"},
     {{35, 30, 50, 10}, 0, {12, 50, 85, 40}, {0, 55, 0, 0}, {22, 4, 30, 55}, {0, 3, 1, 60}, {0, 0, 0}},
     0.28f,
     a_block, a_note, a_render, 0, a_draw,

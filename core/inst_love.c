@@ -255,10 +255,10 @@ static SMALL void love_draw(const Vis *vis)
 }
 
 const InstDef inst_love = {
-    "LOVE",
+    "ETHER",
     {255, 120, 150},
     {"GLIDE", "VIBRA", "WARMTH", "AIR"},
-    {"LOVE", "THEREMN", "GLIDE", "WOBBLE", "HEARTS", "HALO", "CHOIR", "SPACE"},
+    {"TENDER", "THEREMN", "GLIDE", "WOBBLE", "HEARTS", "HALO", "CHOIR", "SPACE"},
     {{40, 50, 45, 25}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.27f,
     love_block, love_note, love_render, 0, love_draw,

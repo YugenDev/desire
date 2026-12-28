@@ -27,10 +27,10 @@ wait 100
 said HOME. HAZE. VOICE. WOBBLE. SHINE
 turn PRESET 1
 wait 200
-said BELIEVE. BELIEVE
+said DEVOTION. FAITH
 turn ALGO 1
 wait 200
-said BELIEVE. HALO
+said DEVOTION. HALO
 turn K1 3
 wait 600
 said GLOW
@@ -54,7 +54,7 @@ reboot
 wait 600
 turn ALGO 1
 wait 200
-said BELIEVE. ANTHEM
+said DEVOTION. ANTHEM
 # the sequencer has the white keys while it runs: REC arms the loop, a key starts the take
 tap REC
 wait 100
@@ -115,12 +115,12 @@ reboot
 wait 600
 where
 wait 100
-said h1. PRETTY. DREAM
+said Desire. REVERIE. DREAM
 reboot
 wait 600
 where
 wait 100
-said h1. BELIEVE
+said Desire. DEVOTION
 # the loop survives a power-off: record one, stop it with PLAY, let the tails go (it is written then), cut
 # the power, and PLAY after the start plays it (held REC clears what any earlier part of this left first)
 press REC

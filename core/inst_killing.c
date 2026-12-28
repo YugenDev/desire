@@ -293,10 +293,10 @@ static SMALL void killing_draw(const Vis *vis)
 }
 
 const InstDef inst_killing = {
-    "KILLING",
+    "HOURGLASS",
     {255, 200, 80},
     {"TICK", "SWING", "GLASS", "DECAY"},
-    {"KILLING", "TICK", "TOCK", "WAIT", "LOOP", "ALARM", "SAND", "MIDNITE"},
+    {"IDLE", "TICK", "TOCK", "WAIT", "LOOP", "ALARM", "SAND", "MIDNITE"},
     {{50, 40, 50, 50}, 0, {0, 40, 60, 30}, {0, 55, 0, 0}, {18, 3, 20, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.36f,
     killing_block, killing_note, killing_render, 0, killing_draw,
