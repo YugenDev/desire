@@ -39,6 +39,10 @@
  * itself (Innerspeaker cover S; pairing MINE). SLOWRSH: a sand-filled room doorway (Kolmanskop, Neil Krug S).
  * BORDER: shock rings (MINE). LONER: a fence in front of a garden, a light-leak corner (Lonerism cover S).
  * ELEPHNT: cycling bands (the video S). DEADBT: confetti ("Lost in Yesterday", live S).
+ *
+ * Where the keys play drums (BORDER, LONER, DEADBT) the scene also carries the pieces being played (MINE,
+ * generic shapes): a kick whose beater hits a head that booms and ripples, a snare struck by a stick with its
+ * wires rattling, two hats that chick shut and glint. The sphere moves up to make room.
  */
 #include "internal.h"
 #include "dsp.h"
@@ -335,6 +339,96 @@ static APART void sc_deadbt(f32 t)               /* confetti falling */
     }
 }
 
+/* ---- the drum pieces of the algorithms whose keys play them: e runs 1 -> 0 from a hit, s is how hard ---- */
+static struct { f32 e[3], s[3]; } dr;           /* 0 kick, 1 snare, 2 hat (LONER's zn) */
+static uint32_t seen_serial[NVOICE];
+
+static SMALL void drum_hits(const Vis *vis, int algo)
+{
+    static const f32 FALL[3] = {2.5f, 3.5f, 3.0f};
+    int i, z;
+    for (z = 0; z < 3; z++) {
+        if (vis->fresh) dr.e[z] = 0.0f;
+        dr.e[z] = maxf(0.0f, dr.e[z] - vis->dt * FALL[z]);
+    }
+    for (i = 0; i < NVOICE; i++) {
+        f32 s;
+        if (vis->v[i].serial == seen_serial[i]) continue;
+        seen_serial[i] = vis->v[i].serial;
+        if (vis->fresh || !vis->v[i].on || (algo != 5 && algo != 6 && algo != 8)) continue;
+        z = algo == 6 ? ((int)vis->v[i].note + 7) % 12 / 4 : 0;
+        s = 0.4f + 0.6f * (f32)vis->v[i].vel * (1.0f / 127.0f);
+        dr.s[z] = dr.e[z] > 0.6f ? maxf(dr.s[z], s) : s;       /* a chord: the hardest of them */
+        dr.e[z] = 1.0f;
+    }
+}
+
+static f32 stepq(f32 e) { return (f32)(int)(e * 4.0f + 0.99f) * 0.25f; }   /* in steps: fewer pixels change */
+
+static APART void kick(f32 cx, f32 cy, f32 r)    /* front on: the beater strikes the head, the head booms */
+{
+    int i;
+    f32 q = stepq(dr.e[0]), b = q * dr.s[0], R = r + 0.12f * r * b, bx = cx + 0.55f * r * (1.0f - q), by = cy + 0.65f * r * (1.0f - q);
+    g_mode(G_PAINT); g_disc(cx, cy, R + 3.0f, 0.0f); g_disc(cx, cy, R, 0.16f + 0.3f * b); g_mode(G_MAX);
+    g_ring(cx, cy, R, 4.0f, 0.95f);
+    g_ring(cx, cy, r - 7.0f, 1.4f, 0.55f);
+    for (i = 0; i < 6; i++) g_disc(cx + R * tsin((f32)i / 6.0f + 0.25f), cy + R * tsin((f32)i / 6.0f), 3.2f, 1.0f);
+    if (q > 0.0f)
+        for (i = 0; i < 2; i++) g_ring(cx, cy, r * (0.28f + 0.3f * (f32)i + 0.22f * (1.0f - q)), 1.6f + 2.0f * b, (0.9f - 0.2f * (f32)i) * b);
+    g_line(cx, cy + r + 12.0f, bx, by, 3.0f, 0.7f);
+    g_line(cx - 12.0f, cy + r + 12.0f, cx + 12.0f, cy + r + 12.0f, 5.0f, 0.8f);       /* the pedal */
+    g_disc(bx, by, 0.17f * r + 1.0f, 1.0f);
+}
+
+static APART void snare(f32 cx, f32 cy, f32 t)   /* the head flexes under the stick, the wires rattle below */
+{
+    int i;
+    f32 q = stepq(dr.e[1]), b = q * dr.s[1], dip = 9.0f * b, j = ((int)(t * 30.0f) & 1 ? 3.0f : -3.0f) * b;
+    f32 p[18];
+    g_mode(G_PAINT); g_rect(cx - 31.0f, cy - 4.0f, 62.0f, 36.0f, 0.0f); g_rect(cx - 28.0f, cy, 56.0f, 22.0f, 0.14f + 0.3f * b); g_mode(G_MAX);
+    g_line(cx - 28.0f, cy, cx - 28.0f, cy + 22.0f, 3.0f, 0.9f); g_line(cx + 28.0f, cy, cx + 28.0f, cy + 22.0f, 3.0f, 0.9f);
+    g_line(cx - 28.0f, cy + 22.0f, cx + 28.0f, cy + 22.0f, 3.0f, 0.9f);
+    for (i = -1; i <= 1; i++) g_line(cx + 17.0f * (f32)i, cy + 5.0f, cx + 17.0f * (f32)i, cy + 17.0f, 2.0f, 0.6f);
+    p[0] = cx - 29.0f; p[1] = cy; p[2] = cx; p[3] = cy + dip; p[4] = cx + 29.0f; p[5] = cy;
+    g_poly(p, 3, 0, 3.0f, 1.0f);                                                       /* the head */
+    for (i = 0; i < 9; i++) { p[2 * i] = cx - 24.0f + 6.0f * (f32)i; p[2 * i + 1] = cy + 28.0f + ((i & 1) ? 2.0f + j : -2.0f - j); }
+    g_poly(p, 9, 0, 1.4f, 0.6f + 0.4f * b);                                            /* the wires */
+    g_line(cx - 30.0f, cy - 34.0f + 22.0f * q, cx - 1.0f, cy - 24.0f + (24.0f + dip) * q, 3.5f, 0.95f);
+    g_disc(cx - 1.0f, cy - 24.0f + (24.0f + dip) * q, 3.5f, 1.0f);
+    if (q > 0.5f)
+        for (i = 0; i < 3; i++) {
+            f32 a = 0.62f + 0.11f * (f32)i + 0.04f, u = tsin(a + 0.25f), v = tsin(a);
+            g_line(cx + 8.0f + 9.0f * u, cy + 9.0f * v, cx + 8.0f + (13.0f + 12.0f * b) * u, cy + (13.0f + 12.0f * b) * v, 2.0f, 1.0f);
+        }
+}
+
+static APART void hats(f32 cx, f32 cy)           /* two cymbals chick shut on their stand, and glint */
+{
+    int i;
+    f32 q = stepq(dr.e[2]), b = q * dr.s[2], gap = 9.0f - 7.5f * q;
+    g_mode(G_PAINT); g_rect(cx - 33.0f, cy - 19.0f, 66.0f, 38.0f, 0.0f); g_mode(G_MAX);
+    g_line(cx, cy - 26.0f, cx, cy + 46.0f, 2.0f, 0.6f);
+    g_line(cx, cy + 34.0f, cx - 15.0f, cy + 48.0f, 2.0f, 0.6f); g_line(cx, cy + 34.0f, cx + 15.0f, cy + 48.0f, 2.0f, 0.6f);
+    for (i = -1; i <= 1; i += 2) {
+        f32 y = cy + gap * (f32)i, k = (f32)i;
+        g_fill((const f32[]){cx - 32.0f, y, cx - 9.0f, y + 7.0f * k, cx + 9.0f, y + 7.0f * k, cx + 32.0f, y}, 4, 0.6f + 0.4f * b);
+    }
+    g_disc(cx, cy - 26.0f, 3.0f, 0.9f);
+    if (q > 0.0f) {                              /* the glint, a star at the rim */
+        f32 l = 5.0f + 11.0f * b, x = cx + 26.0f, y = cy - 12.0f;
+        g_line(x - l, y, x + l, y, 2.0f, 1.0f); g_line(x, y - l, x, y + l, 2.0f, 1.0f);
+        g_line(cx - 40.0f, cy - 6.0f * b, cx - 36.0f, cy - 2.0f * b, 2.0f, b); g_line(cx - 40.0f, cy + 6.0f * b, cx - 36.0f, cy + 2.0f * b, 2.0f, b);
+    }
+}
+
+static APART void peak(f32 k0)                   /* BORDER's EQ: a curve whose narrow peak follows CUTOFF and rings */
+{
+    f32 x = 90.0f + 60.0f * (f32)(int)(k0 * 16.0f) * (1.0f / 16.0f), h = 7.0f + 16.0f * stepq(dr.e[0]) * dr.s[0], p[14];
+    p[0] = 56.0f; p[1] = 210.0f; p[2] = x - 16.0f; p[3] = 209.0f; p[4] = x - 5.0f; p[5] = 210.0f - h * 0.4f; p[6] = x; p[7] = 210.0f - h;
+    p[8] = x + 5.0f; p[9] = 210.0f - h * 0.4f; p[10] = x + 16.0f; p[11] = 209.0f; p[12] = 184.0f; p[13] = 210.0f;
+    g_poly(p, 7, 0, 2.4f, 0.9f);
+}
+
 static SMALL void d_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo;
@@ -346,6 +440,7 @@ static SMALL void d_draw(const Vis *vis)
     hop_t = maxf(0.0f, hop_t - dt * 2.5f);
     hop = (f32)(int)(hop_t * 4.0f + 0.99f) * 0.25f;
     ph = (f32)(vis->notes & 63u) * 0.37f;
+    drum_hits(vis, algo);
 
     g_dim(fade);
     switch (algo) {
@@ -354,14 +449,29 @@ static SMALL void d_draw(const Vis *vis)
     case 2: flow(ph, 6, 0.7f); sc_proone(t); orb(120.0f, 104.0f, 40.0f, lev, t, vis->last_pitch); break;
     case 3: sc_d50(); orb(120.0f, 112.0f, 24.0f, lev, t, vis->last_pitch); break;
     case 4: sc_slowrsh(t); orb(120.0f, 92.0f, 22.0f, lev, t, vis->last_pitch); break;
-    case 5:
-        flow(ph, 8, 0.72f);
-        g_ring(120.0f, 104.0f, 46.0f + 50.0f * (1.0f - hop), 2.4f, 0.95f * hop); g_ring(120.0f, 104.0f, 46.0f + 30.0f * (1.0f - hop), 1.6f, 0.7f * hop);
-        orb(120.0f, 104.0f, 40.0f + 4.0f * hop, lev, t, vis->last_pitch);
+    case 5: {                                    /* a big 808 kick, its boom thrown out as rings, the peak below */
+        f32 q = stepq(dr.e[0]);
+        flow(ph, 8, 0.5f);
+        if (q > 0.0f) g_ring(120.0f, 124.0f, 54.0f + 40.0f * (1.0f - q), 3.0f, q * dr.s[0]);
+        kick(120.0f, 124.0f, 44.0f); peak(vis->k[0]);
+        orb(120.0f, 46.0f, 22.0f, lev, t, vis->last_pitch);
         break;
-    case 6: flow(ph, 6, 0.5f); sc_loner(hop); orb(120.0f, 112.0f, 34.0f, lev, t, vis->last_pitch); break;
+    }
+    case 6:
+        flow(ph, 6, 0.35f);
+        g_dim(fade * 0.5f); sc_loner(hop); g_dim(fade);
+        kick(120.0f, 146.0f, 31.0f); snare(58.0f, 112.0f, t); hats(182.0f, 112.0f);
+        orb(120.0f, 54.0f, 22.0f, lev, t, vis->last_pitch);
+        break;
     case 7: flow(ph, 5, 0.7f); sc_elephnt(t); orb(120.0f, 104.0f, 40.0f, lev, t, vis->last_pitch); break;
-    default: flow(ph, 6, 0.7f); sc_deadbt(t); orb(120.0f, 104.0f, 40.0f, lev, t, vis->last_pitch); break;
+    default:                                     /* the 808 boom out of a guitar amp's cabinet */
+        flow(ph, 6, 0.4f); sc_deadbt(t);
+        g_poly((const f32[]){58.0f, 76.0f, 182.0f, 76.0f, 182.0f, 196.0f, 58.0f, 196.0f}, 4, 1, 3.0f, 0.75f);
+        g_line(58.0f, 90.0f, 182.0f, 90.0f, 2.0f, 0.6f);
+        g_disc(74.0f, 83.0f, 3.0f, 0.9f); g_disc(88.0f, 83.0f, 3.0f, 0.9f); g_disc(102.0f, 83.0f, 3.0f, 0.9f);
+        kick(120.0f, 134.0f, 36.0f);
+        orb(120.0f, 46.0f, 22.0f, lev, t, vis->last_pitch);
+        break;
     }
     g_dim(1.0f);
 }
