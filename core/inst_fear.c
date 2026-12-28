@@ -1,7 +1,10 @@
 /* FEAR: inspired by "Fear, Sex" (Magdalena Bay, Imaginal Disk). A dark, tense drum kit, twelve hits on the
  * twelve notes of the octave (the octave you play in tunes it), with a few dark synth hits among them: a
  * heartbeat kick, a gated snare, metal hats, toms. The picture is the video's winged eye in the sky: its
- * pupil follows the key, a drum blinks it and beats its wings, a red heart pulses below it.
+ * pupil follows the key, a drum blinks it and beats its wings. Below it stands the kit, the red heart on the
+ * kick's head, and every hit is seen on its own piece: the beater and the head, the snare and its rim, the
+ * toms under their sticks, the hats opening and closing; the synth hits shake the sky (HIT waves off the
+ * eye, STAB a bolt through it, BOOM a ring from the horizon).
  *
  *   C kick (heartbeat)  C# rim  D gated snare  D# dark hit  E F G toms  F# hat  G# metal hat  A stab
  *   A# open hat  B dread boom
@@ -176,6 +179,7 @@ static void fear_render(Voice *v, const Blk *b, f32 *out, int n)
 /* ---- picture ---------------------------------------------------------------------------- */
 static struct {
     f32 e[NDRUM];                                /* each drum's flash */
+    f32 age[NDRUM];                              /* seconds since it was struck */
     f32 blink, hb, flap, flapv, lx, ly;
     f32 heat, tilt;
     f32 shake;
@@ -186,6 +190,7 @@ SMALL static void hit(int type, f32 v)
 {
     f32 s = 0.45f + 0.55f * v;
     M.e[type] = s;
+    M.age[type] = 0.0f;
     M.heat += type == HAT || type == OHAT || type == MHAT ? s * 0.3f : s;
     if (type == KICK) M.hb = 1.0f;
     if (type == SNARE || type == HIT || type == STAB || type == BOOM || type == RIM) {
@@ -193,19 +198,6 @@ SMALL static void hit(int type, f32 v)
         M.flapv += 3.0f * s;
     }
     if (type == BOOM) M.hb = 1.0f;
-}
-
-/* small flat shapes: the hit's flash, a triangle or a diamond */
-SMALL static void shape(int i, f32 x, f32 y, f32 r, f32 a, f32 w)
-{
-    f32 p[8];
-    if (i & 1) {
-        p[0] = x; p[1] = y - r; p[2] = x + r; p[3] = y; p[4] = x; p[5] = y + r; p[6] = x - r; p[7] = y;
-        g_poly(p, 4, 1, w, a);
-    } else {
-        p[0] = x; p[1] = y - r; p[2] = x + r; p[3] = y + r * 0.8f; p[4] = x - r; p[5] = y + r * 0.8f;
-        g_poly(p, 3, 1, w, a);
-    }
 }
 
 /* the winged eye: n feathers a side fanning from the eye's corners */
@@ -220,16 +212,173 @@ SMALL static void wings(f32 cx, f32 cy, int n, f32 spread, f32 len, f32 flap, f3
         }
 }
 
-static const uint8_t SPOT[NDRUM][2] = {
-    {120, 205}, {24, 30}, {216, 30}, {24, 150}, {216, 150}, {70, 20}, {170, 20}, {24, 100}, {216, 100}, {50, 170}, {190, 170}, {120, 228},
-};
+/* ---- the kit ---------------------------------------------------------------------------- */
+#define ON(t) (M.e[t] > 0.03f)
+/* what is drawn moves in a few steps, not every frame: each step is pixels the panel has to be sent */
+static f32 lit(int t) { return ON(t) ? (f32)((int)(M.e[t] * 4.0f) + 1) * 0.25f : 0.0f; }
+static f32 since(int t) { return (f32)(int)(M.age[t] * 20.0f) * 0.05f; }
+
+/* a stick that has just landed on (x, y), coming from the side dx, and lifts away */
+SMALL static void stick(int t, f32 x, f32 y, f32 dx, f32 w)
+{
+    f32 up = minf(since(t) * 110.0f, 18.0f);
+    if (!ON(t)) return;
+    g_line(x, y - up, x + dx, y - 16.0f - 8.0f * lit(t) - up * 1.3f, w + 1.0f, 0.5f + 0.5f * lit(t));
+    g_disc(x, y - up, 3.0f, 1.0f);
+}
+
+/* a drum seen from a little above: the head flexes and fills, a ripple runs out on it */
+SMALL static void drum(int t, f32 x, f32 y, f32 rx, f32 ry, f32 depth, f32 w, f32 a)
+{
+    f32 e = lit(t), p[18], rim = ON(t) ? a + (1.0f - a) * e : a;
+    int i;
+    for (i = 0; i < 9; i++) {
+        f32 ang = (f32)i * (1.0f / 16.0f);
+        p[2 * i] = x + cos_turns(ang) * rx;
+        p[2 * i + 1] = y + depth + sin_turns(ang) * ry;
+    }
+    g_poly(p, 9, 0, w, rim);
+    g_line(x - rx, y, x - rx, y + depth, w, rim);
+    g_line(x + rx, y, x + rx, y + depth, w, rim);
+    if (ON(t)) {
+        f32 k = 0.3f + 0.6f * minf(1.0f, since(t) * 6.0f);
+        g_ellipse(x, y + 4.0f * e, rx - 2.0f, ry - 1.0f, 0.0f, 0.65f * e);
+        g_ellipse(x, y + 4.0f * e, rx * k, ry * k, 1.6f, 1.0f);
+    }
+    g_ellipse(x, y, rx, ry, w + 1.5f * e, rim);
+}
+
+/* one cymbal: a bell and two shallow sides; tilt raises the right end; up = -1 turns it over */
+SMALL static void cymbal(f32 x, f32 y, f32 hw, f32 up, f32 tilt, f32 w, f32 a)
+{
+    f32 p[6];
+    p[0] = x - hw; p[1] = y + tilt; p[2] = x; p[3] = y - 5.0f * up; p[4] = x + hw; p[5] = y - tilt;
+    g_poly(p, 3, 0, w, a);
+}
+
+SMALL static void stand(f32 x, f32 y, f32 w, f32 a)
+{
+    g_line(x, y, x, 224.0f, w, a);
+    g_line(x, 218.0f, x - 9.0f, 230.0f, w, a);
+    g_line(x, 218.0f, x + 9.0f, 230.0f, w, a);
+}
+
+/* the kick, the heart on its head: the beater swings in, the head bulges and ripples */
+SMALL static void kick(f32 w, f32 a, f32 heart, f32 pulse)
+{
+    const f32 x = 120.0f, y = 190.0f;
+    f32 e = lit(KICK), r = 34.0f + 5.0f * e, hr = 16.0f * (1.0f + 0.3f * pulse), hp[6], in, bx, by;
+    if (ON(KICK))
+        g_ring(x, y, r + 4.0f + minf(since(KICK) * 60.0f, 14.0f), 2.0f, e);
+    g_ring(x, y, r, w + 1.2f + 2.0f * e, a + (1.0f - a) * e);
+    g_disc(x - hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, heart);
+    g_disc(x + hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, heart);
+    hp[0] = x - hr; hp[1] = y - 1.0f - hr * 0.2f; hp[2] = x + hr; hp[3] = hp[1]; hp[4] = x; hp[5] = y - 3.0f + hr * 1.05f;
+    g_fill(hp, 3, heart);
+    in = ON(KICK) ? maxf(0.0f, 1.0f - since(KICK) * 6.0f) : 0.0f;    /* the beater: back to rest in a sixth of a second */
+    bx = 160.0f - 26.0f * in;
+    by = 204.0f + 8.0f * in;
+    g_line(150.0f, 232.0f, bx, by, w + 0.6f, a + (1.0f - a) * in);
+    g_disc(bx, by, 5.0f + 2.0f * in, a + (1.0f - a) * in);
+}
+
+/* every piece; a = the kit's ink at rest, heart and pulse for the kick's head */
+SMALL static void kit(f32 w, f32 a, f32 heart, f32 pulse)
+{
+    f32 e, gap, tl;
+    int i;
+    /* the hats: one stand, closed (F#) they clap and chick, open (A#) the top one lifts and shimmers */
+    stand(28.0f, 140.0f, 1.4f, 0.6f * a);
+    e = lit(OHAT);
+    gap = ON(OHAT) ? 8.0f + 14.0f * e : (ON(HAT) ? 1.0f : 6.0f);
+    tl = ON(OHAT) ? tsin(since(OHAT) * 14.0f) * 5.0f * e : 0.0f;
+    e = maxf(lit(HAT), lit(OHAT));
+    cymbal(28.0f, 134.0f - gap * 0.5f, 24.0f, 1.0f, tl, w + 0.4f, a + (1.0f - a) * minf(1.0f, e * 1.5f));
+    cymbal(28.0f, 134.0f + gap * 0.5f, 24.0f, -1.0f, 0.0f, w + 0.4f, a + (1.0f - a) * minf(1.0f, e * 1.5f));
+    if (ON(HAT))
+        for (i = -1; i <= 1; i += 2) {
+            f32 x = 28.0f + (f32)i * 28.0f, l = 4.0f + 9.0f * lit(HAT);
+            g_line(x, 130.0f, x + (f32)i * l * 0.6f, 130.0f - l, 2.0f, lit(HAT));
+            g_line(x, 138.0f, x + (f32)i * l * 0.6f, 138.0f + l, 2.0f, lit(HAT));
+        }
+    if (ON(OHAT))
+        for (i = 0; i < 4; i++) {
+            f32 x = 10.0f + (f32)i * 12.0f, y = 112.0f - (f32)(i & 1) * 7.0f - 3.0f * tsin(since(OHAT) * 9.0f + (f32)i * 0.3f);
+            g_line(x, y, x + 5.0f, y - 4.0f, 2.0f, lit(OHAT));
+        }
+    /* the metal cymbal (G#): it swings, and a hard glint */
+    stand(212.0f, 130.0f, 1.4f, 0.6f * a);
+    e = lit(MHAT);
+    tl = ON(MHAT) ? tsin(since(MHAT) * 7.0f) * 9.0f * e : 0.0f;
+    cymbal(212.0f, 130.0f, 26.0f, 1.0f, tl, w + 0.4f + 1.5f * e, a + (1.0f - a) * e);
+    if (ON(MHAT)) {
+        f32 l = 6.0f + 16.0f * e, x = 222.0f, y = 116.0f;
+        g_line(x - l, y, x + l, y, 1.6f, 1.0f);
+        g_line(x, y - l, x, y + l, 1.6f, 1.0f);
+        g_disc(x, y, 2.0f + 3.0f * e, 1.0f);
+    }
+    /* the toms: two over the kick, the floor tom to the right */
+    drum(TOMH, 90.0f, 133.0f, 21.0f, 7.0f, 13.0f, w, a);
+    drum(TOMM, 150.0f, 133.0f, 21.0f, 7.0f, 13.0f, w, a);
+    drum(TOML, 190.0f, 178.0f, 25.0f, 9.0f, 28.0f, w, a);
+    g_line(170.0f, 208.0f, 168.0f, 230.0f, w, a);
+    g_line(210.0f, 208.0f, 212.0f, 230.0f, w, a);
+    /* the snare (D), its wires buzzing; its rim (C#) */
+    stand(52.0f, 196.0f, 1.4f, 0.6f * a);
+    drum(SNARE, 52.0f, 176.0f, 25.0f, 9.0f, 13.0f, w, a);
+    if (ON(SNARE)) {
+        f32 p[18], amp = 5.0f * lit(SNARE) * (((int)(since(SNARE) * 40.0f) & 1) ? -1.0f : 1.0f);
+        for (i = 0; i < 9; i++) {
+            p[2 * i] = 28.0f + (f32)i * 6.0f;
+            p[2 * i + 1] = 200.0f + (i & 1 ? amp : -amp);
+        }
+        g_poly(p, 9, 0, 1.4f, lit(SNARE));
+    }
+    e = lit(RIM);
+    if (ON(RIM)) {                                     /* the stick laid across, its click off the rim */
+        g_ellipse(52.0f, 176.0f, 27.0f, 11.0f, 2.0f + 2.0f * e, minf(1.0f, e * 1.4f));
+        g_line(24.0f, 162.0f, 76.0f, 177.0f, w + 1.5f, 1.0f);
+        for (i = 0; i < 5; i++) {
+            f32 ang = 0.02f + 0.09f * (f32)i, c = cos_turns(ang), s = sin_turns(ang), l = 7.0f + 10.0f * e;
+            g_line(77.0f + c * 4.0f, 172.0f - s * 4.0f, 77.0f + c * l, 172.0f - s * l, 2.0f, e);
+        }
+    }
+    kick(w, a, heart, pulse);
+    stick(SNARE, 52.0f, 179.0f, -20.0f, w);
+    stick(TOMH, 90.0f, 135.0f, -16.0f, w);
+    stick(TOMM, 150.0f, 135.0f, 16.0f, w);
+    stick(TOML, 190.0f, 181.0f, 20.0f, w);
+}
+
+/* the synth hits, in the sky: HIT (D#) waves off the eye, STAB (A) a bolt down through it */
+SMALL static void sky(f32 cx, f32 cy)
+{
+    int i;
+    if (ON(HIT)) {
+        f32 e = lit(HIT), r = 29.0f + minf(since(HIT) * 40.0f, 9.0f);
+        for (i = 0; i < 2; i++) {
+            g_arc(cx, cy, r + (f32)i * 10.0f, 0.64f, 0.86f, 2.0f + 2.0f * e, e);
+            g_arc(cx, cy, r + (f32)i * 10.0f, 0.14f, 0.36f, 2.0f + 2.0f * e, e);
+        }
+    }
+    if (ON(STAB)) {
+        static const int16_t BOLT[14] = {14, 0, -5, 16, 5, 24, -1, 44, 2, 88, -5, 112, 1, 146};
+        f32 p[14], e = lit(STAB);
+        for (i = 0; i < 7; i++) {
+            p[2 * i] = cx + (f32)BOLT[2 * i];
+            p[2 * i + 1] = (f32)BOLT[2 * i + 1];
+        }
+        g_poly(p, 4, 0, 2.0f + 3.0f * e, minf(1.0f, e * 1.5f));
+        g_poly(p + 8, 3, 0, 2.0f + 3.0f * e, minf(1.0f, e * 1.5f));
+    }
+}
 
 SMALL static void fear_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nf;
     f32 dt = vis->dt, tense = vis->k[0], dark = vis->k[1], bounce = vis->k[2], snap = vis->k[3];
     f32 fade = 0.3f + 0.7f * absf(2.0f * vis->algo_t - 1.0f), w = 1.2f + 1.6f * snap;
-    f32 cx = 120.0f, cy = 78.0f, hh, pup, sh = 0.0f, hr, pulse;
+    f32 cx = 120.0f, cy = 66.0f, hh, pup, sh = 0.0f, pulse;
     f32 eye[64], tx, ty;
     static const uint8_t NF[NALGO] = {5, 4, 3, 7, 4, 6, 5, 6};
     static const uint8_t SPR[NALGO] = {5, 3, 6, 9, 2, 8, 4, 7};     /* tenths of a turn */
@@ -245,7 +394,10 @@ SMALL static void fear_draw(const Vis *vis)
             hit(vis->v[i].note % 12, (f32)vis->v[i].vel * (1.0f / 127.0f));
             if (vis->v[i].seq) M.heat = heat;        /* (a loop going round plays the table, and does not tilt it) */
         }
-    for (i = 0; i < NDRUM; i++) M.e[i] = maxf(0.0f, M.e[i] - dt * 3.0f);
+    for (i = 0; i < NDRUM; i++) {                   /* the open hat and the boom ring on; the rest are short */
+        M.e[i] = maxf(0.0f, M.e[i] - dt * (i == OHAT || i == BOOM ? 1.4f : 3.0f));
+        M.age[i] = minf(M.age[i] + dt, 4.0f);
+    }
     M.blink = maxf(0.0f, M.blink - dt * 4.0f);
     M.hb = maxf(0.0f, M.hb - dt * 5.0f);
     M.flap += M.flapv * dt;
@@ -267,8 +419,12 @@ SMALL static void fear_draw(const Vis *vis)
 
     g_origin(sh, 0.0f);
     /* the sky: a red sun, a horizon, stars, by algorithm */
-    if (algo & 1) g_disc(cx, 150.0f, 46.0f, 0.16f * (1.0f - 0.6f * dark) * fade);
-    if (algo & 2) g_line(0.0f, 140.0f, 240.0f, 140.0f, 1.0f, 0.3f * (1.0f - 0.6f * dark) * fade);
+    if (algo & 1) g_disc(cx, 112.0f, 36.0f, 0.16f * (1.0f - 0.6f * dark) * fade);
+    if (algo & 2) g_line(0.0f, 112.0f, 240.0f, 112.0f, 1.0f, 0.3f * (1.0f - 0.6f * dark) * fade);
+    if (ON(BOOM)) {                                  /* BOOM (B): the sun flares and a ring goes out over everything */
+        g_disc(cx, 112.0f, 36.0f, 0.4f * lit(BOOM));
+        g_ring(cx, 112.0f, 40.0f + minf(since(BOOM) * 170.0f, 110.0f), 3.0f + 6.0f * lit(BOOM), lit(BOOM));
+    }
     if (algo & 4)
         for (i = 0; i < 6; i++)
             g_disc((f32)(30 + i * 36 + (i & 1) * 12), (f32)(40 + (i * 53) % 90), 1.2f, 0.4f * fade);
@@ -289,20 +445,10 @@ SMALL static void fear_draw(const Vis *vis)
         g_ring(cx + M.lx, cy + M.ly, 12.0f + 2.0f * M.e[SNARE], w, 0.9f);
         g_disc(cx + M.lx, cy + M.ly, maxf(pup, 2.0f), 1.0f);
     }
-    /* the heart below: it beats on the kick and on the beat */
+    sky(cx, cy);
+    /* the kit below, the heart on the kick: it beats on the kick and on the beat */
     pulse = (1.0f - vis->beat) * (1.0f - vis->beat) * 0.25f + M.hb * (0.4f + 0.6f * bounce);
-    hr = 20.0f * (1.0f + 0.3f * pulse);
-    {
-        f32 hp[6], a = 0.85f * (1.0f - 0.5f * dark);
-        g_disc(cx - hr * 0.5f, 170.0f - hr * 0.2f, hr * 0.55f, a);
-        g_disc(cx + hr * 0.5f, 170.0f - hr * 0.2f, hr * 0.55f, a);
-        hp[0] = cx - hr * 1.0f; hp[1] = 172.0f - hr * 0.2f; hp[2] = cx + hr * 1.0f; hp[3] = hp[1]; hp[4] = cx; hp[5] = 170.0f + hr * 1.05f;
-        g_fill(hp, 3, a);
-    }
-    /* the hits flash small shapes about the eye */
-    for (i = 0; i < NDRUM; i++)
-        if (M.e[i] > 0.03f)
-            shape(i, (f32)SPOT[i][0], (f32)SPOT[i][1], 4.0f + 8.0f * M.e[i], M.e[i], w);
+    kit(w, 0.55f * (1.0f - 0.3f * dark), 0.85f * (1.0f - 0.5f * dark), pulse);
     g_origin(0.0f, 0.0f);
     if (M.tilt > 0.0f && fractf(M.tilt * 5.0f) > 0.4f)
         g_text(120.0f, 104.0f, "TILT", 18.0f, 2.6f, 1.0f, 1);
