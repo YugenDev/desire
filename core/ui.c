@@ -120,7 +120,7 @@ static uint32_t vrng = 0x9E3779B9u;
 
 static f32 name_t = 0.0f;                        /* seconds since the instrument came up */
 static f32 boot_t = 9.0f;                        /* desire: seconds since start, while the splash is up (any input ends it) */
-#define BOOT_LEN 2.4f
+#define BOOT_LEN 3.2f
 static void draw_route(f32 y, f32 a);
 static f32 page_t = 9.0f;                        /* seconds since the page opened */
 static f32 knob_touch[4] = {9.0f, 9.0f, 9.0f, 9.0f};
@@ -1190,70 +1190,179 @@ static void draw_name(void)
     draw_route(y + size + 16.0f, a);
 }
 
-/* desire's splash: the album's commute. A subway car, tunnel lights running past its windows, a map above them
- * drawn like a cave painting (as the cover's maps look to its maker), a butterfly between, then the title */
-static void wing(f32 cx, f32 cy, f32 side, f32 flap, f32 sc, const f32 *pt, int n, f32 fill)
+/* desire's splash: an orbit of the 21 instruments, each a small sign of its picture, popping in one after the other
+ * round the ring while the ring draws itself; a light then runs round them and the name settles in the middle */
+static f32 ic_x, ic_y, ic_s, ic_a;               /* the icon being drawn: centre, half-size in pixels, ink */
+static void il(f32 x0, f32 y0, f32 x1, f32 y1) { g_line(ic_x + x0 * ic_s, ic_y + y0 * ic_s, ic_x + x1 * ic_s, ic_y + y1 * ic_s, 1.3f, ic_a); }
+static void ir(f32 x, f32 y, f32 r) { g_ring(ic_x + x * ic_s, ic_y + y * ic_s, r * ic_s, 1.2f, ic_a); }
+static void id(f32 x, f32 y, f32 r, f32 k) { g_disc(ic_x + x * ic_s, ic_y + y * ic_s, r * ic_s, ic_a * k); }
+static void ia(f32 x, f32 y, f32 r, f32 t0, f32 t1) { g_arc(ic_x + x * ic_s, ic_y + y * ic_s, r * ic_s, t0, t1, 1.3f, ic_a); }
+static void ib(f32 x0, f32 y0, f32 x1, f32 y1)    /* an outlined box */
 {
-    f32 xy[16];
-    int i;
-    for (i = 0; i < n; i++) {
-        xy[2 * i] = cx + side * flap * sc * pt[2 * i];
-        xy[2 * i + 1] = cy + sc * pt[2 * i + 1];
-    }
-    g_fill(xy, n, fill);
-    g_poly(xy, n, 1, 1.6f, 1.0f);
+    il(x0, y0, x1, y0); il(x1, y0, x1, y1); il(x1, y1, x0, y1); il(x0, y1, x0, y0);
+}
+static void it(f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2, f32 k)   /* a filled triangle */
+{
+    f32 xy[6] = {ic_x + x0 * ic_s, ic_y + y0 * ic_s, ic_x + x1 * ic_s, ic_y + y1 * ic_s, ic_x + x2 * ic_s, ic_y + y2 * ic_s};
+    g_fill(xy, 3, ic_a * k);
 }
 
+static APART void draw_icon(int i, f32 t)
+{
+    f32 u;
+    switch (i) {
+    case 0:                                      /* PRETTY: the cover's subway car */
+        ib(-1.0f, -0.6f, 1.0f, 0.5f); ib(-0.75f, -0.35f, -0.1f, 0.1f); ib(0.1f, -0.35f, 0.75f, 0.1f);
+        id(-0.55f, 0.72f, 0.16f, 1.0f); id(0.55f, 0.72f, 0.16f, 1.0f);
+        break;
+    case 1:                                      /* BELIEVE: a sun coming up */
+        ia(0.0f, 0.45f, 0.5f, 0.5f, 1.0f); il(-1.0f, 0.45f, 1.0f, 0.45f);
+        for (u = 0.0f; u < 0.9f; u += 0.2f) {
+            f32 c = cos_turns(0.55f + u), s = sin_turns(0.55f + u);
+            il(0.68f * c, 0.45f + 0.68f * s, 0.98f * c, 0.45f + 0.98f * s);
+        }
+        break;
+    case 2:                                      /* FREQUENCY: the boombox */
+        ib(-1.0f, -0.4f, 1.0f, 0.65f); ir(-0.5f, 0.13f, 0.3f); ir(0.5f, 0.13f, 0.3f);
+        il(-0.6f, -0.4f, -0.6f, -0.75f); il(-0.6f, -0.75f, 0.6f, -0.75f); il(0.6f, -0.75f, 0.6f, -0.4f);
+        break;
+    case 3:                                      /* VAMPIRE: a lip and two fangs */
+        il(-0.9f, -0.25f, 0.9f, -0.25f); ia(0.0f, -0.25f, 0.9f, 0.02f, 0.48f);
+        it(-0.5f, -0.25f, -0.2f, -0.25f, -0.35f, 0.4f, 1.0f); it(0.2f, -0.25f, 0.5f, -0.25f, 0.35f, 0.4f, 1.0f);
+        break;
+    case 4:                                      /* TUNNEL: wire rings flying at you */
+        u = fractf(t * 0.8f);
+        ir(0.0f, 0.0f, 1.0f); ir(0.0f, 0.0f, 0.3f + 0.6f * u); ir(0.0f, 0.0f, 0.2f);
+        il(-0.14f, -0.14f, -0.7f, -0.7f); il(0.14f, -0.14f, 0.7f, -0.7f); il(-0.14f, 0.14f, -0.7f, 0.7f); il(0.14f, 0.14f, 0.7f, 0.7f);
+        break;
+    case 5:                                      /* COMPUTER: the screen she loves, a heart on it */
+        ib(-1.0f, -0.8f, 1.0f, 0.4f); il(0.0f, 0.4f, 0.0f, 0.75f); il(-0.5f, 0.8f, 0.5f, 0.8f);
+        id(-0.14f, -0.32f, 0.17f, 1.0f); id(0.14f, -0.32f, 0.17f, 1.0f); it(-0.3f, -0.27f, 0.3f, -0.27f, 0.0f, 0.05f, 1.0f);
+        break;
+    case 6:                                      /* IMAGE: the low-poly product on its pedestal */
+        u = 0.35f * sin_turns(t * 0.6f);
+        il(0.0f, -1.0f, -0.8f, -0.25f); il(-0.8f, -0.25f, 0.0f, 0.7f); il(0.0f, 0.7f, 0.8f, -0.25f); il(0.8f, -0.25f, 0.0f, -1.0f);
+        il(-0.8f, -0.25f, 0.8f, -0.25f); il(0.0f, -1.0f, u, -0.25f); il(u, -0.25f, 0.0f, 0.7f);
+        il(-0.6f, 0.95f, 0.6f, 0.95f);
+        break;
+    case 7:                                      /* KILLING: the clock on the wall, its hand going round */
+        ir(0.0f, 0.0f, 1.0f); il(0.0f, 0.0f, 0.0f, -0.55f);
+        il(0.0f, 0.0f, 0.78f * cos_turns(t * 0.5f - 0.25f), 0.78f * sin_turns(t * 0.5f - 0.25f));
+        id(0.0f, 0.0f, 0.14f, 1.0f);
+        break;
+    case 8:                                      /* ANGEL: a satellite, panels out */
+        g_rect(ic_x - 0.25f * ic_s, ic_y - 0.25f * ic_s, 0.5f * ic_s, 0.5f * ic_s, ic_a);
+        ib(-1.0f, -0.3f, -0.45f, 0.3f); ib(0.45f, -0.3f, 1.0f, 0.3f); il(-0.45f, 0.0f, -0.25f, 0.0f); il(0.25f, 0.0f, 0.45f, 0.0f);
+        il(0.0f, -0.25f, 0.0f, -0.7f); id(0.0f, -0.8f, 0.14f, 1.0f);
+        break;
+    case 9:                                      /* CURRENTS: a wave rolling by */
+        for (u = -1.0f; u < 0.95f; u += 0.125f) {
+            il(u, 0.4f * sin_turns(u * 0.75f + t * 0.5f) - 0.15f, u + 0.125f, 0.4f * sin_turns((u + 0.125f) * 0.75f + t * 0.5f) - 0.15f);
+            il(u, 0.25f * sin_turns(u * 0.75f + t * 0.5f + 0.3f) + 0.5f, u + 0.125f, 0.25f * sin_turns((u + 0.125f) * 0.75f + t * 0.5f + 0.3f) + 0.5f);
+        }
+        break;
+    case 10:                                     /* LOVE: the theremin, rod and loop */
+        ib(-0.8f, 0.3f, 0.6f, 0.75f); il(0.45f, 0.3f, 0.45f, -1.0f); ia(-0.8f, 0.05f, 0.3f, 0.25f, 1.0f);
+        break;
+    case 11:                                     /* AMNESIAC: a tear */
+        id(0.0f, 0.35f, 0.55f, 0.85f); it(0.0f, -1.0f, -0.52f, 0.2f, 0.52f, 0.2f, 0.85f);
+        break;
+    case 12:                                     /* DISCOVERY: the helmet and its visor */
+        g_ellipse(ic_x, ic_y, 0.78f * ic_s, ic_s, 1.3f, ic_a);
+        g_rect(ic_x - 0.62f * ic_s, ic_y - 0.25f * ic_s, 1.24f * ic_s, 0.45f * ic_s, ic_a * 0.9f);
+        il(0.0f, 0.55f, 0.0f, 0.9f);
+        break;
+    case 13:                                     /* FLY: a gull at six in the morning */
+        u = 0.08f * sin_turns(t * 1.2f);
+        ia(-0.45f, 0.15f + u, 0.48f, 0.55f, 0.95f); ia(0.45f, 0.15f + u, 0.48f, 0.55f, 0.95f);
+        break;
+    case 14:                                     /* FEAR: the heartbeat kick */
+        il(-1.0f, 0.1f, -0.45f, 0.1f); il(-0.45f, 0.1f, -0.22f, -0.85f); il(-0.22f, -0.85f, 0.05f, 0.8f);
+        il(0.05f, 0.8f, 0.28f, 0.1f); il(0.28f, 0.1f, 1.0f, 0.1f);
+        break;
+    case 15:                                     /* CHANGE: the 8-ball */
+        id(0.0f, 0.0f, 1.0f, 0.35f); ir(0.0f, 0.0f, 1.0f); id(0.12f, -0.12f, 0.46f, 0.0f);
+        ir(0.12f, -0.12f, 0.46f); g_text(ic_x + 0.12f * ic_s, ic_y - 0.42f * ic_s, "8", 0.6f * ic_s, 1.1f, ic_a, 1);
+        break;
+    case 16:                                     /* ISLAND: a palm on a little island */
+        ia(0.0f, 1.0f, 0.95f, 0.5f, 1.0f); il(0.0f, 0.05f, 0.15f, -0.65f);
+        il(0.15f, -0.65f, -0.6f, -0.45f); il(0.15f, -0.65f, 0.9f, -0.4f); il(0.15f, -0.65f, -0.3f, -1.0f); il(0.15f, -0.65f, 0.6f, -1.05f);
+        break;
+    case 17:                                     /* EARRINGS: a hoop and its pearl, swinging */
+        u = 0.12f * sin_turns(t * 0.9f);
+        id(0.0f, -0.85f, 0.15f, 1.0f); il(0.0f, -0.85f, u, -0.4f); ir(u, 0.2f, 0.6f); id(u * 1.4f, 0.85f, 0.2f, 1.0f);
+        break;
+    case 18:                                     /* ORGANILLO: the organ's pipes */
+        il(-1.0f, 0.85f, 1.0f, 0.85f);
+        for (u = -0.8f; u < 0.9f; u += 0.4f) {
+            f32 top = -1.0f + 0.5f * absf(u) * 1.25f;
+            il(u, 0.85f, u, top); id(u, 0.45f, 0.1f, 1.0f);
+        }
+        break;
+    case 19:                                     /* BUTTERFLY: the net's catch */
+        u = 0.4f + 0.6f * absf(cos_turns(t * 0.9f));
+        it(0.0f, -0.05f, -u, -0.95f, -u * 0.95f, 0.15f, 0.8f); it(0.0f, -0.05f, u, -0.95f, u * 0.95f, 0.15f, 0.8f);
+        it(0.0f, 0.05f, -u * 0.7f, 0.85f, -u * 0.5f, 0.15f, 0.55f); it(0.0f, 0.05f, u * 0.7f, 0.85f, u * 0.5f, 0.15f, 0.55f);
+        il(0.0f, -0.6f, 0.0f, 0.6f);
+        break;
+    default:                                     /* DIABLO: a head with horns */
+        ir(0.0f, 0.3f, 0.6f);
+        it(-0.55f, 0.0f, -0.2f, -0.25f, -0.75f, -1.0f, 1.0f); it(0.55f, 0.0f, 0.2f, -0.25f, 0.75f, -1.0f, 1.0f);
+        id(-0.22f, 0.25f, 0.1f, 1.0f); id(0.22f, 0.25f, 0.1f, 1.0f);
+        break;
+    }
+}
+
+#define ORBIT_R 98.0f
 static APART void draw_splash(void)
 {
-    static const f32 up[] = {0.0f, -2.0f, -20.0f, -40.0f, -44.0f, -52.0f, -66.0f, -44.0f, -72.0f, -24.0f, -58.0f, -2.0f,
-                             -30.0f, 6.0f};
-    static const f32 lo[] = {0.0f, 4.0f, -30.0f, 8.0f, -46.0f, 22.0f, -42.0f, 38.0f, -26.0f, 44.0f, -8.0f, 30.0f};
-    f32 t = boot_t, a = smooth01(t / 0.4f) * (1.0f - smooth01((t - (BOOT_LEN - 0.5f)) / 0.5f));
-    f32 flap = 0.3f + 0.7f * absf(cos_turns(t * 0.67f)), sway = 0.6f * sin_turns(t * 0.45f), x, y, px = 0.0f, py = 0.0f;
-    f32 reveal = 16.0f + 208.0f * smooth01(t / 1.3f), s;
-    int i, w;
+    static const char title[] = "DESIRE";
+    f32 t = boot_t, a = smooth01(t / 0.3f) * (1.0f - smooth01((t - (BOOT_LEN - 0.45f)) / 0.45f));
+    f32 spin = -0.25f + 0.03f * t, sweep = (t - 1.45f) / 1.25f, tin = ease_out((t - 0.85f) / 0.7f), w, x, gap;
+    int i, n = (int)sizeof title - 1;
     g_dim(a);
-    /* the map: a wobbly hand-drawn line, its stations rings, a few figures stood at them */
-    for (x = 16.0f; x <= reveal; x += 8.0f) {
-        y = 22.0f + 4.0f * sin_turns(x * 0.011f) + 1.5f * sin_turns(x * 0.043f + 0.3f);
-        if (x > 16.0f)
-            g_line(px, py, x, y, 2.2f, 0.75f);
-        if (((int)x - 16) % 40 == 0) {
-            g_ring(x, y, 3.4f, 1.4f, 0.9f);
-            if (((int)x - 16) % 80 == 40) {      /* a stick figure, as on a cave wall */
-                g_line(x, y - 6.0f, x, y - 13.0f, 1.2f, 0.6f);
-                g_line(x - 3.0f, y - 10.0f, x + 3.0f, y - 10.0f, 1.0f, 0.6f);
-                g_disc(x, y - 15.0f, 1.6f, 0.6f);
-            }
-        }
-        px = x; py = y;
+    /* the orbit draws itself from the top, as the icons arrive on it */
+    g_arc(120.0f, 120.0f, ORBIT_R, -0.25f, -0.25f + smooth01((t - 0.1f) / 1.3f), 1.0f, 0.22f);
+    g_ring(120.0f, 120.0f, ORBIT_R - 18.0f, 0.8f, 0.08f * tin);
+    if (sweep > 0.0f && sweep < 1.0f) {          /* the light going round */
+        f32 ang = -0.25f + sweep + 0.03f * t;
+        g_glow(120.0f + ORBIT_R * cos_turns(ang), 120.0f + ORBIT_R * sin_turns(ang), 26.0f, 0.35f * sin_turns(sweep * 0.5f));
     }
-    /* the car: two windows, tunnel lights running past inside them, straps swaying, a seat line */
-    for (w = 0; w < 2; w++) {
-        f32 x0 = 14.0f + 112.0f * (f32)w, x1 = x0 + 100.0f;
-        f32 box[8] = {x0, 40.0f, x1, 40.0f, x1, 108.0f, x0, 108.0f};
-        g_poly(box, 4, 1, 2.0f, 0.55f);
-        for (i = 0; i < 4; i++) {
-            f32 lx = x1 - fractf((f32)i * 0.29f + (f32)w * 0.13f + t * 1.7f) * 140.0f, ly = 56.0f + 13.0f * (f32)i;
-            f32 l0 = maxf(x0 + 4.0f, lx), l1 = minf(x1 - 4.0f, lx + 34.0f);
-            if (l1 > l0)
-                g_line(l0, ly, l1, ly, 1.4f, 0.32f);
-        }
+    for (i = 0; i < NINST; i++) {
+        f32 p = ease_out((t - 0.12f - 0.055f * (f32)i) / 0.3f), ang = spin + (f32)i / (f32)NINST, r, d, lit;
+        if (p <= 0.0f)
+            continue;
+        d = fractf(sweep - (f32)i / (f32)NINST + 0.5f) - 0.5f;   /* how far behind the light this one is */
+        lit = sweep > 0.0f && sweep < 1.2f ? maxf(0.0f, 1.0f - absf(d) * 9.0f) : 0.0f;
+        r = ORBIT_R + 22.0f * (1.0f - p);
+        ic_x = 120.0f + r * cos_turns(ang);
+        ic_y = 120.0f + r * sin_turns(ang);
+        ic_s = (5.5f + 4.0f * p) * (1.0f + 0.2f * lit);
+        ic_a = p * (0.62f + 0.38f * lit);
+        g_mode(G_PAINT);                         /* a black pad keeps every sign off the orbit line */
+        g_disc(ic_x, ic_y, ic_s * 1.25f, 0.0f);
+        g_mode(G_MAX);
+        draw_icon(i, t);
     }
-    for (i = 0; i < 5; i++) {
-        f32 hx = 28.0f + 46.0f * (f32)i, ang = sway * (0.8f + 0.1f * (f32)i);
-        g_line(hx, 34.0f, hx + 10.0f * ang, 46.0f, 1.2f, 0.5f);
-        g_ring(hx + 13.0f * ang, 50.0f, 4.0f, 1.2f, 0.5f);
+    /* the name: a soft light behind it, its letters closing in from wide apart, a line drawn out under it */
+    g_glow(120.0f, 112.0f, 58.0f, 0.1f * tin);
+    gap = 2.0f + 12.0f * (1.0f - tin);
+    for (w = 0.0f, i = 0; i < n; i++) {
+        char c[2] = {title[i], 0};
+        w += g_text_w(c, 27.0f) + (i ? gap : 0.0f);
     }
-    g_line(14.0f, 122.0f, 226.0f, 122.0f, 2.0f, 0.45f);
-    for (s = -1.0f; s <= 1.0f; s += 2.0f) {      /* the butterfly, small, between the windows */
-        wing(120.0f, 76.0f, s, flap, 0.42f, up, 7, 0.45f);
-        wing(120.0f, 76.0f, s, flap, 0.42f, lo, 6, 0.3f);
+    for (x = 120.0f - w * 0.5f, i = 0; i < n; i++) {
+        char c[2] = {title[i], 0};
+        f32 la = ease_out((t - 0.85f - 0.06f * (f32)i) / 0.35f);
+        g_text(x, 99.0f, c, 27.0f, 3.6f, la, 0);
+        x += g_text_w(c, 27.0f) + gap;
     }
-    g_line(120.0f, 69.0f, 120.0f, 87.0f, 2.4f, 1.0f);
-    fit_text(120.0f, 150.0f, "DESIRE", 42.0f, 200.0f, 1.0f);
-    fit_text(120.0f, 208.0f, "I WANT TO TURN INTO YOU", 11.0f, 200.0f, 0.6f);
+    w = 34.0f * ease_out((t - 1.3f) / 0.5f);
+    if (w > 0.5f) {
+        g_line(120.0f - w, 138.0f, 120.0f + w, 138.0f, 1.2f, 0.6f);
+        g_disc(120.0f - w - 4.0f, 138.0f, 1.6f, 0.8f);
+        g_disc(120.0f + w + 4.0f, 138.0f, 1.6f, 0.8f);
+    }
     g_dim(1.0f);
 }
 

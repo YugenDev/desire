@@ -1,11 +1,11 @@
-# desire (an unofficial h1 fork)
+# Desire
 
 A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on Caroline
 Polachek's *Desire, I Want to Turn Into You* (2023), Magdalena Bay's *Imaginal Disk* (2024) and seven more albums
 (see the table). Not affiliated with any of the artists, Jake Handy or M-VAVE. Everything below the next heading is h1's
 own guide and still applies: the controls are the same, but every instrument is new.
 
-What desire changes:
+What Desire changes:
 - **Twenty-one instruments, one per song or album.** Every h1 instrument is replaced in its slot (the easter eggs of COZY,
   ORBIT, KOI, HAUNT, PIP, TURBO and TILT moved to the instruments in their slots); five more come after slot 15.
   All are synthesized: h1's recorded samples are gone.
@@ -37,13 +37,13 @@ What desire changes:
 Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
 Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the album named. Pictures use generic figures only: no likeness,
 logo or cover art is copied.
-- **A splash** at start: a subway car, its map drawn like a cave painting, a butterfly, DESIRE / I WANT TO TURN
-  INTO YOU (any key, button or encoder skips it). Under each instrument's name, the instruments as a subway line
+- **A splash** at start: the 21 instruments as small signs on an orbit, popping in one after another, a light
+  running round them, and DESIRE settling in the middle (any key, button or encoder skips it). Under each instrument's name, the instruments as a subway line
   with the one in hand lit.
 - **Pictures built for the panel**: each one keeps its background still between notes and steps slow motion, so
   a frame sends about 3-41 KB on average to the screen.
-- **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "desire FM-1". Saved state
-  has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: desire starts fresh. Back up h1's presets
+- **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "Desire". Saved state
+  has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: Desire starts fresh. Back up h1's presets
   and loops before installing.
 
 Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Docker. The firmware needs JieLi's

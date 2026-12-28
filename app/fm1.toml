@@ -1,8 +1,8 @@
 # h1's build settings for fm1-base's tools/build.py (../build.sh runs it; the keys are explained at its top)
 name = "desire"                # names the build's files: app/build/desire.fwsc, desire-X.Y.Z.fwsc
 id_prefix = "FM-1_214"         # desire's own package identity (not h1's): dev builds FM-1_21400, releases FM-1_214XXYYZZ
-usb_manufacturer = "desire"
-usb_product = "desire FM-1"
+usb_manufacturer = "Desire"
+usb_product = "Desire"
 # the core is the DSP and the drawing: separate units at -O2
 o2 = ["../core/*.c"]
 o2_cflags = ["-DH1_DEVICE=1"]
@@ -47,12 +47,12 @@ usb_serial = true
 lcd_panel = true
 # firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md): the build writes it from these
 # the name people see on a listing; name above stays "h1" (file names, id, USB names)
-title = "desire (an h1 fork)"
+title = "Desire"
 tagline = "Twenty-one animated instruments for the FM-1, after Desire, I Want to Turn Into You"
 repo = "https://github.com/jakehandy/h1"   # upstream h1: desire has no repository of its own yet
 licence = "MIT"
-credits = "desire is an unofficial fan fork of h1 by Jake Handy (MIT), not affiliated with Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Radiohead, Djo, Malcolm Todd, LATIN MAFIA, CA7RIEL & Paco Amoroso or M-VAVE. h1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments."
-author = "Jake Handy (h1); desire fork"
+credits = "Desire is an unofficial fan fork of h1 by Jake Handy (MIT), not affiliated with Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Radiohead, Djo, Malcolm Todd, LATIN MAFIA, CA7RIEL & Paco Amoroso or M-VAVE. h1 is built on fm1-base by Charles Vestal and felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments."
+author = "Jake Handy (h1); Desire fork"
 description = "A fork of h1 themed on Caroline Polachek's Desire, I Want to Turn Into You and Magdalena Bay's Imaginal Disk, with instruments from nine more albums (Free Love, I Love My Computer, Currents, Discovery, Amnesiac, DECIDE, Sweet Boy, TODOS LOS DIAS TODO EL DIA, BANO MARIA). Twenty-one instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the picture together. With a loop recorder, a step sequencer, an arpeggiator and a metronome."
 tags = ["synth", "sequencer", "experimental"]
 install = "https://github.com/jakehandy/h1#install"

@@ -1,5 +1,15 @@
 # Changelog
 
+## Desire 0.13.0
+
+The project is now called just Desire: the package title, the USB names and the docs say "Desire". The file names
+and the package identity are unchanged, so it installs over 0.12.0 and keeps the saved state.
+
+The start-up splash is new. The 21 instruments appear as small signs on an orbit, one after another: a subway car,
+a sun, a boombox, fangs, a tunnel, a screen, a gem, a clock, a satellite, a wave, a theremin, a tear, a helmet, a
+gull, a heartbeat, an 8-ball, a palm, an earring, organ pipes, a butterfly and horns. A light runs round them, and
+DESIRE closes in letter by letter in the middle. It lasts 3.2 seconds, and any input still skips it.
+
 ## desire 0.12.0
 
 COMPUTER is now a bass instrument built on Ninajirachi. Its eight algorithms are basses named after her tracks:
