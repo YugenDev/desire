@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desire for the M-VAVE FM-1</title>
+<meta name="description" content="Desire is a firmware for the M-VAVE FM-1: twenty-one instruments, each a full-screen animated picture you play. Play it in the browser or install it.">
+<meta name="theme-color" content="#120a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* near-black, warm cream, and the splash's peach (fmhub.json's colour) */
+:root { --k: #120a0c; --c: #f6ead9; --r: #ffb08a; --mute: #bda99d; --line: #3b2a2c; --deep: #9c3f22; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--k); color: var(--c); font: 400 17px/1.5 "Courier Prime", "Courier New", monospace; overflow-x: hidden; }
+a { color: var(--r); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--r); outline-offset: 3px; }
+img, canvas { image-rendering: pixelated; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
+section { padding: 56px 0; scroll-margin-top: 8px; }
+h1, h2 { margin: 0; }
+h2 img { display: block; height: 63px; width: auto; margin: 0 0 20px; }
+.lead { max-width: 62ch; margin: 0 0 24px; }
+.ui, nav a, .pills a, h3, dt, .btn { font-family: "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .06em; }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; padding-top: 40px; padding-bottom: 8px; }
+.hero h1 img { display: block; width: 100%; max-width: 501px; height: auto; }
+.hero p { max-width: 46ch; }
+.hero .by { color: var(--mute); font-size: 15px; }
+#splash { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 1; justify-self: center; }
+nav, .pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+nav a, .pills a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 2px solid currentColor; border-radius: 999px; text-decoration: none; text-transform: uppercase; }
+nav a:hover, .pills a:hover, nav a:focus-visible, .pills a:focus-visible { background: var(--r); border-color: var(--r); color: var(--k); }
+
+#play { padding-top: 32px; }
+#emu { display: block; width: 100%; height: 860px; border: 2px solid var(--line); border-radius: 18px; background: var(--k); }
+.pills.act { margin-top: 18px; }
+.pills a.main { background: var(--r); border-color: var(--r); color: var(--k); }
+.pills a.main:hover { background: var(--c); border-color: var(--c); }
+.note { color: var(--mute); font-size: 15px; }
+
+.gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 230px), 1fr)); gap: 18px; }
+.gallery li { border: 2px solid var(--i); border-radius: 12px; padding: 10px; min-width: 0; background: #000; }
+.gallery img { display: block; width: 100%; height: auto; }
+.gallery h3 { margin: 10px 0 2px; color: var(--i); font-size: 22px; font-weight: 700; }
+.gallery p { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.gallery a { color: inherit; }
+.gallery cite { font-style: normal; font-weight: 700; }
+.gallery .algo { margin-top: 8px; font: 500 12px/1.6 "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: .05em; color: var(--mute); }
+
+.zig { height: 16px; background: conic-gradient(from 135deg at top, #0000, var(--c) 1deg 89deg, #0000 90deg) 50% / 32px 100%; transform: scaleY(-1); }
+.zig.end { transform: none; }
+#controls { background: var(--c); color: var(--k); }
+#controls a { color: var(--deep); }
+#controls :focus-visible { outline-color: var(--deep); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 40px; margin: 0; }
+dl > div { display: grid; grid-template-columns: 172px 1fr; gap: 14px; padding: 12px 0; border-bottom: 2px dotted #c9b59f; align-items: start; }
+dt { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+dd { margin: 0; font-size: 15.5px; }
+dt i, kbd { display: inline-block; font-style: normal; font: 700 14px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: .05em; padding: 6px 8px; border: 2px solid var(--k); border-radius: 6px; background: #fffaf0; box-shadow: 2px 2px 0 var(--deep); white-space: nowrap; }
+kbd { padding: 3px 6px; margin: 0 1px 4px; }
+h3.sub { margin: 36px 0 10px; font-size: 24px; text-transform: uppercase; }
+.fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.fx li { border: 2px solid var(--k); border-radius: 12px; padding: 14px; box-shadow: 4px 4px 0 var(--deep); }
+.fx b { display: block; font: 700 20px/1.2 "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; }
+
+footer { padding: 56px 0 64px; }
+footer ul { max-width: 74ch; padding-left: 20px; }
+footer li { margin-bottom: 8px; }
+
+@media (max-width: 699px) {
+  body { font-size: 16px; }
+  section { padding: 40px 0; }
+  .wrap { padding-inline: 14px; }
+  .hero { grid-template-columns: 1fr; gap: 8px; padding-top: 24px; }
+  #splash { max-width: 340px; grid-row: 1; }
+  h2 img { height: 42px; }
+  nav a, .pills a { padding: 0 16px; }
+  .gallery { gap: 10px; }
+  .gallery li { padding: 7px; }
+  .gallery h3 { font-size: 19px; }
+  dl > div { grid-template-columns: 104px 1fr; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div>
+    <h1><img src="img/title.png" width="501" height="111" alt="Desire"></h1>
+    <p>A firmware for the M-VAVE FM-1: twenty-one instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM its character, and four knobs shape the sound and the picture together.</p>
+    <p class="by">Version {{VERSION}} &middot; after Caroline Polachek, Magdalena Bay and nine more artists and records &middot; an unofficial fan project</p>
+    <nav aria-label="On this page"><a href="#play">Play</a><a href="#sounds">Sounds</a><a href="#controls">Controls</a><a href="#credits">Credits</a></nav>
+  </div>
+  <canvas id="splash" width="240" height="240" role="img" aria-label="Desire's splash screen: the signs of the 21 instruments arriving on an orbit around the name"></canvas>
+</header>
+
+<main>
+<section id="play" class="wrap">
+  <h2><img src="img/h-play.png" width="183" height="63" alt="Play"></h2>
+  <p class="lead">This is the same code the FM-1 runs, compiled for the browser. Press <b>Switch on</b>, then play with the mouse, a MIDI keyboard (Chrome and Edge) or your computer&rsquo;s keyboard. <a href="emu/">Open it on its own page</a>.</p>
+  <iframe id="emu" src="emu/" title="Desire running in the browser" allow="midi; autoplay; fullscreen"></iframe>
+  <div class="pills act">
+    <a class="main" href="install/">Install on your FM-1</a>
+    <a href="firmware/{{PKG}}" download>Download {{PKG}}</a>
+  </div>
+  <p class="note">Installing needs Chrome or Edge and a USB cable that carries data. You install at your own risk; the installer can put M-VAVE&rsquo;s own firmware back. From a terminal: <code>python3 base/tools/fm1_install.py {{PKG}}</code>.</p>
+</section>
+
+<section id="sounds" class="wrap">
+  <h2><img src="img/h-sounds.png" width="279" height="63" alt="Sounds"></h2>
+  <p class="lead">Twenty-one instruments. Each has eight algorithms (UNDERTOW has nine) and its own picture. Everything is synthesized: there are no recordings in the firmware.</p>
+  <ul class="gallery">
+    <li style="--i:#ffc4d6">
+      <img src="img/desire/reverie.png" width="240" height="240" loading="lazy" alt="REVERIE's picture on the FM-1's screen">
+      <h3>REVERIE</h3>
+      <p>after <a href="https://www.carolinepolachek.com/" rel="noopener">Caroline Polachek</a>, &ldquo;Pretty in Possible&rdquo;, <cite>Desire, I Want to Turn Into You</cite></p>
+      <p class="algo">DREAM &middot; GLIMMER &middot; STREAM &middot; LULL &middot; MIRROR &middot; SUGAR &middot; COMMUTE &middot; DRIFT</p>
+    </li>
+    <li style="--i:#ffecaa">
+      <img src="img/desire/devotion.png" width="240" height="240" loading="lazy" alt="DEVOTION's picture on the FM-1's screen">
+      <h3>DEVOTION</h3>
+      <p>after <a href="https://www.carolinepolachek.com/" rel="noopener">Caroline Polachek</a>, &ldquo;I Believe&rdquo;, <cite>Desire, I Want to Turn Into You</cite></p>
+      <p class="algo">FAITH &middot; HALO &middot; ANTHEM &middot; PRAYER &middot; CANDLE &middot; WHISTLE &middot; RAPTURE &middot; VIGIL</p>
+    </li>
+    <li style="--i:#c8ff64">
+      <img src="img/desire/transmit.png" width="240" height="240" loading="lazy" alt="TRANSMIT's picture on the FM-1's screen">
+      <h3>TRANSMIT</h3>
+      <p>after <a href="https://www.sylvanesso.com/" rel="noopener">Sylvan Esso</a>, <cite>Free Love</cite></p>
+      <p class="algo">STATIC &middot; MAYBE &middot; BREEZE &middot; CIRCLE &middot; SPOKES &middot; HUSH &middot; SKYLINE &middot; ESCAPE</p>
+    </li>
+    <li style="--i:#aa78ff">
+      <img src="img/desire/nocturne.png" width="240" height="240" loading="lazy" alt="NOCTURNE's picture on the FM-1's screen">
+      <h3>NOCTURNE</h3>
+      <p>after Magdalena Bay, &ldquo;Vampire in the Corner&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">FANG &middot; SHADOW &middot; ORGAN &middot; CAPE &middot; BITE &middot; NIGHT &middot; MIRROR &middot; BATS</p>
+    </li>
+    <li style="--i:#50c8ff">
+      <img src="img/desire/wormhole.png" width="240" height="240" loading="lazy" alt="WORMHOLE's picture on the FM-1's screen">
+      <h3>WORMHOLE</h3>
+      <p>after Magdalena Bay, &ldquo;Tunnel Vision&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">VORTEX &middot; FOCUS &middot; PULSE &middot; RUSH &middot; COUNT &middot; WARP &middot; IRIS &middot; LIGHT</p>
+    </li>
+    <li style="--i:#ff525c">
+      <img src="img/desire/liberties.png" width="240" height="240" loading="lazy" alt="LIBERTIES's picture on the FM-1's screen">
+      <h3>LIBERTIES</h3>
+      <p>after <a href="https://fontainesdc.com/" rel="noopener">Fontaines D.C.</a>, <cite>Dogrel</cite> to <cite>Romance</cite></p>
+      <p class="algo">COBBLE &middot; JANGLE &middot; TANK &middot; HOWL &middot; SWARM &middot; BELLOWS &middot; REELS &middot; MUTTER</p>
+    </li>
+    <li style="--i:#ff6ec8">
+      <img src="img/desire/teleshop.png" width="240" height="240" loading="lazy" alt="TELESHOP's picture on the FM-1's screen">
+      <h3>TELESHOP</h3>
+      <p>after Magdalena Bay, &ldquo;Image&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">GLOSS &middot; DISCO &middot; SPARKLE &middot; BASS &middot; STAB &middot; SHOP &middot; MONSTER &middot; SCISSOR</p>
+    </li>
+    <li style="--i:#ffc850">
+      <img src="img/desire/hourglass.png" width="240" height="240" loading="lazy" alt="HOURGLASS's picture on the FM-1's screen">
+      <h3>HOURGLASS</h3>
+      <p>after Magdalena Bay, &ldquo;Killing Time&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">IDLE &middot; TICK &middot; TOCK &middot; WAIT &middot; LOOP &middot; ALARM &middot; SAND &middot; MIDNITE</p>
+    </li>
+    <li style="--i:#dcebff">
+      <img src="img/desire/seraph.png" width="240" height="240" loading="lazy" alt="SERAPH's picture on the FM-1's screen">
+      <h3>SERAPH</h3>
+      <p>after Magdalena Bay, &ldquo;Angel on a Satellite&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">GRACE &middot; HARP &middot; HALO &middot; ORBIT &middot; SIGNAL &middot; STARS &middot; CELESTA &middot; WINGS</p>
+    </li>
+    <li style="--i:#9650ff">
+      <img src="img/desire/undertow.png" width="240" height="240" loading="lazy" alt="UNDERTOW's picture on the FM-1's screen">
+      <h3>UNDERTOW</h3>
+      <p>after <a href="https://www.tameimpala.com/" rel="noopener">Tame Impala</a>, Kevin Parker&rsquo;s albums, 2010&ndash;2025</p>
+      <p class="algo">YIELD &middot; ENVY &middot; PROONE &middot; D50 &middot; TIDAL &middot; EDGE &middot; ALONE &middot; TUSK &middot; STOMP</p>
+    </li>
+    <li style="--i:#ff7896">
+      <img src="img/desire/ether.png" width="240" height="240" loading="lazy" alt="ETHER's picture on the FM-1's screen">
+      <h3>ETHER</h3>
+      <p>after Magdalena Bay, &ldquo;Love Is Everywhere&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">TENDER &middot; THEREMN &middot; GLIDE &middot; WOBBLE &middot; HEARTS &middot; HALO &middot; CHOIR &middot; SPACE</p>
+    </li>
+    <li style="--i:#dae2c8">
+      <img src="img/desire/lethe.png" width="240" height="240" loading="lazy" alt="LETHE's picture on the FM-1's screen">
+      <h3>LETHE</h3>
+      <p>after <a href="https://radiohead.com/" rel="noopener">Radiohead</a>, <cite>OK Computer</cite> to <cite>A Moon Shaped Pool</cite></p>
+      <p class="algo">ORDER &middot; VANISH &middot; MACHINE &middot; BADGE &middot; CIRCUIT &middot; ASCEND &middot; TALLY &middot; CORAL</p>
+    </li>
+    <li style="--i:#ffcd6e">
+      <img src="img/desire/chrome.png" width="240" height="240" loading="lazy" alt="CHROME's picture on the FM-1's screen">
+      <h3>CHROME</h3>
+      <p>after <a href="https://daftpunk.com/" rel="noopener">Daft Punk</a>, <cite>Homework</cite> to <cite>Random Access Memories</cite></p>
+      <p class="algo">GROOVE &middot; ROTATE &middot; ENCORE &middot; FORGE &middot; BINARY &middot; CLICK &middot; FORTUNE &middot; GRID</p>
+    </li>
+    <li style="--i:#96aaff">
+      <img src="img/desire/airborne.png" width="240" height="240" loading="lazy" alt="AIRBORNE's picture on the FM-1's screen">
+      <h3>AIRBORNE</h3>
+      <p>after <a href="https://www.carolinepolachek.com/" rel="noopener">Caroline Polachek</a>, &ldquo;Fly to You&rdquo;, <cite>Desire, I Want to Turn Into You</cite></p>
+      <p class="algo">SOAR &middot; TRIO &middot; DAWN &middot; GUITAR &middot; GLIDE &middot; GATE &middot; CLOUD &middot; JET</p>
+    </li>
+    <li style="--i:#ff325a">
+      <img src="img/desire/tremor.png" width="240" height="240" loading="lazy" alt="TREMOR's picture on the FM-1's screen">
+      <h3>TREMOR</h3>
+      <p>after Magdalena Bay, &ldquo;Fear, Sex&rdquo;, <cite>Imaginal Disk</cite></p>
+      <p class="algo">PANIC &middot; PULSE &middot; HEART &middot; DREAD &middot; NERVE &middot; SHIVER &middot; EYE &middot; TREMBLE</p>
+    </li>
+    <li style="--i:#28e1ff">
+      <img src="img/desire/oracle.png" width="240" height="240" loading="lazy" alt="ORACLE's picture on the FM-1's screen">
+      <h3>ORACLE</h3>
+      <p>after <a href="https://www.djomusic.com/" rel="noopener">Djo</a>, <cite>DECIDE</cite></p>
+      <p class="algo">SHIFT &middot; PEAK &middot; ISOTOPE &middot; DARE &middot; SPRINT &middot; MURK &middot; ENDLESS &middot; CHICAGO</p>
+    </li>
+    <li style="--i:#6ee1d2">
+      <img src="img/desire/castaway.png" width="240" height="240" loading="lazy" alt="CASTAWAY's picture on the FM-1's screen">
+      <h3>CASTAWAY</h3>
+      <p>after <a href="https://www.carolinepolachek.com/" rel="noopener">Caroline Polachek</a>, &ldquo;Welcome to My Island&rdquo;, <cite>Desire, I Want to Turn Into You</cite></p>
+      <p class="algo">YELP &middot; AH &middot; OOH &middot; YODEL &middot; BRAT &middot; SIREN &middot; CHOIR &middot; ROBOT</p>
+    </li>
+    <li style="--i:#fcc460">
+      <img src="img/desire/keepsake.png" width="240" height="240" loading="lazy" alt="KEEPSAKE's picture on the FM-1's screen">
+      <h3>KEEPSAKE</h3>
+      <p>after Malcolm Todd, <cite>Sweet Boy</cite></p>
+      <p class="algo">HOOP &middot; BUNKBED &middot; TAKEOUT &middot; BELLE &middot; CINEMA &middot; CANDY &middot; DIARY &middot; SLUMBER</p>
+    </li>
+    <li style="--i:#faa838">
+      <img src="img/desire/callejero.png" width="240" height="240" loading="lazy" alt="CALLEJERO's picture on the FM-1's screen">
+      <h3>CALLEJERO</h3>
+      <p>after <a href="https://www.latinmafia.com/" rel="noopener">LATIN MAFIA</a>, <cite>TODOS LOS D&Iacute;AS TODO EL D&Iacute;A</cite></p>
+      <p class="algo">BANCO &middot; DIGNO &middot; BUTACA &middot; VERDAD &middot; RECLAMO &middot; OTONO &middot; ACERCA &middot; BULLA</p>
+    </li>
+    <li style="--i:#ffd678">
+      <img src="img/desire/chrysalis.png" width="240" height="240" loading="lazy" alt="CHRYSALIS's picture on the FM-1's screen">
+      <h3>CHRYSALIS</h3>
+      <p>after <a href="https://www.carolinepolachek.com/" rel="noopener">Caroline Polachek</a>, &ldquo;Butterfly Net&rdquo;, <cite>Desire, I Want to Turn Into You</cite></p>
+      <p class="algo">AAH &middot; OOH &middot; CHILD &middot; HYMN &middot; HUM &middot; CATHED &middot; WALTZ &middot; MESH</p>
+    </li>
+    <li style="--i:#ff6ea5">
+      <img src="img/desire/stagedive.png" width="240" height="240" loading="lazy" alt="STAGEDIVE's picture on the FM-1's screen">
+      <h3>STAGEDIVE</h3>
+      <p>after Turnstile, <cite>Glow On</cite> and <cite>Never Enough</cite></p>
+      <p class="algo">CHUG &middot; GANG &middot; HAZE &middot; SWELL &middot; BOUNCE &middot; STOMP &middot; GLINT &middot; TINE</p>
+    </li>
+  </ul>
+</section>
+
+<div class="zig" aria-hidden="true"></div>
+<section id="controls">
+  <div class="wrap">
+    <h2><img src="img/h-controls.png" width="369" height="63" alt="Controls"></h2>
+    <p class="lead">How to play it. The full list is under <a href="https://github.com/YugenDev/desire#hotkeys">Hotkeys</a> in the guide.</p>
+    <dl>
+      <div><dt><i>PRESETS</i></dt><dd>Changes the instrument.</dd></div>
+      <div><dt><i>ALGORITHM</i></dt><dd>One of the instrument&rsquo;s algorithms. Each keeps its own four knob settings.</dd></div>
+      <div><dt><i>K1</i><i>K2</i><i>K3</i><i>K4</i></dt><dd>Home screen: the instrument&rsquo;s four live modulations, sound and picture together. Settings page: its four columns.</dd></div>
+      <div><dt><i>SELECT</i></dt><dd>Home screen: tempo. Settings page: next page. Writing steps: moves the cursor.</dd></div>
+      <div><dt><i>EDIT</i></dt><dd>Pins the knob strip on the home screen. Held, MASTER or SELECT set the volume of the instrument in hand. Writing steps: leaves a rest.</dd></div>
+      <div><dt><i>FX</i></dt><dd>The three effects pages, one press each, then home.</dd></div>
+      <div><dt><i>REC</i><i>PLAY</i></dt><dd>Loop: REC arms a take, again closes it, again overdubs; PLAY stops and starts. Hold REC to clear. With LAYERS on, hold PLAY for the layer view.</dd></div>
+      <div><dt><i>SEQ</i></dt><dd>The sequencer page. Hold it to swap LOOP and STEP. In STEP, REC writes steps and PLAY runs the pattern. SEQ + REC turns LAYERS on and off.</dd></div>
+      <div><dt><i>ARP</i></dt><dd>The arpeggiator page. With ARP on, the loop records the notes it plays.</dd></div>
+      <div><dt><i>HOME</i></dt><dd>Back to the picture. Hold it to silence everything.</dd></div>
+    </dl>
+
+    <h3 class="sub">FX: three pages</h3>
+    <ul class="fx">
+      <li><b>COLOR</b>DRIVE &middot; CRUSH &middot; TONE &middot; WIDTH</li>
+      <li><b>MOTION</b>CHORUS &middot; PHASER &middot; TREMOLO &middot; PAN</li>
+      <li><b>SPACE</b>ECHO &middot; TIME &middot; SPACE &middot; DUCK</li>
+    </ul>
+
+    <h3 class="sub">In the browser, from your keyboard</h3>
+    <p>Once the panel has focus (click it):</p>
+    <dl>
+      <div><dt><kbd>Q</kbd>&ndash;<kbd>I</kbd> <kbd>A</kbd>&ndash;<kbd>K</kbd></dt><dd>The white keys.</dd></div>
+      <div><dt><kbd>1</kbd>&ndash;<kbd>0</kbd> <kbd>-</kbd></dt><dd>The black keys.</dd></div>
+      <div><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Octave down and up.</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>PLAY.</dd></div>
+      <div><dt><kbd>O</kbd></dt><dd>REC.</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>HOME.</dd></div>
+    </dl>
+  </div>
+</section>
+<div class="zig end" aria-hidden="true"></div>
+</main>
+
+<footer id="credits" class="wrap">
+  <h2><img src="img/h-credits.png" width="315" height="63" alt="Credits"></h2>
+  <ul>
+    <li>Desire is a fork of <a href="https://github.com/jakehandy/h1">h1</a> by Jake Handy (MIT): the engine, the controls and the sequencer are h1&rsquo;s. Desire is MIT too.</li>
+    <li>It is built on <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> by Charles Vestal and <a href="https://github.com/hugelton/felucca-bsp">felucca-bsp</a>, which come from <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, H&uuml;gelton Instruments (MPL-2.0).</li>
+    <li>Fonts: <a href="https://fonts.google.com/specimen/Courier+Prime">Courier Prime</a> and <a href="https://fonts.google.com/specimen/Barlow+Semi+Condensed">Barlow Semi Condensed</a>, both under the SIL Open Font License 1.1, from Google Fonts. The big lettering is the firmware&rsquo;s own.</li>
+    <li>An unofficial fan project, not affiliated with the artists or M-VAVE. None of the artists is involved, and no recording, artwork or likeness of theirs is used. M-VAVE and FM-1 are trademarks of their owners.</li>
+  </ul>
+  <div class="pills">
+    <a href="https://github.com/YugenDev/desire">Source</a>
+    <a href="https://github.com/YugenDev/desire#readme">Guide</a>
+    <a href="https://github.com/YugenDev/desire/releases">Releases</a>
+    <a href="https://thefirmwarehub.com">The Firmware Hub</a>
+  </div>
+</footer>
+
+<script>
+"use strict";
+// the splash: img/splash.png holds FRAMES frames, COLS to a row (tools/site_images.c)
+(() => {
+  const FRAMES = 40, COLS = 8, SIZE = 240, FRAME_MS = 80, STILL = 32, HOLD_MS = 1800;
+  const ctx = document.getElementById("splash").getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const sheet = new Image();
+  let i = 0, timer = 0;
+  function draw(n) {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.drawImage(sheet, (n % COLS) * SIZE, Math.floor(n / COLS) * SIZE, SIZE, SIZE, 0, 0, SIZE, SIZE);
+  }
+  function tick() {
+    clearTimeout(timer);
+    if (still.matches) { draw(STILL); return; }
+    draw(i);
+    timer = setTimeout(tick, i === STILL ? HOLD_MS : FRAME_MS);
+    i = (i + 1) % FRAMES;
+  }
+  sheet.onload = () => { tick(); still.addEventListener("change", tick); };
+  sheet.src = "img/splash.png";
+})();
+
+// the emulator: its own page, same origin, so it takes this page's ground, drops its heading, and the frame fits it
+(() => {
+  const frame = document.getElementById("emu");
+  function fit() {
+    const doc = frame.contentDocument;
+    if (!doc || !doc.getElementById("device") || doc.getElementById("in-page")) return;
+    const style = doc.createElement("style");
+    style.id = "in-page";
+    style.textContent = ":root { --ground: #120a0c !important; } body { padding-block: 14px 18px !important; } body > header { display: none !important; } @media (max-width: 599px) { .start { right: auto !important; width: calc(100vw - 32px); } }";
+    doc.head.append(style);
+    doc.documentElement.dataset.theme = "dark";
+    const size = () => { frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height) + 4 + "px"; };
+    new ResizeObserver(size).observe(doc.body);
+    size();
+  }
+  frame.addEventListener("load", fit);
+  fit();
+})();
+</script>
+</body>
+</html>

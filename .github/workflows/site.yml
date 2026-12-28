@@ -64,6 +64,18 @@ jobs:
           # the emulator's heading and title: the firmware's title, not its file name
           sed -i 's#<title>desire #<title>Desire #; s#<h1>desire</h1>#<h1>Desire</h1>#; s#content="desire #content="Desire #; s#`desire uses#`Desire uses#' \
             _site/emu/index.html
+      - name: The styled front page
+        env:
+          v: ${{ steps.rel.outputs.version }}
+        run: |
+          # the page, its placeholders filled, over make_site's plain one (app/site/landing.md), and the gallery's
+          # pictures; a release from before the page keeps the plain one
+          set -euo pipefail
+          if [ -f app/site/index.html ]; then
+            sed "s/{{VERSION}}/$v/g; s/{{PKG}}/desire-$v.fwsc/g" app/site/index.html > _site/index.html
+            mkdir -p _site/img/desire
+            cp docs/img/desire/*.png _site/img/desire/
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
