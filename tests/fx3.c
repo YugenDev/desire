@@ -346,11 +346,26 @@ static void state(void)
     CHECK(sum3() == 0, "ALL RESET clears them everywhere");
 }
 
+/* every size but version 11's own is refused for a version 11 state (the verifier's probe) */
+static void sizes(void)
+{
+    static uint8_t full[4608];
+    uint32_t n, j;
+    int bad = 0;
+    h1_init(44100);
+    memcpy(full, h1_state(&n), n);
+    for (j = 0; j <= 4600u; j++)
+        if (j != (uint32_t)sizeof(H1State) && h1_state_load(full, j) == 0)
+            bad++;
+    CHECK(n == 3824u && bad == 0, "a version 11 state loads only at its own size");
+}
+
 int main(void)
 {
     effects();
     navigation();
     state();
+    sizes();
     if (fails) {
         printf("fx3: %d of %d checks FAILED\n", fails, checks);
         return 1;
