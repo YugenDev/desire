@@ -117,10 +117,10 @@ New instruments (S2), appended after PLUNK:
 
 - [x] T78 S26 delegated (writer, parallel with T79): SIMMER -> Turnstile in core/inst_diablo.c: STAGEDIVE (db26174)
 - [x] T79 S27 delegated (writer, parallel with T78): MAINFRAME -> Fontaines D.C. in core/inst_computer.c: LIBERTIES
-- [~] T80 S26-S27 inline: shared surfaces (README tables and gallery, splash icons in ui.c, h1_loop_mid.py names, CHANGELOG), suite, build, install
-- [ ] T81 S28 delegated (writer, parallel with T82): LETHE picture, core/inst_amnesiac.c
-- [ ] T82 S28 delegated (writer, parallel with T81): LIBERTIES picture, core/inst_computer.c
-- [ ] T83 S28 inline: images, README picture column, suite, build, install, push
+- [x] T80 S26-S27 inline: shared surfaces (README tables and gallery, splash icons in ui.c, h1_loop_mid.py names, CHANGELOG), suite, build, install
+- [x] T81 S28 delegated (writer, parallel with T82): LETHE picture, core/inst_amnesiac.c
+- [x] T82 S28 delegated (writer, parallel with T81): LIBERTIES picture, core/inst_computer.c
+- [x] T83 S28 inline: images, README picture column, suite, build, install, push
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -173,3 +173,4 @@ New instruments (S2), appended after PLUNK:
 - L49 (2026-12-28, user): "Sí, subí todo junto cuando esté listo". Pushed 30aa875..7f0a071 to YugenDev/desire main. Suite 0 failed, fuzz clean, 0.14.0 built (FM-1_214001400, SRAM free 34052 B). Install pending: the port "Desire 2" is listed but does not answer.
 - L50 (2026-12-28, user): "Quiero que en el intrumento LETHE en los visuales incluyas al Demon Bear y el Criying minotaur de KID A, y para liberties quiero que los visaules se basen en la portada del album Skinty Fia". Declined as copies (copyrighted characters and cover); offered original designs.
 - L51 (2026-12-28, user): "Sí, avanzá con las versiones originales"
+- L52: LETHE (2e5e76f) and LIBERTIES (e546d5f) pictures are original designs; retired inks migrate on load (1acaa99, RED then GREEN in tests/ninth.c); README knob rows for slots 5 and 20 fixed (8bb8c78). Suite 0 failed, fuzz clean, 0.15.0 installed: FM-1_214001500.
