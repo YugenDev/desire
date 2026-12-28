@@ -123,8 +123,8 @@ New instruments (S2), appended after PLUNK:
 - [x] T82 S28 delegated (writer, parallel with T81): LIBERTIES picture, core/inst_computer.c
 - [x] T83 S28 inline: images, README picture column, suite, build, install, push
 - [x] T84 S29a inline: LETHE picture reverted (revert of 2e5e76f; README cell and image 9fd67b4)
-- [ ] T85 S29b delegated (writer; reason: long-session context backstop): three FX pages and four new effects, state v11
-- [ ] T86 S29b delegated (independent verifier; Risk: item 1, persisted state format v11)
+- [x] T85 S29b delegated (writer; reason: long-session context backstop): three FX pages and four new effects, state v11
+- [x] T86 S29b delegated (independent verifier; Risk: item 1, persisted state format v11)
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -179,3 +179,4 @@ New instruments (S2), appended after PLUNK:
 - L51 (2026-12-28, user): "Sí, avanzá con las versiones originales"
 - L52: LETHE (2e5e76f) and LIBERTIES (e546d5f) pictures are original designs; retired inks migrate on load (1acaa99, RED then GREEN in tests/ninth.c); README knob rows for slots 5 and 20 fixed (8bb8c78). Suite 0 failed, fuzz clean, 0.15.0 installed: FM-1_214001500.
 - L53 (2026-12-28, user): "Me gustaban mas los visuales anteriores del LETHE, haz un revert, ademas quiero que refines la pestaña de efectos para una mejor experiencia para el usuario, no me hace mucho sentido tener 1 efecto indivual en 1 pestaña y luego multiples en otra, pon mas efectos y refina esa experiencia, procura no afectar al rendimiento"
+- L54: FX pages done (f745c9e); native review 4 lenses approved and acknowledged (6 advisory findings); independent verifier: all S29(b) items MET, size-refusal probe added (fx3 62 checks). 0.16.0 installed: FM-1_214001600 (the port showed as "FM-1 Radio" this time).
