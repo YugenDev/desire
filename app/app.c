@@ -260,7 +260,7 @@ static void midi_send(uint8_t status, uint8_t d1, uint8_t d2)
 typedef char loop_fits_a_slot[H1_LOOP_MAX + H1_SONG_MAX <= RING_SLOT_BYTES - RING_BODY ? 1 : -1];
 typedef char ring_in_the_data_area[RING_BASE >= PLAT_DATA_LO ? 1 : -1];
 
-static struct {
+static struct {                         /* the loop ring ("lring": the browser emulator has a "ring" of its own) */
     int cur;                             /* the slot that holds the loop, -1 none */
     uint32_t cur_at;                     /* where in it the loop's record begins */
     uint32_t seq;                        /* the newest record's sequence number */
@@ -271,7 +271,7 @@ static struct {
     uint32_t wait;                       /* frames the loop has been dirty: a save begins a moment after */
     uint32_t gen;                        /* h1_loop_gen when it began: h1_loop is the engine's own memory, so a
                                           * take recorded meanwhile moves its events, and that save is dropped */
-} ring = {-1, 0, 0, {RING_FULL, RING_FULL, RING_FULL, RING_FULL}, -1, 0, 0, 0, 0, 0, 0};
+} lring = {-1, 0, 0, {RING_FULL, RING_FULL, RING_FULL, RING_FULL}, -1, 0, 0, 0, 0, 0, 0};
 #define RING_WAIT 20u                    /* (a third of a second: the save keeps clear of the take's own close) */
 static const uint8_t *ring_src;          /* the blob being written, as h1_loop gave it: it holds until a take
                                           * records again (then the loop is dirty again, and saved anew) */
@@ -339,7 +339,7 @@ static void ring_erase(int slot)
     for (k = 0; k < RING_SECT; k++)
         if (plat_data_erase(ring_off(slot) + k * 4096u) != 0)
             break;
-    ring.fill[slot] = ring_scan(slot, &at, &len, &seq);
+    lring.fill[slot] = ring_scan(slot, &at, &len, &seq);
 }
 
 /* at start, before the sound: the newest whole loop, or 0 */
@@ -347,39 +347,39 @@ static const uint8_t *ring_start(uint32_t *len)
 {
     uint32_t at, n, s, best = 0;
     int i;
-    ring.cur = -1;
-    ring.to = -1;                                /* (a save cut off by the restart is not carried on) */
-    ring.wait = 0;
-    ring.seq = 0;
+    lring.cur = -1;
+    lring.to = -1;                                /* (a save cut off by the restart is not carried on) */
+    lring.wait = 0;
+    lring.seq = 0;
     for (i = 0; i < (int)RING_SLOTS; i++) {
         at = n = s = 0;
-        ring.fill[i] = ring_scan(i, &at, &n, &s);
-        if (n && (ring.cur < 0 || (int32_t)(s - ring.seq) > 0)) {
-            ring.cur = i;
-            ring.cur_at = at;
-            ring.seq = s;
+        lring.fill[i] = ring_scan(i, &at, &n, &s);
+        if (n && (lring.cur < 0 || (int32_t)(s - lring.seq) > 0)) {
+            lring.cur = i;
+            lring.cur_at = at;
+            lring.seq = s;
             best = n;
         }
     }
     for (i = 0; i < (int)RING_SLOTS; i++)        /* every other slot erased now, while it costs nothing */
-        if (i != ring.cur && ring.fill[i] != 0)
+        if (i != lring.cur && lring.fill[i] != 0)
             ring_erase(i);
     *len = best;
-    return ring.cur >= 0 ? plat_data(ring_off(ring.cur) + ring.cur_at) + RING_BODY : 0;
+    return lring.cur >= 0 ? plat_data(ring_off(lring.cur) + lring.cur_at) + RING_BODY : 0;
 }
 
 /* a save given up part-way: its header says so, and how far it got, so the records after it can be found */
 static void ring_drop(void)
 {
     static uint8_t head[16];
-    uint32_t used = RING_BODY + ring_pages(ring.at);
+    uint32_t used = RING_BODY + ring_pages(lring.at);
     wr32(head, RING_DEAD);
     wr32(head + 4, 0);
-    wr32(head + 8, ring.at);
+    wr32(head + 8, lring.at);
     wr32(head + 12, 0);
-    ring.fill[ring.to] = plat_data_write(ring_off(ring.to) + ring.to_at, head, sizeof head) == 0
-        ? ring.to_at + used : RING_FULL;
-    ring.to = -1;
+    lring.fill[lring.to] = plat_data_write(ring_off(lring.to) + lring.to_at, head, sizeof head) == 0
+        ? lring.to_at + used : RING_FULL;
+    lring.to = -1;
 }
 
 static int er_slot = -1;
@@ -389,8 +389,8 @@ static uint32_t er_k;
 static void ring_step(void)
 {
     int i;
-    if (ring.to >= 0) {
-        uint32_t off = ring_off(ring.to) + ring.to_at, n = ring.len - ring.at;
+    if (lring.to >= 0) {
+        uint32_t off = ring_off(lring.to) + lring.to_at, n = lring.len - lring.at;
         if (n) {
             static uint8_t page[RING_PAGE];      /* (a page copied out first: what is written is what the CRC
                                                   * covers, even where the engine's bytes move meanwhile) */
@@ -398,42 +398,42 @@ static void ring_step(void)
             if (n > RING_PAGE)
                 n = RING_PAGE;
             for (k = 0; k < n; k++)
-                page[k] = ring.at + k < ring_n1 ? ring_src[ring.at + k] : ring_song[ring.at + k - ring_n1];
-            ring.crc = crc32_run(ring.crc, page, n);
-            if (plat_data_write(off + RING_BODY + ring.at, page, n) != 0) {
-                ring.at += n;                    /* (a failed write: given up, the save tried anew) */
+                page[k] = lring.at + k < ring_n1 ? ring_src[lring.at + k] : ring_song[lring.at + k - ring_n1];
+            lring.crc = crc32_run(lring.crc, page, n);
+            if (plat_data_write(off + RING_BODY + lring.at, page, n) != 0) {
+                lring.at += n;                    /* (a failed write: given up, the save tried anew) */
                 ring_drop();
                 return;
             }
-            ring.at += n;
-            if (h1_loop_gen() != ring.gen)
+            lring.at += n;
+            if (h1_loop_gen() != lring.gen)
                 ring_drop();                     /* (a take moved the events under it: given up, tried anew) */
         } else {
             static uint8_t head[16];
             wr32(head, RING_MAGIC);
-            wr32(head + 4, ring.seq + 1u);
-            wr32(head + 8, ring.len);
-            wr32(head + 12, ~ring.crc);
-            ring.fill[ring.to] = ring.to_at + RING_BODY + ring_pages(ring.len);
+            wr32(head + 4, lring.seq + 1u);
+            wr32(head + 8, lring.len);
+            wr32(head + 12, ~lring.crc);
+            lring.fill[lring.to] = lring.to_at + RING_BODY + ring_pages(lring.len);
             if (plat_data_write(off, head, sizeof head) == 0) {
                 const uint8_t *h = plat_data(off);
-                if (h && rd32(h) == RING_MAGIC && rd32(h + 8) == ring.len
-                    && crc32_of(h + RING_BODY, ring.len) == rd32(h + 12)) {
-                    ring.cur = ring.to;
-                    ring.cur_at = ring.to_at;
-                    ring.seq++;
+                if (h && rd32(h) == RING_MAGIC && rd32(h + 8) == lring.len
+                    && crc32_of(h + RING_BODY, lring.len) == rd32(h + 12)) {
+                    lring.cur = lring.to;
+                    lring.cur_at = lring.to_at;
+                    lring.seq++;
                     ring_force = 0;
                     h1_loop_saved();
                 }
             } else
-                ring.fill[ring.to] = RING_FULL;
-            ring.to = -1;
+                lring.fill[lring.to] = RING_FULL;
+            lring.to = -1;
         }
         return;
     }
     if (!h1_loop_dirty() && !ring_force)
-        ring.wait = 0;
-    else if (++ring.wait > RING_WAIT) {
+        lring.wait = 0;
+    else if (++lring.wait > RING_WAIT) {
         uint32_t size, sn, gen = h1_loop_gen();
         const uint8_t *p = (const uint8_t *)h1_loop(&size);
         ring_song = (const uint8_t *)h1_song(&sn);
@@ -442,15 +442,15 @@ static void ring_step(void)
         if (sn == size || size > RING_MAX)
             return;
         for (i = 0; i < (int)RING_SLOTS; i++) {  /* the slot holding the loop first, then the others */
-            int sl = ring.cur >= 0 ? (ring.cur + i) % (int)RING_SLOTS : i;
-            if (ring.fill[sl] + RING_BODY + ring_pages(size) <= RING_SLOT_BYTES) {
+            int sl = lring.cur >= 0 ? (lring.cur + i) % (int)RING_SLOTS : i;
+            if (lring.fill[sl] + RING_BODY + ring_pages(size) <= RING_SLOT_BYTES) {
                 ring_src = p;
-                ring.to = sl;
-                ring.to_at = ring.fill[sl];
-                ring.len = size;
-                ring.gen = gen;
-                ring.at = 0;
-                ring.crc = 0xFFFFFFFFu;
+                lring.to = sl;
+                lring.to_at = lring.fill[sl];
+                lring.len = size;
+                lring.gen = gen;
+                lring.at = 0;
+                lring.crc = 0xFFFFFFFFu;
                 return;
             }
         }
@@ -461,17 +461,17 @@ static void ring_step(void)
     if (h1_loop_quiet() && h1_silent()) {
         if (er_slot < 0)
             for (i = 0; i < (int)RING_SLOTS; i++)
-                if (ring.fill[i] != 0 && i != ring.cur && i != ring.to) {
+                if (lring.fill[i] != 0 && i != lring.cur && i != lring.to) {
                     er_slot = i;
                     er_k = 0;
-                    ring.fill[i] = RING_FULL;
+                    lring.fill[i] = RING_FULL;
                     break;
                 }
         if (er_slot >= 0) {
             uint32_t at = 0, len = 0, seq = 0;
             if (plat_data_erase(ring_off(er_slot) + er_k * 4096u) == 0 && ++er_k < RING_SECT)
                 return;
-            ring.fill[er_slot] = ring_scan(er_slot, &at, &len, &seq);
+            lring.fill[er_slot] = ring_scan(er_slot, &at, &len, &seq);
             er_slot = -1;
         }
     }
@@ -480,9 +480,9 @@ static void ring_step(void)
 #ifdef PLAT_HOST
 static void ring_dump(void)
 {
-    printf("ring: loop in slot %d at 0x%X (0x%X), seq %u, fill %X %X %X %X\n", ring.cur, (unsigned)ring.cur_at,
-           ring.cur >= 0 ? (unsigned)(ring_off(ring.cur) + ring.cur_at) : 0u, (unsigned)ring.seq,
-           (unsigned)ring.fill[0], (unsigned)ring.fill[1], (unsigned)ring.fill[2], (unsigned)ring.fill[3]);
+    printf("ring: loop in slot %d at 0x%X (0x%X), seq %u, fill %X %X %X %X\n", lring.cur, (unsigned)lring.cur_at,
+           lring.cur >= 0 ? (unsigned)(ring_off(lring.cur) + lring.cur_at) : 0u, (unsigned)lring.seq,
+           (unsigned)lring.fill[0], (unsigned)lring.fill[1], (unsigned)lring.fill[2], (unsigned)lring.fill[3]);
 }
 #endif
 
