@@ -1,5 +1,5 @@
-/* LIBERTIES: Fontaines D.C. (Dublin) as eight sounds and a night on the river. The name is a Dublin neighbourhood; the file
- * keeps its old name and symbol. An unofficial tribute: no logos, covers, likeness or lyrics.
+/* LIBERTIES: Fontaines D.C. (Dublin) as eight sounds and a stag crossing a night on the river. The name is a Dublin
+ * neighbourhood; the file keeps its old name and symbol. An unofficial tribute: no logos, covers, likeness or lyrics.
  * Confidence: V = the band or producer said it, S = press, Wikipedia or a search summary of them, I = inference, my rebuild.
  *   Dan Carey produced the first three albums; he also played swarmatron, synthesizer and effects on Skinty Fia (S, W-SF).
  *   Dogrel: "Most of the album was played live from start to finish" (V, O'Connell, DIY); a "more jangly than jagged" twin
@@ -11,8 +11,10 @@
  *   Boss TR-2 tremolo (S, PG-25). Chatten: accordion on Skinty Fia (S, W-SF). Romance (James Ford): strings, Mellotron,
  *   Therevox, Moog (S, W-RM; V, Curley: "all Mellotron", via search summary).
  *   Every patch and setting below is INFERENCE (I): no source gives a synth or pedal setting.
- *   Pictures: A Hero's Death and Romance art are not drawn; Romance-era shows used "acidic" colour (S, search summary),
- *   hence an acid-leaning green. The river, terraces, bridge, moon and the signs are my own generic scene (I).
+ *   Picture (I, my own design): no cover, photo or artwork is copied or traced. It takes one idea of Skinty Fia, "fia" being
+ *   Irish for deer and the record being about being Irish away from home: a stag out in the city, on a footbridge over the
+ *   river between terraces, under the moon, in a warm red ink. It walks, turning back at the ends, and stops and lifts its
+ *   head at each note; the notes warm the roofs and bands of light in the sky, which cool again after.
  * Sources: W-SF en.wikipedia.org/wiki/Skinty_Fia  W-RM en.wikipedia.org/wiki/Romance_(Fontaines_D.C._album)
  *   W-HD en.wikipedia.org/wiki/A_Hero%27s_Death  W-DG en.wikipedia.org/wiki/Dogrel
  *   DIY diymag.com/feature/fontaines-dc-dogrel-interview-2019-hyundai-mercury-prize
@@ -30,7 +32,7 @@
  *   MUTTER   a flat spoken-sung voice: a buzz through two vowel formants, sliding in from under (I)
  * The hidden thing is as it was (eight notes rising): a heart goes up from the bridge.
  *
- *   K1 DRONE  an open-string drone under each note: the octave below and the fifth    the moon throws more rings
+ *   K1 DRONE  an open-string drone under each note: the octave below and the fifth    the moon throws more rings, the stag slows
  *   K2 GRIT   preamp drive and hiss (eased off high up, so it does not alias)        rain, and the river chops
  *   K3 TREM   tremolo in eighths of the tempo, depth                                 the street lamps throb with it
  *   K4 HAZE   the tone opens, detune and wow widen                                   fog, wider halos round the lamps
@@ -218,6 +220,7 @@ static void computer_render(Voice *v, const Blk *b, f32 *out, int n)
 static const f32 LX[LAMPS] = {60.0f, 120.0f, 180.0f};
 
 static f32 lit[16], up_t, run_p, run_t, loud;
+static f32 stag_x, stag_dir, stag_hold, stag_head, warm;
 static int run_n;
 static uint32_t seen, run_seen;
 
@@ -236,19 +239,19 @@ static f32 deck(f32 x)                           /* the footbridge's hump */
     return 150.0f + 20.0f * u * u;
 }
 
-/* the terraces: roofs, chimneys and the windows that the notes light */
-static APART void draw_town(void)
+/* the terraces: roofs (warmer as notes come), chimneys and the windows that the notes light */
+static APART void draw_town(f32 glow)
 {
     static const uint8_t top[8] = {92, 104, 86, 100, 94, 78, 102, 90};
     int i, j;
     for (i = 0; i < 8; i++) {
         f32 x = 8.0f + (f32)i * 28.0f, y = (f32)top[i], p[6];
         g_rect(x + 1.0f, y, 26.0f, 134.0f - y, 0.13f);
-        g_line(x + 1.0f, y, x + 27.0f, y, 1.2f, 0.55f);
+        g_line(x + 1.0f, y, x + 27.0f, y, 1.2f, 0.4f + 0.5f * glow);
         g_rect(x + 5.0f, y - 8.0f, 5.0f, 8.0f, 0.3f);
         if (i & 1) {
             p[0] = x + 1.0f; p[1] = y; p[2] = x + 14.0f; p[3] = y - 9.0f; p[4] = x + 27.0f; p[5] = y;
-            g_poly(p, 3, 0, 1.2f, 0.55f);
+            g_poly(p, 3, 0, 1.2f, 0.4f + 0.5f * glow);
         }
         for (j = 0; j < 2; j++) {
             int k = i + 8 * j;
@@ -258,76 +261,48 @@ static APART void draw_town(void)
     }
 }
 
-/* the sign in the sky: one shape for each algorithm, stepped at ten frames a second */
-static APART void draw_sign(int style, uint32_t sd, f32 a)
+/* the stag, facing d (1 right, -1 left), head 0 (carried) to 1 (lifted); step is its gait, -1 standing */
+static APART void draw_stag(f32 x, f32 d, f32 head, int step)
 {
-    f32 p[40];
+    static const int8_t HIP[4] = {-13, 8, -9, 12};               /* the two far legs first */
+    static const int8_t SWING[4] = {-4, 0, 4, 0};
+    static const int8_t BODY[12] = {-18, -28, -12, -33, 9, -34, 17, -27, 11, -18, -13, -18};
+    static const int8_t ANTLER[10][4] = {                        /* strokes from the crown of the head */
+        {0, 0, -5, -10}, {-5, -10, -13, -16}, {-13, -16, -14, -25}, {-5, -10, -3, -18}, {-13, -16, -21, -18},
+        {2, 0, 5, -10}, {5, -10, 2, -20}, {2, -20, 4, -26}, {5, -10, 12, -16}, {2, -20, -4, -25},
+    };
+    f32 y = deck(x) - 1.0f, p[12], hx = 23.0f - 5.0f * head, hy = -37.0f - 11.0f * head, tip = 6.0f - 8.0f * head;
     int i;
-    switch (style) {
-    case 0:                                      /* cobbles: a marching row, one stepping up */
-        for (i = 0; i < 6; i++)
-            g_rect(22.0f + 18.0f * (f32)i, (int)(sd / 2u % 6u) == i ? 36.0f : 46.0f, 13.0f, 9.0f, a);
-        break;
-    case 1:                                      /* jangle: twinkles */
-        for (i = 0; i < 6; i++) {
-            f32 x = 24.0f + 19.0f * (f32)i, y = 30.0f + 26.0f * hr((uint32_t)i, 5u);
-            f32 r = 3.0f + 5.0f * hr((sd >> 2) + (uint32_t)i, 7u) * (0.4f + loud);
-            g_line(x - r, y, x + r, y, 1.2f, a);
-            g_line(x, y - r, x, y + r, 1.2f, a);
-        }
-        break;
-    case 2:                                      /* the spring */
-        for (i = 0; i < 20; i++) {
-            p[i * 2] = 24.0f + 5.4f * (f32)i;
-            p[i * 2 + 1] = 45.0f + ((i & 1) ? 1.0f : -1.0f) * (5.0f + 12.0f * loud * hr(sd, (uint32_t)(i >> 2)));
-        }
-        g_poly(p, 20, 0, 1.3f, a);
-        break;
-    case 3:                                      /* the howl: arcs going out */
-        for (i = 0; i < 4; i++) {
-            f32 r = 10.0f + 22.0f * fractf((f32)sd * 0.05f + 0.25f * (f32)i);
-            g_arc(74.0f, 46.0f, r, -0.11f, 0.11f, 1.6f, a * (1.1f - r * 0.022f));
-            g_arc(74.0f, 46.0f, r, 0.39f, 0.61f, 1.6f, a * (1.1f - r * 0.022f));
-        }
-        g_disc(74.0f, 46.0f, 3.0f, a);
-        break;
-    case 4:                                      /* the swarm: a flock turning */
-        for (i = 0; i < 22; i++) {
-            f32 t = (f32)sd * 0.012f * (0.6f + hr((uint32_t)i, 11u)) + hr((uint32_t)i, 12u);
-            f32 rx = 14.0f + 42.0f * hr((uint32_t)i, 13u);
-            g_disc(74.0f + rx * cos_turns(t), 45.0f + 0.35f * rx * sin_turns(t), 1.5f, a);
-        }
-        break;
-    case 5:                                      /* bellows: folds that open and close */
-        {
-            f32 w = 10.0f + 3.0f * sin_turns((f32)sd * 0.04f);
-            for (i = 0; i < 9; i++) {
-                f32 x = 74.0f + ((f32)i - 4.0f) * w;
-                p[0] = x - w * 0.5f; p[1] = 30.0f; p[2] = x; p[3] = 36.0f; p[4] = x; p[5] = 58.0f; p[6] = x - w * 0.5f; p[7] = 52.0f;
-                g_poly(p, 4, 1, 1.0f, a);
-            }
-        }
-        break;
-    case 6:                                      /* two tape reels */
-        for (i = 0; i < 2; i++) {
-            f32 x = i ? 100.0f : 48.0f, t = (f32)sd * 0.025f;
-            int j;
-            g_ring(x, 44.0f, 17.0f, 1.6f, a);
-            g_disc(x, 44.0f, 3.0f, a);
-            for (j = 0; j < 3; j++) {
-                f32 u = t + (f32)j * 0.3333f;
-                g_line(x, 44.0f, x + 15.0f * cos_turns(u), 44.0f + 15.0f * sin_turns(u), 1.0f, a * 0.8f);
-            }
-        }
-        g_line(48.0f, 61.0f, 100.0f, 61.0f, 1.0f, a * 0.7f);
-        break;
-    default:                                     /* a voice: short bars of talk */
-        for (i = 0; i < 14; i++) {
-            f32 h = 3.0f + 26.0f * loud * hr(sd >> 1, (uint32_t)i + 30u);
-            g_rect(26.0f + 7.0f * (f32)i, 45.0f - h * 0.5f, 4.0f, h, a);
-        }
-        break;
+#define SX(u) (x + d * (f32)(u))
+    g_mode(G_PAINT);
+    for (i = 0; i < 4; i++) {
+        int ph = step < 0 ? 1 : (step + (i < 2 ? i * 2 : i * 2 - 3)) & 3;
+        f32 fx = (f32)HIP[i] + (step < 0 ? 0.0f : (f32)SWING[ph]), a = i < 2 ? 0.36f : 0.68f;
+        f32 fy = deck(SX(fx)) - 1.0f - (step >= 0 && ph == 1 ? 3.0f : 0.0f);
+        f32 kx = SX(0.5f * (fx + (f32)HIP[i]) + (HIP[i] < 0 ? -3.0f : 1.5f)), ky = y - 11.0f;
+        g_line(SX(HIP[i]), y - 22.0f, kx, ky, 3.4f, a);
+        g_line(kx, ky, SX(fx), fy, 2.0f, a);
     }
+    for (i = 0; i < 6; i++) {
+        p[i * 2] = SX(BODY[i * 2]);
+        p[i * 2 + 1] = y + (f32)BODY[i * 2 + 1];
+    }
+    g_fill(p, 6, 0.6f);
+    g_line(SX(-18), y - 29.0f, SX(-22), y - 25.0f, 3.0f, 0.85f);              /* the tail */
+    g_line(SX(-12), y - 33.0f, SX(9), y - 34.0f, 1.2f, 0.9f);                 /* light along the back */
+    p[0] = SX(6); p[1] = y - 32.0f; p[2] = SX(hx - 3.0f); p[3] = y + hy - 2.0f;
+    p[4] = SX(hx + 3.0f); p[5] = y + hy + 3.0f; p[6] = SX(16); p[7] = y - 26.0f;
+    g_fill(p, 4, 0.66f);
+    p[0] = SX(hx - 4.0f); p[1] = y + hy - 3.0f; p[2] = SX(hx + 2.0f); p[3] = y + hy - 4.0f;
+    p[4] = SX(hx + 11.0f); p[5] = y + hy + tip - 2.0f; p[6] = SX(hx + 9.0f); p[7] = y + hy + tip + 2.0f;
+    p[8] = SX(hx - 1.0f); p[9] = y + hy + 4.0f;
+    g_fill(p, 5, 0.75f);
+    g_line(SX(hx - 3.0f), y + hy - 2.0f, SX(hx - 10.0f), y + hy - 5.0f, 2.4f, 0.75f);   /* the ear */
+    for (i = 0; i < 10; i++)
+        g_line(SX(hx + (f32)ANTLER[i][0]), y + hy - 4.0f + (f32)ANTLER[i][1],
+               SX(hx + (f32)ANTLER[i][2]), y + hy - 4.0f + (f32)ANTLER[i][3], i == 0 || i == 5 ? 2.2f : 1.5f, 0.97f);
+    g_mode(G_MAX);
+#undef SX
 }
 
 static SMALL void heart(f32 x, f32 y, f32 r, f32 a)
@@ -342,8 +317,8 @@ static SMALL void heart(f32 x, f32 y, f32 r, f32 a)
 static SMALL void computer_draw(const Vis *vis)
 {
     f32 dt = vis->dt, t = vis->t, dr = vis->k[0], gr = vis->k[1], tm = vis->k[2], hz = vis->k[3];
-    f32 p[34], throb, x, y;
-    int style = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, j, nr;
+    f32 p[34], throb, glow, x, y;
+    int i, j, nr;
     uint32_t sd = (uint32_t)ifloor(t * 10.0f);
 
     if (vis->fresh) {
@@ -353,10 +328,15 @@ static SMALL void computer_draw(const Vis *vis)
         for (i = 0; i < 16; i++)
             lit[i] = 0.0f;
         up_t = loud = 0.0f;
+        stag_x = 92.0f;
+        stag_dir = 1.0f;
+        stag_hold = stag_head = warm = 0.0f;
     }
     if (vis->notes != seen) {                    /* a note: its window lights */
         seen = vis->notes;
         lit[(int)vis->last_pitch & 15] = 1.0f;
+        stag_hold = 0.8f;                        /* the stag stops to listen, and the night warms */
+        warm = minf(warm + 0.35f, 1.0f);
     }
     if (vis->hand != run_seen) {                 /* (hidden) eight notes, each higher than the last and none late */
         run_seen = vis->hand;
@@ -376,6 +356,17 @@ static SMALL void computer_draw(const Vis *vis)
     for (i = 0; i < 16; i++)
         lit[i] = maxf(0.0f, lit[i] - dt * 1.6f);
     loud = qz(sat(vis->level * 2.5f), 0.1f);
+    stag_hold -= dt;
+    warm = maxf(0.0f, warm - dt * 0.15f);
+    glow = qz(warm, 0.2f);
+    stag_head += ((stag_hold > 0.0f ? 1.0f : 0.0f) - stag_head) * minf(dt * 7.0f, 1.0f);
+    if (stag_hold <= 0.0f && stag_head < 0.3f) { /* walking, slower with more drone */
+        stag_x += stag_dir * (9.0f - 4.0f * dr) * dt;
+        if (stag_x > 196.0f)
+            stag_dir = -1.0f;
+        else if (stag_x < 44.0f)
+            stag_dir = 1.0f;
+    }
 
     g_mode(G_MAX);
 
@@ -385,8 +376,11 @@ static SMALL void computer_draw(const Vis *vis)
     for (i = 0; i < nr; i++)
         g_ring(194.0f, 42.0f, 18.0f + 7.0f * (f32)i + qz(2.0f * loud * dr, 1.0f), 1.2f, 0.55f - 0.1f * (f32)i);
 
-    draw_sign(style, sd, 0.55f + 0.35f * loud);
-    draw_town();
+    for (i = 0; i < 3; i++) {                    /* bands of warm light low in the sky */
+        y = 62.0f + 8.0f * (f32)i;
+        g_line(34.0f - 9.0f * (f32)i, y, 130.0f + 14.0f * (f32)i, y, 2.0f, 0.07f + 0.04f * (f32)i + 0.28f * glow);
+    }
+    draw_town(glow);
 
     /* the bridge: the deck, its rail, the lamps that throb with the tremolo */
     for (i = 0; i <= 16; i++) {
@@ -410,9 +404,13 @@ static SMALL void computer_draw(const Vis *vis)
         g_line(LX[i], y, LX[i], y + 22.0f, 1.4f, 0.7f);
         g_disc(LX[i], y, 3.5f, 0.45f + 0.55f * throb);
         g_mode(G_ADD);
-        g_glow(LX[i], y, qz(10.0f + 20.0f * hz, 2.0f), 0.1f + 0.25f * throb);
+        g_glow(LX[i], y, qz(10.0f + 20.0f * hz, 2.0f), 0.1f + 0.25f * qz(throb, 0.25f));
         g_mode(G_MAX);
     }
+
+    x = qz(stag_x, 2.0f);
+    draw_stag(x, stag_dir, qz(stag_head + 0.12f, 0.25f),
+              stag_hold > 0.0f || stag_head >= 0.3f ? -1 : (ifloor(x * 0.25f) & 3));
 
     /* fog */
     j = (int)(hz * 3.99f);
@@ -452,7 +450,7 @@ static SMALL void computer_draw(const Vis *vis)
 
 const InstDef inst_computer = {
     "LIBERTIES",
-    {70, 225, 130},
+    {255, 82, 92},
     {"DRONE", "GRIT", "TREM", "HAZE"},
     {"COBBLE", "JANGLE", "TANK", "HOWL", "SWARM", "BELLOWS", "REELS", "MUTTER"},
     {{50, 50, 30, 50}, 0, {0, 40, 80, 30}, {0, 55, 0, 0}, {22, 3, 12, 50}, {0, 3, 1, 60}, {0, 0, 0}},
