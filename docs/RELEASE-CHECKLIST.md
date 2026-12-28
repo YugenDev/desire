@@ -7,8 +7,8 @@ have been installed with `base/tools/fm1_install.py` over earlier ones on one FM
 test suite and the crash hunt passing. None of the boxes below has been ticked for Desire
 yet: do them before a release is called tested on more than that one unit.
 
-Desire is not listed on [The Firmware Hub](https://thefirmwarehub.com). Section 7 has what listing it
-would take.
+Desire is not listed on [The Firmware Hub](https://thefirmwarehub.com) yet. Section 7 has what listing it
+takes.
 
 ## 0. Before touching an FM-1
 
@@ -122,5 +122,12 @@ P25Q80 (`0x856014`). A firmware that only knows the Puya can't save or update on
       (identity `FM-1_214XXYYZZ`: v0.2.0 is `FM-1_214000200`), tests, attests and publishes the
       release.
 - [ ] Install the released `desire-X.Y.Z.fwsc` once on the FM-1, as a last check of the exact file.
-- [ ] To list Desire on The Firmware Hub: sections 1 to 5 done, `fmhub.json` in the root of the
-      default branch, then submit at [thefirmwarehub.com/submit](https://thefirmwarehub.com/submit/).
+- [ ] The site: the **Site** workflow runs after the release workflow and publishes GitHub Pages from the
+      release's attested package (Settings, Pages, source **GitHub Actions**, once). Open
+      <https://yugendev.github.io/desire/>: the emulator switches on and plays, and the installer offers
+      `desire-X.Y.Z.fwsc`.
+- [ ] To list Desire on The Firmware Hub: sections 1 to 5 done, a published release with its attested
+      `desire-X.Y.Z.fwsc`, `fmhub.json` in the root of the default branch, then submit at
+      [thefirmwarehub.com/submit](https://thefirmwarehub.com/submit/) (repository, name, your name, an
+      address for news, one line, how it was tested). Confirm the e-mail, then add the status page's code to
+      `fmhub.json` as `"verify": "hub-..."` and push. A maintainer reviews it before it goes live.

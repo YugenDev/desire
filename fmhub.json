@@ -1,10 +1,16 @@
 {
-  "what": "Desire: twenty-one instruments, each a full-screen animated picture you play, inspired by Caroline Polachek, Magdalena Bay and nine more records. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the picture together. Loop recorder, step sequencer, arpeggiator, metronome and two pages of effects built in. An unofficial fork of h1 by Jake Handy.",
+  "what": "Twenty-one instruments, each a full-screen animated picture you play, after Caroline Polachek, Magdalena Bay and nine more artists. The knobs shape the sound and the picture together. Loop recorder, step sequencer, arpeggiator and three pages of effects. A fork of h1 by Jake Handy.",
+  "displayname": "Desire",
   "author": "YugenDev (Desire), Jake Handy (h1)",
   "kinds": [
     "synth"
   ],
+  "devices": [
+    "m-vave-fm-1"
+  ],
+  "play": "https://yugendev.github.io/desire/emu/",
   "cheat": "https://github.com/YugenDev/desire#hotkeys",
   "image": "docs/img/desire/reverie.png",
-  "color": "#FFB08A"
+  "color": "#FFB08A",
+  "sounds": "none"
 }

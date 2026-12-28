@@ -15,6 +15,10 @@ The saved state is version 11. A state from 0.15.0 or earlier loads with the new
 
 LETHE's picture is back as it was before 0.15.0.
 
+Desire has a site on GitHub Pages: its page plays the firmware in the browser (the same code, compiled with
+Emscripten, with MIDI keyboards and the loop kept in the browser) and installs it from Chrome or Edge. It is
+built from each release's attested package. The Firmware Hub's card (`fmhub.json`) is ready for the listing.
+
 ## Desire 0.15.0
 
 LETHE has a new picture: an icy valley under falling snow with a far fire, a hunched shadow built of stacked

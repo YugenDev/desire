@@ -1,0 +1,82 @@
+# Desire's site on GitHub Pages: the front page, the browser emulator (emu/), the web installer (install/), the
+# screen reader's words and the package to download. It is built from the newest published release, with that
+# release's attested package, so the installer writes exactly what the release workflow signed.
+#
+# It runs after "Build and attest firmware" succeeds for a tag, and by hand ("Run workflow", which takes the newest
+# release). The repository's Pages source must be "GitHub Actions" (Settings, Pages).
+name: Site
+
+on:
+  workflow_run:
+    workflows: ["Build and attest firmware"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desire-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The release to publish
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = workflow_run ]; then tag="${{ github.event.workflow_run.head_branch }}"
+          else tag=$(gh release view --json tagName --jq .tagName); fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ steps.rel.outputs.tag }}
+          submodules: recursive
+      - name: The release's attested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p app/build
+          gh release download "${{ steps.rel.outputs.tag }}" --pattern 'desire-*.fwsc' --dir app/build
+          gh attestation verify "app/build/desire-${{ steps.rel.outputs.version }}.fwsc" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow zvenson/fm1-build/.github/workflows/build.yml
+      - name: The emulator and the site
+        run: |
+          set -euo pipefail
+          v="${{ steps.rel.outputs.version }}"
+          docker run --rm -v "$PWD:/w" -w /w emscripten/emsdk@sha256:b65cf3fb6a6737d45401458342164e1e5a1f20b5917bc4dc6c445bae6a0f10c1 sh -c "
+            apt-get update -qq && apt-get install -y -qq libraqm0 >/dev/null &&
+            pip install -q --break-system-packages pillow &&
+            python3 base/tools/build.py app --web --release $v &&
+            python3 base/tools/make_site.py app app/build/desire-$v.fwsc $v _site"
+          sudo chown -R "$(id -u)" _site
+          # the emulator's heading and title: the firmware's title, not its file name
+          sed -i 's#<title>desire #<title>Desire #; s#<h1>desire</h1>#<h1>Desire</h1>#; s#content="desire #content="Desire #; s#`desire uses#`Desire uses#' \
+            _site/emu/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

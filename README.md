@@ -12,6 +12,10 @@ mix and four stems) and a MIDI device.
 Desire is an unofficial fork of [h1](https://github.com/jakehandy/h1) by Jake Handy. It is not affiliated
 with any of the artists, with Jake Handy or with M-VAVE.
 
+**[Play it in the browser](https://yugendev.github.io/desire/emu/)** ·
+**[Install it from the browser](https://yugendev.github.io/desire/install/)** ·
+[Site](https://yugendev.github.io/desire/)
+
 <p>
 <img src="docs/img/desire/reverie.png" width="104" alt="REVERIE"> <img src="docs/img/desire/devotion.png" width="104" alt="DEVOTION"> <img src="docs/img/desire/transmit.png" width="104" alt="TRANSMIT"> <img src="docs/img/desire/nocturne.png" width="104" alt="NOCTURNE"> <img src="docs/img/desire/wormhole.png" width="104" alt="WORMHOLE"> <img src="docs/img/desire/liberties.png" width="104" alt="LIBERTIES"> <img src="docs/img/desire/teleshop.png" width="104" alt="TELESHOP">
 <img src="docs/img/desire/hourglass.png" width="104" alt="HOURGLASS"> <img src="docs/img/desire/seraph.png" width="104" alt="SERAPH"> <img src="docs/img/desire/undertow.png" width="104" alt="UNDERTOW"> <img src="docs/img/desire/ether.png" width="104" alt="ETHER"> <img src="docs/img/desire/lethe.png" width="104" alt="LETHE"> <img src="docs/img/desire/chrome.png" width="104" alt="CHROME"> <img src="docs/img/desire/airborne.png" width="104" alt="AIRBORNE">
@@ -92,13 +96,20 @@ Also new over h1:
 
 ## Try it in the browser
 
-The [FM-1 browser simulator](https://github.com/jakehandy/fm1-browser-simulator) runs the same C code that
-goes on the device. Open it and drop [`dist/desire.rfm1`](dist/desire.rfm1) on the page.
+[Desire's page](https://yugendev.github.io/desire/emu/) runs the same code the FM-1 runs, compiled for the
+browser, with sound: click **Switch on**, then play with the mouse, a MIDI keyboard (**MIDI ports**, Chrome
+and Edge) or the computer's keyboard once the panel has focus: <kbd>Q</kbd>–<kbd>I</kbd> and
+<kbd>A</kbd>–<kbd>K</kbd> are the white keys, <kbd>1</kbd>–<kbd>0</kbd> and <kbd>-</kbd> the black keys,
+<kbd>Z</kbd> <kbd>X</kbd> the octave, <kbd>P</kbd> PLAY, <kbd>O</kbd> REC and <kbd>Esc</kbd> HOME. Your
+settings and loops stay in that browser.
+
+The [FM-1 browser simulator](https://github.com/jakehandy/fm1-browser-simulator) runs it too: drop
+[`dist/desire.rfm1`](dist/desire.rfm1) on its page.
 
 ## Install
 
-Desire is not listed on The Firmware Hub (the Hub's h1 card installs h1, not Desire), so it installs from
-a terminal. It works from the stock firmware V15 and from other custom firmwares.
+Desire installs from the browser or from a terminal, from the stock firmware V15 and from other custom
+firmwares. (The Hub's h1 card installs h1, not Desire.)
 
 ### Before you install
 
@@ -109,6 +120,12 @@ a terminal. It works from the stock firmware V15 and from other custom firmwares
 - Charge the FM-1, and use a USB cable that carries data.
 - Desire is community firmware with no warranty. You install it at your own risk. It has nothing to
   do with M-VAVE.
+
+### From the browser
+
+Open [the installer](https://yugendev.github.io/desire/install/) in Chrome or Edge, connect the FM-1 by USB and
+follow it. It writes the release's own package, checks what the FM-1 answers afterwards, and can put M-VAVE's
+firmware back.
 
 ### From a terminal
 
@@ -288,7 +305,7 @@ left playing has room for dozens of takes this way (three, once it passes about 
 with PLAY clears the space again. The
 instrument in hand and its knobs save once nothing is sounding. The step pattern and every instrument's settings save by themselves.
 
-In the simulator: <kbd>A</kbd>–<kbd>'</kbd> are the white keys from F and <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd>
+In the FM-1 browser simulator (`dist/desire.rfm1`): <kbd>A</kbd>–<kbd>'</kbd> are the white keys from F and <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd>
 the black keys. <kbd>Z</kbd> <kbd>X</kbd> change the octave, <kbd>←</kbd> <kbd>→</kbd> change the
 instrument, and <kbd>↑</kbd> <kbd>↓</kbd> change the algorithm. <kbd>1</kbd>–<kbd>4</kbd> turn a knob
 up, or down with <kbd>Shift</kbd>.
@@ -324,7 +341,12 @@ tools/   build scripts, the README's pictures, loop and stem helpers
   [fm1-build](https://github.com/zvenson/fm1-build) builder, runs the tests, signs build provenance and
   publishes the release. Go through [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) first; the tag
   has to match the top of [CHANGELOG.md](CHANGELOG.md) and `dist/desire.rfm1`.
-- `firmware.json` (for firmware hubs) is written by the build from `app/fm1.toml`.
+- `firmware.json` (for firmware hubs) is written by the build from `app/fm1.toml`. `fmhub.json` is The
+  Firmware Hub's card: its text, picture, colour and the browser emulator's address.
+- The site (GitHub Pages: the front page `app/site/landing.md`, the browser emulator, the web installer and the
+  screen reader's words) is built by `.github/workflows/site.yml` from the newest release's attested package,
+  after each release and by hand. Locally: `python3 base/tools/build.py app --web --release X.Y.Z` (Emscripten,
+  Pillow with raqm) then `python3 base/tools/make_site.py app app/build/desire-X.Y.Z.fwsc X.Y.Z OUT_DIR`.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out and
 [docs/RESEARCH.md](docs/RESEARCH.md) the hardware and what was learned from other firmwares.

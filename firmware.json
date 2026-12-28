@@ -7,8 +7,8 @@
   "tagline": "Twenty-one animated instruments for the FM-1, after Desire, I Want to Turn Into You",
   "description": "A fork of h1 themed on Caroline Polachek's Desire, I Want to Turn Into You and Magdalena Bay's Imaginal Disk, with instruments from nine more artists and records (Free Love, Fontaines D.C.'s records, Currents, Discovery, Amnesiac, DECIDE, Sweet Boy, TODOS LOS DIAS TODO EL DIA, Turnstile's Glow On and Never Enough). Twenty-one instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the picture together. With a loop recorder, a step sequencer, an arpeggiator and a metronome.",
   "tags": ["synth", "sequencer", "experimental"],
-  "install": "https://github.com/jakehandy/h1#install",
-  "site": "https://jakehandy.com/h1",
+  "install": "https://yugendev.github.io/desire/install/",
+  "site": "https://yugendev.github.io/desire/",
   "source": "https://github.com/YugenDev/desire",
   "screenshot": "docs/img/desire/reverie.png",
   "hardware": {
