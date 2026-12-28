@@ -1,9 +1,9 @@
-/* AMNESIAC: Radiohead, one rebuilt sound and one scene per algorithm. Every reference is from the research notes
+/* AMNESIAC: Radiohead, one rebuilt sound per algorithm, one scene for all. Every reference is from the research notes
  * (rh.md). Confidence: V = the band or its engineer said it, S = press or Wikipedia, W = weak (a search snippet),
  * U = unverified and NOT used, MINE = my own build where the sources give no settings. Sources: BBC = Jonny and Colin
  * on BBC Radio 3, 2001 (V); WP-x = the Wikipedia page of the album or song x; FM = Factmag, "OK Computer gear" 2017 (S);
  * C74 = Cycling '74 interview with Jonny Greenwood (V). Pictures are generic shapes: no logo, no cover art, no
- * likeness, no figure. One ink, a bleached bone (OK Computer: "the colour of bleached bone", WP-OKC S; the exact hue
+ * likeness. One ink, a bleached bone (OK Computer: "the colour of bleached bone", WP-OKC S; the exact hue
  * is MINE, picked because no other instrument uses it).
  *
  *   K1 CUTOFF  the filter of the algorithm (x0.25 .. x4): the pulse filter, the strings, the noise gate, the mutator
@@ -37,15 +37,14 @@
  * BLOOM    "Bloom": a piano loop, horns, complex rhythms; the album assembled by looping the band's own playing
  *          (WP-TKOL V/S): three loops of five, seven and nine eighths, two piano voices and a horn, whose speeds drift.
  *
- * Pictures (rh.md visual list): the Kid A range (angular white peaks, Artex grain, one saturated band, WP-KA S;
- * the red sky is U, so the band is only the ink at full) is in every algorithm and stays still between notes
- * (the grain re-rolls on a note, MINE). EVERYTH one word of pixel text flickering to the pulse (U as a source,
- * MINE); DISAPPR drifting grey smudges (weather on canvases, WP-AMSP S; the grey is U); IDIOTEQ a line maze with a
- * moving dot (the Amnesiac minotaur and library-book case, WP-AMN S); KARMA white line doodles and mutating motorway
- * arrows (WP-OKC S); PARANOI vertical strands of dots, brightness by voice (the 2008 LED forest, WP-IR S);
- * CLIMBNG a dot cloud as a rotating blob, density by loudness ("House of Cards" lidar, WP-IR S); RECKONR saturated
- * blobs bleeding downward (wax, WP-IR S; the drips are U); BLOOM fog-layered trees (Donwood, WP-TKOL V/S).
- * Big shapes stay still between notes; motion steps 6 to 12 times a second.
+ * Picture, one scene for all eight (our own designs, no existing artwork or character): an icy valley of jagged
+ * peaks, still between notes, a small fire far off on the horizon, and two creatures. The warden, a tall hunched
+ * shadow of stacked rounded slabs with arms to the ground and two thin slits for a face, sways slowly and leans on
+ * each note. The mourner sits on a rock, two branching horns swept back, its face in its hands; a bead of light
+ * falls from them on each note.
+ *   K1 CUTOFF the fire's size   K2 WOBBLE the warden's sway   K3 DRIFT the snowfall
+ *   K4 SPACE  the depth of the light: the fire's halo, the slits, the beads
+ * Small things move, in steps of 2 to 10 a second.
  */
 #include "internal.h"
 #include "dsp.h"
@@ -280,192 +279,148 @@ static void a_render(Voice *v, const Blk *b, f32 *out, int n)
     if (algo != 5) { a[0] = e1; a[1] = e2; a[2] = e3; a[3] = e4; }
 }
 
-/* ---- picture: the Kid A range is in every algorithm; one scene in front of it ---- */
-static const int16_t PN[4][3] = {{58, 132, 46}, {108, 104, 54}, {160, 128, 48}, {204, 152, 34}};     /* apex x, y, half base; base y 192 */
-static const int16_t PF[4][3] = {{36, 148, 40}, {88, 132, 36}, {140, 140, 44}, {190, 134, 38}};      /* the far range, base y 170 */
-static const uint8_t RT[5][7] = {{30, 17, 17, 30, 20, 18, 17}, {31, 4, 4, 4, 4, 4, 31}, {14, 17, 16, 23, 17, 17, 14}, {17, 17, 17, 31, 17, 17, 17}, {31, 4, 4, 4, 4, 4, 4}};
-static f32 hop, hop_t, lev_s, glow[10], mut[3], mtg[3];
+/* ---- picture: an icy valley, a far fire, the warden and the mourner; every shape is our own ---- */
+#define NBEAD 8
+static const f32 FAR[6][3] = {{30, 116, 30}, {62, 132, 22}, {98, 108, 32}, {138, 126, 24}, {170, 96, 34}, {207, 122, 28}};   /* apex x, y, half base; base y 162 */
+static const f32 WAR[11][5] = {                  /* x0, y0, x1, y1, width: slabs of the warden, back to front */
+    {52, 112, 34, 150, 11}, {34, 150, 32, 186, 10},                                  /* the far arm */
+    {50, 176, 48, 187, 15}, {70, 176, 74, 187, 15},                                  /* legs */
+    {52, 166, 72, 169, 19}, {46, 153, 68, 147, 17}, {45, 134, 76, 125, 24}, {40, 114, 70, 95, 29},   /* hips to hump */
+    {81, 107, 93, 112, 18},                                                          /* the head, low and forward */
+    {74, 112, 98, 142, 13}, {98, 142, 100, 185, 11},                                 /* the near arm */
+};
+static f32 hop_t, lev_s, bead[NBEAD];            /* (bead: seconds since it fell; 0 = none) */
 static uint32_t seen_n;
 
 static uint32_t hs(uint32_t x) { x ^= x >> 16; x *= 0x45D9F3Bu; x ^= x >> 16; x *= 0x45D9F3Bu; return x ^ (x >> 16); }
 static f32 hf(uint32_t x) { return (f32)(hs(x) & 1023u) * (1.0f / 1023.0f); }
 
-static SMALL void range(uint32_t seed)           /* white peaks, grain, one band at full ink; still, the grain re-rolls on a note */
+static SMALL void peaks(void)                    /* jagged ice: a pale far range, one tall face behind the warden, a low shard right */
 {
     int i;
-    for (i = 0; i < 4; i++) g_fill((const f32[]){(f32)PF[i][0], (f32)PF[i][1], (f32)(PF[i][0] - PF[i][2]), 170.0f, (f32)(PF[i][0] + PF[i][2]), 170.0f}, 3, 0.3f);
-    g_rect(0.0f, 150.0f, 240.0f, 13.0f, 1.0f);
+    for (i = 0; i < 6; i++) {
+        f32 x = FAR[i][0], y = FAR[i][1], w = FAR[i][2], h = 162.0f - y;
+        g_fill((const f32[]){x, y, x - w, 162.0f, x + w, 162.0f}, 3, 0.2f);
+        g_fill((const f32[]){x + 0.3f * w, y + 0.12f * h, x + 0.14f * w, y + 0.45f * h, x + 0.62f * w, y + 0.5f * h}, 3, 0.2f);   /* a broken shoulder */
+    }
     g_mode(G_PAINT);
-    for (i = 0; i < 4; i++) {
-        f32 x = (f32)PN[i][0], y = (f32)PN[i][1], w = (f32)PN[i][2], o = 0.2f * w, h = 192.0f - y;
-        g_fill((const f32[]){x, y, x - w, 192.0f, x + o, 192.0f}, 3, 0.86f);
-        g_fill((const f32[]){x, y, x + o, 192.0f, x + w, 192.0f}, 3, 0.52f);
-        g_fill((const f32[]){x, y, x - 0.3f * w, y + 0.32f * h, x + 0.22f * w, y + 0.26f * h}, 3, 0.98f);
+    g_fill((const f32[]){64.0f, 62.0f, 18.0f, 168.0f, 70.0f, 168.0f}, 3, 0.74f);
+    g_fill((const f32[]){64.0f, 62.0f, 70.0f, 168.0f, 112.0f, 168.0f}, 3, 0.45f);
+    g_fill((const f32[]){36.0f, 98.0f, 20.0f, 168.0f, 58.0f, 168.0f}, 3, 0.6f);
+    g_fill((const f32[]){92.0f, 106.0f, 76.0f, 140.0f, 104.0f, 150.0f}, 3, 0.62f);
+    g_fill((const f32[]){214.0f, 126.0f, 194.0f, 168.0f, 214.0f, 168.0f}, 3, 0.42f);
+    g_fill((const f32[]){214.0f, 126.0f, 214.0f, 168.0f, 224.0f, 168.0f}, 3, 0.26f);
+    g_mode(G_MAX);
+    g_line(22.0f, 168.0f, 112.0f, 168.0f, 1.0f, 0.3f);      /* the snow plain */
+    g_line(98.0f, 176.0f, 150.0f, 176.0f, 1.0f, 0.16f);
+    g_line(24.0f, 193.0f, 216.0f, 193.0f, 1.2f, 0.34f);
+}
+
+static APART void snow(f32 t, f32 drift)         /* K3: how much of it; each flake steps on its own beat */
+{
+    int i, cnt = 2 + (int)(drift * 13.0f);
+    for (i = 0; i < cnt; i++) {
+        int q = (int)(t * 2.0f + hf((uint32_t)i * 5u + 2u));
+        f32 y = 30.0f + (f32)(((int)(hf((uint32_t)i * 5u) * 132.0f) + q * 3) % 132);
+        f32 x = 30.0f + (f32)(int)(180.0f * hf((uint32_t)i * 5u + 1u)) + (f32)((q + i) & 1) * 1.5f;
+        g_rect(x, y, 1.8f, 1.8f, (i & 1) ? 0.8f : 0.5f);
     }
-    for (i = 0; i < 36; i++) {                   /* Artex grain, only where a face is */
-        f32 x = 34.0f + 172.0f * hf(seed * 977u + (uint32_t)i), y = 112.0f + 74.0f * hf(seed * 631u + (uint32_t)i + 40u), top = 200.0f;
-        int k;
-        for (k = 0; k < 4; k++) top = minf(top, (f32)PN[k][1] + absf(x - (f32)PN[k][0]) * (192.0f - (f32)PN[k][1]) / (f32)PN[k][2]);
-        if (y > top + 3.0f) g_rect(x, y, 2.2f, 1.4f, (i & 1) ? 0.98f : 0.55f);
+}
+
+static APART void fire(f32 t, f32 cut, f32 depth, f32 lev)   /* K1: the flame's size; K4: how far its light reaches */
+{
+    int q = (int)(t * 5.0f);
+    f32 h = 6.0f + 13.0f * cut + 4.0f * lev, w = 2.5f + 0.24f * h, f = (f32)((int)(hs((uint32_t)q) % 5u) - 2);
+    g_glow(128.0f, 158.0f, 10.0f + 22.0f * depth, 0.3f + 0.35f * depth);
+    g_fill((const f32[]){128.0f - w, 161.0f, 128.0f + w, 161.0f, 128.0f + f, 161.0f - h}, 3, 0.82f);
+    g_fill((const f32[]){128.0f - 0.5f * w, 161.0f, 128.0f + 0.5f * w, 161.0f, 128.0f - 0.5f * f, 161.0f - 0.55f * h}, 3, 1.0f);
+    g_line(120.0f, 162.0f, 136.0f, 162.0f, 1.6f, 0.7f);
+    g_line(124.0f, 167.0f, 132.0f, 167.0f, 1.0f, 0.2f + 0.4f * depth);   /* on the ice */
+}
+
+/* the warden: a shadow of stacked rounded slabs, each with a thin rim. Only the upper body moves (less of the panel
+ * to send): it sways, and leans forward on a note */
+static APART void warden(int sway, int lean, f32 depth)
+{
+    f32 dx = (f32)(sway + lean), dy = (f32)(lean / 2), x, y;
+    int i, k;
+    g_mode(G_PAINT);
+    for (i = 0; i < 11; i++) {
+        f32 p[4];
+        for (k = 0; k < 4; k += 2) {
+            f32 up = WAR[i][k + 1] < 120.0f ? 1.0f : 0.0f;
+            p[k] = WAR[i][k] + up * dx; p[k + 1] = WAR[i][k + 1] + up * dy;
+        }
+        g_line(p[0], p[1], p[2], p[3], WAR[i][4], 0.34f);
+        g_line(p[0], p[1], p[2], p[3], WAR[i][4] - 2.4f, 0.06f);
     }
+    g_mode(G_MAX);
+    x = 84.0f + dx; y = 107.0f + dy;             /* two thin cold slits: its only face */
+    g_line(x, y, x + 5.0f, y + 2.0f, 1.6f, 0.75f + 0.25f * depth);
+    g_line(x + 9.0f, y + 3.6f, x + 13.0f, y + 5.2f, 1.6f, 0.75f + 0.25f * depth);
+}
+
+static void limb(const f32 *xy, int n, f32 w, f32 a)   /* a pale stroke with a dark cut around it */
+{
+    g_mode(G_PAINT);
+    g_poly(xy, n, 0, w + 3.0f, 0.03f);
+    g_poly(xy, n, 0, w, a);
     g_mode(G_MAX);
 }
 
-static APART void sc_text(f32 t, f32 bt)         /* EVERYTH: one word of dot-matrix text that flickers, full on the pulse */
+static APART void mourner(void)                  /* seated on a rock, bowed, face in its hands; two horns sweep back */
 {
-    int l, r, c, e, q = (int)(t * 10.0f);
-    for (r = 0; r < 7; r++) {
-        f32 a = bt < 0.2f ? 0.98f : 0.8f;
-        if (hs((uint32_t)(q * 7 + r)) % 9u == 0u) a = 0.35f;
-        for (l = 0; l < 5; l++) {
-            unsigned bits = RT[l][r];
-            f32 al = hs((uint32_t)(q * 5 + l) * 31u) % 11u == 0u ? 0.3f : a;
-            for (c = 0; c < 5; c = e) {
-                for (e = c; e < 5 && ((bits >> (4 - e)) & 1u); e++) {}
-                if (e > c) g_rect(60.0f + (f32)(l * 24 + c * 4), 56.0f + (f32)(r * 5), (f32)((e - c) * 4) - 0.6f, 4.0f, al);
-                else e = c + 1;
-            }
-        }
-    }
+    g_fill((const f32[]){162.0f, 192.0f, 171.0f, 175.0f, 203.0f, 172.0f, 216.0f, 192.0f}, 4, 0.28f);
+    limb((const f32[]){194.0f, 173.0f, 165.0f, 170.0f, 160.0f, 191.0f}, 3, 4.0f, 0.45f);      /* the far leg */
+    g_poly((const f32[]){180.0f, 122.0f, 183.0f, 105.0f, 193.0f, 92.0f, 207.0f, 86.0f, 221.0f, 89.0f}, 5, 0, 2.2f, 0.7f);   /* the horns */
+    g_poly((const f32[]){193.0f, 92.0f, 195.0f, 80.0f, 203.0f, 72.0f}, 3, 0, 1.4f, 0.6f);
+    g_poly((const f32[]){184.0f, 123.0f, 192.0f, 109.0f, 204.0f, 102.0f, 216.0f, 103.0f, 224.0f, 112.0f}, 5, 0, 2.8f, 0.88f);
+    g_poly((const f32[]){204.0f, 102.0f, 214.0f, 95.0f}, 2, 0, 1.5f, 0.74f);
+    limb((const f32[]){196.0f, 171.0f, 198.0f, 152.0f, 190.0f, 138.0f}, 3, 11.0f, 0.6f);      /* the curved back */
+    limb((const f32[]){197.0f, 173.0f, 169.0f, 162.0f, 172.0f, 190.0f}, 3, 5.0f, 0.74f);      /* the near leg */
+    g_disc(182.0f, 128.0f, 7.0f, 0.62f);
+    limb((const f32[]){191.0f, 140.0f, 171.0f, 159.0f, 175.0f, 138.0f}, 3, 4.0f, 0.8f);       /* elbow on the knee */
+    limb((const f32[]){175.0f, 137.0f, 176.0f, 126.0f}, 2, 4.5f, 0.95f);                      /* the hands, over the face */
+    limb((const f32[]){176.0f, 137.0f, 182.0f, 128.0f}, 2, 4.0f, 0.95f);
 }
 
-static APART void sc_smudge(f32 t)               /* DISAPPR: grey smudges drifting slowly, two steps a second */
-{
-    int i, q = (int)(t * 2.0f);
-    for (i = 0; i < 5; i++)
-        g_glow(120.0f + 54.0f * tsin(fractf((f32)q * 0.011f * (1.0f + 0.3f * (f32)i) + 0.37f * (f32)i)),
-               66.0f + 24.0f * tsin(fractf((f32)q * 0.017f + 0.5f * (f32)i)), 28.0f + 9.0f * (f32)(i & 1), 0.82f);
-}
-
-static void cor(int m, f32 h, f32 *xy)          /* corner m (clockwise from the top left) of a square about (120, 72) */
-{
-    xy[0] = 120.0f + (((m & 3) == 1 || (m & 3) == 2) ? h : -h); xy[1] = 72.0f + ((m & 3) >= 2 ? h : -h);
-}
-
-static APART void sc_maze(f32 t, uint32_t nn)    /* IDIOTEQ: four nested squares with a gap each, stubs, a dot walking a corridor */
-{
-    int i, k, s, q = (int)(t * 7.0f);
-    f32 p[12], c0[2], c1[2], u, f;
-    for (i = 0; i < 4; i++) {
-        f32 h = 14.0f + 11.0f * (f32)i;
-        s = (i * 3 + 1) & 3;
-        cor(s, h, c0); cor(s + 1, h, c1);
-        p[0] = c0[0] + (c1[0] - c0[0]) * 0.62f; p[1] = c0[1] + (c1[1] - c0[1]) * 0.62f;
-        for (k = 1; k < 5; k++) cor(s + k, h, &p[2 * k]);
-        p[10] = c0[0] + (c1[0] - c0[0]) * 0.38f; p[11] = c0[1] + (c1[1] - c0[1]) * 0.38f;
-        g_poly(p, 6, 0, 1.3f, 0.85f);
-        if (i < 3) g_line(120.0f + ((i & 1) ? h : -h), 72.0f + 7.0f * (f32)(i - 1), 120.0f + ((i & 1) ? h + 11.0f : -h - 11.0f), 72.0f + 7.0f * (f32)(i - 1), 1.3f, 0.85f);
-    }
-    k = (int)((nn + (uint32_t)(q >> 5)) % 3u);
-    u = (f32)((q + (int)nn * 5) & 31) * 0.125f; s = (int)u & 3; f = u - (f32)(int)u;
-    cor(s, 19.5f + 11.0f * (f32)k, c0); cor(s + 1, 19.5f + 11.0f * (f32)k, c1);
-    g_disc(c0[0] + (c1[0] - c0[0]) * f, c0[1] + (c1[1] - c0[1]) * f, 2.8f, 1.0f);
-}
-
-static APART void sc_doodle(uint32_t nn)         /* KARMA: a scribble, a paper plane and three motorway arrows that mutate on a note */
+static APART void beads(f32 depth)               /* tears as falling light: one drops from the hands on each note */
 {
     int i;
-    f32 p[28];
-    for (i = 0; i < 14; i++) {
-        f32 an = (f32)i * 0.18f, r = 4.0f + 1.5f * (f32)i + 5.0f * hf(nn * 29u + (uint32_t)i);
-        p[2 * i] = 62.0f + r * cos_turns(an); p[2 * i + 1] = 72.0f + r * sin_turns(an);
-    }
-    g_poly(p, 14, 0, 1.1f, 0.8f);
-    g_poly((const f32[]){152.0f, 78.0f, 206.0f, 54.0f, 178.0f, 90.0f, 170.0f, 80.0f}, 4, 1, 1.2f, 0.8f);
-    for (i = 0; i < 3; i++) {
-        f32 m = (f32)(int)(mut[i] * 4.0f) * 0.25f, x = 90.0f + 30.0f * (f32)i, bd = 8.0f * (m - 0.5f), ln = 10.0f + 5.0f * m;
-        f32 an = 0.09f + 0.07f * m, dx = ln * sin_turns(an), dy = ln * cos_turns(an);
-        g_poly((const f32[]){x, 108.0f, x + bd, 90.0f, x, 72.0f}, 3, 0, 2.2f, 0.85f);
-        g_line(x, 72.0f, x - dx, 72.0f + dy, 2.2f, 0.85f); g_line(x, 72.0f, x + dx, 72.0f + dy, 2.2f, 0.85f);
-    }
-}
-
-static APART void sc_led(f32 lev)                /* PARANOI: ten hanging strands of dots, lit from the bottom by the voices */
-{
-    int j, r;
-    for (j = 0; j < 10; j++) {
-        int rows = 7 + (int)(hs((uint32_t)j * 7u + 3u) % 5u), lit = (int)(sat(glow[j]) * 4.0f) * rows / 4;
-        f32 x = 54.0f + 14.7f * (f32)j;
-        g_rect(x - 0.4f, 28.0f, 0.8f, 8.0f + 7.0f * (f32)rows, 0.2f);
-        for (r = 0; r < rows; r++) g_rect(x - 1.2f, 34.0f + 7.0f * (f32)r - 1.2f, 2.4f, 2.4f, r >= rows - lit ? 0.84f : 0.2f + 0.2f * lev);
-    }
-}
-
-static APART void sc_lidar(f32 t, f32 lev)       /* CLIMBNG: a dot cloud that is a rotating blob, denser as it gets louder */
-{
-    int i, cnt = 14 + (int)(lev * 50.0f);
-    f32 rot = fractf((f32)(int)(t * 8.0f) * 0.011f);
-    for (i = 0; i < cnt; i++) {
-        f32 th = hf((uint32_t)i * 3u + 1u) + rot, z = 2.0f * hf((uint32_t)i * 3u + 2u) - 1.0f, rd = sqrtfx(1.0f - z * z), rr = 40.0f * (0.75f + 0.5f * hf((uint32_t)i * 3u + 3u));
-        f32 z3 = rd * sin_turns(th);
-        g_rect(120.0f + rr * rd * cos_turns(th) * (1.0f + 0.2f * z3) - 1.3f, 74.0f + rr * z * 0.9f - 1.3f, 2.6f, 2.6f, 0.72f + 0.26f * (0.5f + 0.5f * z3));
-    }
-}
-
-static APART void sc_wax(f32 t)                  /* RECKONR: seven blobs, each with a drip that runs down and starts again */
-{
-    int i, q = (int)(t * 6.0f);
-    for (i = 0; i < 7; i++) {
-        f32 x = 60.0f + 20.0f * (f32)i, y0 = 40.0f + 22.0f * hf((uint32_t)i * 5u + 3u), len = (f32)(int)(6.0f + 50.0f * fractf((f32)q * 0.0045f + 0.27f * (f32)i));
-        g_rect(x - 2.2f, y0, 4.4f, len, 0.78f);
-        g_disc(x, y0, (6.0f + 5.0f * hf((uint32_t)i * 7u + 1u)) * (1.0f + 0.3f * hop), 0.9f);
-        g_disc(x, y0 + len, 3.4f, 0.9f);
-    }
-}
-
-static void tree(f32 x, f32 yb, f32 h, f32 w, f32 a)
-{
-    g_fill((const f32[]){x, yb - h, x - 0.8f * w, yb - 0.5f * h, x + 0.8f * w, yb - 0.5f * h}, 3, a);
-    g_fill((const f32[]){x, yb - 0.75f * h, x - w, yb, x + w, yb}, 3, a);
-}
-
-static APART void sc_trees(f32 t, uint32_t nn)   /* BLOOM: three rows of trees, each paler and smaller, fog between, eyes in the far fog */
-{
-    static const f32 LV[3] = {0.25f, 0.1f, 0.0f};
-    int l, i, cnt, q = (int)(t * 8.0f);
-    for (l = 0; l < 3; l++) {
-        cnt = 7 - 2 * l;
-        g_mode(G_PAINT);
-        for (i = 0; i < cnt; i++)
-            tree(36.0f + 168.0f / (f32)(cnt - 1) * (f32)i + 8.0f * hf((uint32_t)(l * 17 + i)), 170.0f + 10.0f * (f32)l, 30.0f + 16.0f * (f32)l + 12.0f * hf((uint32_t)(l * 19 + i + 3)), 8.0f + 3.0f * (f32)l, LV[l]);
-        g_mode(G_MAX);
-        if (l < 2) g_fillv((const f32[]){0.0f, 120.0f + 20.0f * (f32)l, 240.0f, 120.0f + 20.0f * (f32)l, 240.0f, 190.0f, 0.0f, 190.0f}, 4, 120.0f + 20.0f * (f32)l, 0.0f, 190.0f, 0.62f - 0.12f * (f32)l);
-    }
-    if (q & 7) {
-        f32 x = 60.0f + 120.0f * hf(nn * 7u + 1u);
-        g_disc(x, 152.0f, 1.4f, 0.98f); g_disc(x + 6.0f, 152.0f, 1.4f, 0.98f);
+    for (i = 0; i < NBEAD; i++) {
+        f32 u, x, y, a = 0.75f + 0.25f * depth, side = 8.0f + 3.0f * (f32)(i % 6);
+        if (bead[i] <= 0.0f) continue;
+        u = (f32)(int)(bead[i] * 10.0f) * (1.0f / 12.0f);     /* ten steps a second */
+        if (u < 1.0f) {
+            x = 175.0f - side * u; y = 139.0f + 51.0f * u * u;
+            g_line(x + 1.0f, y - 1.0f - 7.0f * u, x, y, 1.2f, 0.4f);
+            g_disc(x, y, 2.0f, a);
+        } else
+            g_ellipse(175.0f - side, 191.0f, 5.0f, 1.6f, 0.0f, 0.6f * a);
     }
 }
 
 static SMALL void a_draw(const Vis *vis)
 {
-    int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, j, k;
-    f32 t = vis->t, dt = vis->dt, fade = 0.3f + 0.7f * (f32)(int)(absf(2.0f * vis->algo_t - 1.0f) * 3.0f) * (1.0f / 3.0f), lev;
+    f32 t = vis->t, dt = vis->dt, fade = 0.3f + 0.7f * (f32)(int)(absf(2.0f * vis->algo_t - 1.0f) * 3.0f) * (1.0f / 3.0f);
+    f32 depth = sat(vis->k[3]), lev;
+    int i, sway;
 
     lev_s += (vis->level - lev_s) * minf(1.0f, dt * 8.0f);
-    lev = (f32)(int)(sat(lev_s * 2.0f) * 4.0f) * 0.25f;
-    if (vis->notes != seen_n) { seen_n = vis->notes; hop_t = 1.0f; for (k = 0; k < 3; k++) mtg[k] = hf(seen_n * 3u + (uint32_t)k); }
-    hop_t = maxf(0.0f, hop_t - dt * 2.5f); hop = (f32)(int)(hop_t * 4.0f + 0.99f) * 0.25f;
-    for (k = 0; k < 3; k++) mut[k] += (mtg[k] - mut[k]) * minf(1.0f, dt * 3.0f);
-    for (j = 0; j < 10; j++) glow[j] = maxf(0.0f, glow[j] - dt * 1.2f);
-    for (j = 0; j < NVOICE; j++)
-        if (vis->v[j].on) {
-            int g = iclamp((vis->v[j].note % 12) * 10 / 12, 0, 9);
-            glow[g] = maxf(glow[g], 0.3f + 0.7f * sat(vis->v[j].env));
-        }
+    lev = (f32)(int)(sat(lev_s * 2.0f) * 3.0f) * (1.0f / 3.0f);
+    for (i = 0; i < NBEAD; i++)
+        if (bead[i] > 0.0f) { bead[i] += dt; if (bead[i] > 1.6f) bead[i] = 0.0f; }
+    if (vis->notes != seen_n) { seen_n = vis->notes; hop_t = 1.0f; bead[seen_n % NBEAD] = 0.001f; }
+    hop_t = maxf(0.0f, hop_t - dt * 2.0f);
+    sway = (int)((1.2f + 3.0f * vis->k[1]) * tsin(fractf(t * 0.07f)));   /* K2 */
 
     g_dim(fade);
-    range(seen_n & 63u);
-    switch (algo) {
-    case 0: sc_text(t, vis->beat); break;
-    case 1: sc_smudge(t); break;
-    case 2: sc_maze(t, seen_n); break;
-    case 3: sc_doodle(seen_n); break;
-    case 4: sc_led(lev); break;
-    case 5: sc_lidar(t, lev); break;
-    case 6: sc_wax(t); break;
-    default: sc_trees(t, seen_n); break;
-    }
+    peaks();
+    fire(t, sat(vis->k[0]), depth, lev);
+    snow(t, sat(vis->k[2]));
+    warden(sway, hop_t > 0.4f ? 4 : 0, depth);
+    mourner();
+    beads(depth);
     g_dim(1.0f);
 }
 
