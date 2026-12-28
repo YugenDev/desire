@@ -31,7 +31,8 @@
  *   SWELL   the organ-like synth that opens Never Enough, drawbars swelling with a slow rotor (S idea, I patch)
  *   BOUNCE  the groove: a Precision bass into a driven preamp, the low end kept clean under the grit (S gear, I patch)
  *   STOMP   a hit kit across the keys: C kick, C# and A# cowbell, D snare, D# claps, E F G A toms, F# G# hats,
- *           B crash (cowbell and claps S, sounds I)
+ *           B crash (cowbell and claps S, sounds I); its picture puts that kit on the stage, each piece moving
+ *           when it is struck
  *   GLINT   a bright chorused lead, the Super Chorus on a guitar line (S gear, I patch)
  *   TINE    an electric piano with a barking tine, after the Rhodes at the Tiny Desk (S gear, I patch)
  * The ink is the pink of that sky. No logo, cover art, likeness or words from any record.
@@ -325,6 +326,13 @@ static f32 jump, jv, dive, lev_s, hit;
 static int dive_dir;
 static uint32_t seen_n;
 
+/* STOMP's kit on the stage: a flash per piece (the velocity's size, running down to 0) */
+enum { P_KICK, P_BELL, P_SNARE, P_CLAP, P_TOM_E, P_TOM_F, P_TOM_G, P_TOM_A, P_HAT, P_OPEN, P_CRASH, NPIECE };
+static const uint8_t PIECE[12] = {P_KICK, P_BELL, P_SNARE, P_CLAP, P_TOM_E, P_TOM_F, P_HAT, P_TOM_G, P_OPEN, P_TOM_A, P_BELL, P_CRASH};
+static const f32 FALL[NPIECE] = {3.5f, 3.0f, 4.0f, 3.5f, 3.5f, 3.5f, 3.5f, 3.5f, 6.0f, 1.8f, 1.1f};   /* per second */
+static f32 pe[NPIECE];
+static uint32_t seen_serial[NVOICE];
+
 /* a soft cloud: a flat bank of puffs */
 static APART void cloud(f32 x, f32 y, f32 r, f32 a)
 {
@@ -405,6 +413,159 @@ static APART void sign(int al, f32 tq, f32 lev)
     }
 }
 
+/* a stick coming down on (x, y) from the side dir: it lands with the hit and lifts as the flash runs down */
+static APART void stick(f32 x, f32 y, f32 dir, f32 e)
+{
+    f32 tx, ty;
+    if (e < 0.05f) return;
+    tx = x + dir * 8.0f * (1.0f - e);
+    ty = y - 14.0f * (1.0f - e);
+    g_line(tx, ty, tx + dir * 17.0f, ty - 17.0f, 2.5f, 1.0f);
+    g_disc(tx, ty, 2.5f, 1.0f);
+    if (e > 0.45f) {                             /* the strike */
+        f32 r = 6.0f + 9.0f * e;
+        g_line(x - r, y - 3.0f, x - r - 6.0f, y - 7.0f, 2.0f, e);
+        g_line(x - dir * 2.0f, y - r, x - dir * 4.0f, y - r - 7.0f, 2.0f, e);
+    }
+}
+
+/* a snare or a tom: the head gives under the stick and lights; legs to the floor when legs > 0 */
+static APART void drum(f32 x, f32 y, f32 rx, f32 h, f32 legs, f32 dir, f32 e)
+{
+    f32 ry = rx * 0.34f, dip = 5.0f * e;
+    g_line(x - rx, y, x - rx, y + h, 2.0f, 0.75f);
+    g_line(x + rx, y, x + rx, y + h, 2.0f, 0.75f);
+    g_arc(x, y + h - rx + ry, rx * 1.05f, 0.20f, 0.30f, 2.0f, 0.7f);
+    g_line(x - rx, y + h, x - rx * 0.6f, y + h + ry * 0.8f, 2.0f, 0.7f);
+    g_line(x + rx, y + h, x + rx * 0.6f, y + h + ry * 0.8f, 2.0f, 0.7f);
+    if (e > 0.02f)
+        g_ellipse(x, y + dip * 0.6f, rx - 2.0f, ry - 1.0f, 0.0f, 0.25f + 0.75f * e);
+    g_ellipse(x, y, rx, ry, 2.0f, 0.95f);
+    if (legs > 0.0f) {
+        g_line(x - rx * 0.7f, y + h + 2.0f, x - rx, y + h + legs, 1.5f, 0.55f);
+        g_line(x + rx * 0.7f, y + h + 2.0f, x + rx, y + h + legs, 1.5f, 0.55f);
+    }
+    stick(x, y + dip * 0.6f, dir, e);
+}
+
+/* a cymbal seen edge on: half-length r, its middle at (x, y), lean in pixels at the ends */
+static APART void cymbal(f32 x, f32 y, f32 r, f32 lean, f32 a)
+{
+    f32 p[6];
+    p[0] = x - r; p[1] = y - lean; p[2] = x; p[3] = y - 6.0f; p[4] = x + r; p[5] = y + lean;
+    g_fill(p, 3, a);
+    g_line(p[0], p[1], p[4], p[5], 2.0f, minf(1.0f, a + 0.3f));
+}
+
+/* two hands meeting over the pit: together on the hit, apart as it dies */
+static APART void clap(f32 x, f32 y, f32 e)
+{
+    f32 gap = 4.0f + 12.0f * (1.0f - e), a = minf(1.0f, 0.35f + e);
+    int s, i;
+    for (s = -1; s <= 1; s += 2) {
+        f32 hx = x + (f32)s * gap;
+        g_line(hx + (f32)s * 9.0f, y + 20.0f, hx + (f32)s * 2.0f, y + 6.0f, 3.0f, a);    /* the forearm */
+        g_ellipse(hx, y, 4.0f, 8.0f, 0.0f, a);                                           /* the palm */
+        g_line(hx + (f32)s * 3.0f, y + 2.0f, hx + (f32)s * 8.0f, y - 4.0f, 2.5f, a);     /* the thumb */
+    }
+    if (e > 0.35f)                               /* the burst */
+        for (i = 0; i < 5; i++) {
+            f32 t = 0.60f + 0.075f * (f32)i, r0 = 14.0f, r1 = 15.0f + 11.0f * e;
+            g_line(x + r0 * cos_turns(t), y + r0 * sin_turns(t), x + r1 * cos_turns(t), y + r1 * sin_turns(t), 2.0f, e);
+        }
+}
+
+/* STOMP: the kit on the stage, behind the pit */
+static APART void kit(f32 t)
+{
+    f32 e, x, y, w, p[8];
+    int i;
+
+    g_line(32.0f, 193.0f, 208.0f, 193.0f, 2.0f, 0.4f);                             /* the drum riser */
+
+    /* the crash, high on the right: it tips far over and rocks, with a glint on its edge */
+    e = pe[P_CRASH];
+    w = 14.0f * e * cos_turns((1.0f - e) * 4.5f);
+    g_line(188.0f, 96.0f, 196.0f, 176.0f, 2.0f, 0.5f);
+    cymbal(186.0f, 94.0f, 27.0f, 3.0f + w, 0.4f + 0.6f * e);
+    if (e > 0.3f) {
+        f32 r = 4.0f + 8.0f * e;
+        x = 213.0f; y = 94.0f + 3.0f + w;
+        g_line(x - r, y, x + r, y, 1.5f, 1.0f);
+        g_line(x, y - r, x, y + r, 1.5f, 1.0f);
+        g_arc(186.0f, 94.0f, 34.0f, 0.62f, 0.88f, 2.0f, e * 0.8f);
+    }
+
+    /* the hats: closed, they chick shut; open, the top one lifts and shimmers */
+    {
+        f32 c = pe[P_HAT], o = pe[P_OPEN], gap = 6.0f, lean = 0.0f;
+        if (c > 0.0f) gap = 6.0f - 5.0f * minf(1.0f, c * 1.6f);
+        if (o > 0.0f) { gap = 6.0f + 13.0f * o; lean = 6.0f * o * sin_turns(t * 9.0f); }
+        e = maxf(c, o);
+        g_line(48.0f, 130.0f, 48.0f, 180.0f, 2.0f, 0.55f);
+        g_line(48.0f, 176.0f, 38.0f, 188.0f, 2.0f, 0.55f);
+        g_line(48.0f, 176.0f, 58.0f, 188.0f, 2.0f, 0.55f);
+        cymbal(48.0f, 134.0f, 19.0f, 0.0f, 0.4f + 0.6f * e);
+        g_line(29.0f, 134.0f - gap - lean, 67.0f, 134.0f - gap + lean, 3.0f, 0.6f + 0.4f * e);
+        g_line(48.0f, 134.0f - gap, 48.0f, 120.0f - gap, 2.0f, 0.55f);
+        if (c > 0.4f) {                          /* the chick */
+            g_line(24.0f, 128.0f, 17.0f, 124.0f, 2.0f, c);
+            g_line(72.0f, 128.0f, 79.0f, 124.0f, 2.0f, c);
+            stick(58.0f, 134.0f - gap, 1.0f, c);
+        }
+        if (o > 0.15f)
+            for (i = 0; i < 3; i++) {            /* the wash */
+                f32 r = 24.0f + 7.0f * (f32)i;
+                g_arc(48.0f, 130.0f, r, 0.68f, 0.82f, 1.5f, o * (1.0f - 0.25f * (f32)i));
+            }
+    }
+
+    /* the toms, A highest to E on the floor */
+    drum(92.0f, 120.0f, 14.0f, 10.0f, 0.0f, -1.0f, pe[P_TOM_A]);
+    drum(150.0f, 120.0f, 14.0f, 10.0f, 0.0f, 1.0f, pe[P_TOM_G]);
+    drum(178.0f, 143.0f, 14.0f, 11.0f, 0.0f, 1.0f, pe[P_TOM_F]);
+    drum(174.0f, 170.0f, 17.0f, 17.0f, 8.0f, 1.0f, pe[P_TOM_E]);
+    drum(70.0f, 162.0f, 18.0f, 10.0f, 20.0f, -1.0f, pe[P_SNARE]);
+
+    /* the kick: the front head bulges, the beater swings into it from below */
+    e = pe[P_KICK];
+    w = minf(1.0f, e * 1.4f);
+    g_ring(120.0f, 160.0f, 29.0f + 4.0f * e, 3.0f, 0.95f);
+    g_disc(120.0f, 160.0f, 23.0f + 5.0f * e, 0.10f + 0.55f * e);
+    g_ring(120.0f, 160.0f, 21.0f + 5.0f * e, 1.5f, 0.5f + 0.5f * e);
+    g_line(98.0f, 180.0f, 92.0f, 192.0f, 2.5f, 0.7f);
+    g_line(142.0f, 180.0f, 148.0f, 192.0f, 2.5f, 0.7f);
+    x = lerpf(101.0f, 120.0f, w);
+    y = lerpf(175.0f, 161.0f, w);
+    g_line(120.0f, 192.0f, x, y, 3.0f, 0.9f);
+    g_disc(x, y, 6.0f, 1.0f);
+    if (e > 0.35f)
+        for (i = 0; i < 4; i++) {
+            f32 a = 0.07f + 0.12f * (f32)(i & 1) + 0.5f * (f32)(i >> 1) - 0.06f, r0 = 36.0f, r1 = 36.0f + 10.0f * e;
+            g_line(120.0f + r0 * cos_turns(a), 160.0f + r0 * sin_turns(a), 120.0f + r1 * cos_turns(a), 160.0f + r1 * sin_turns(a), 2.5f, e);
+        }
+
+    /* the cowbell over the kick: struck, it swings and rings */
+    e = pe[P_BELL];
+    w = 11.0f * e * sin_turns((1.0f - e) * 2.5f);
+    g_line(121.0f, 131.0f, 121.0f, 98.0f, 2.0f, 0.55f);
+    p[0] = 116.0f + w * 0.3f; p[1] = 100.0f; p[2] = 126.0f + w * 0.3f; p[3] = 100.0f;
+    p[4] = 131.0f + w; p[5] = 118.0f; p[6] = 111.0f + w; p[7] = 118.0f;
+    g_fill(p, 4, 0.3f + 0.7f * e);
+    g_poly(p, 4, 1, 1.5f, 0.9f);
+    if (e > 0.3f)
+        for (i = -1; i <= 1; i += 2) {
+            g_arc(121.0f + w, 110.0f, 15.0f, i > 0 ? -0.09f : 0.41f, i > 0 ? 0.09f : 0.59f, 1.5f, e);
+            g_arc(121.0f + w, 110.0f, 20.0f, i > 0 ? -0.07f : 0.43f, i > 0 ? 0.07f : 0.57f, 1.5f, e * 0.7f);
+        }
+
+    /* the claps, up out of the pit */
+    if (pe[P_CLAP] > 0.02f) {
+        clap(38.0f, 62.0f, pe[P_CLAP]);          /* (where the sign hangs on the other algorithms) */
+        clap(122.0f, 66.0f, pe[P_CLAP]);
+    }
+}
+
 static SMALL void diablo_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, heads;
@@ -413,10 +574,24 @@ static SMALL void diablo_draw(const Vis *vis)
     lev_s += (vis->level - lev_s) * minf(1.0f, dt * 10.0f);
     if (lev_s < 0.002f) lev_s = 0.0f;
     lev = sat(lev_s * 2.5f);
-    if (vis->fresh) { seen_n = vis->notes; jump = jv = 0.0f; dive = 0.0f; hit = 0.0f; dive_dir = 1; }
+    if (vis->fresh) {
+        seen_n = vis->notes; jump = jv = 0.0f; dive = 0.0f; hit = 0.0f; dive_dir = 1;
+        for (i = 0; i < NPIECE; i++) pe[i] = 0.0f;
+        for (i = 0; i < NVOICE; i++) seen_serial[i] = vis->v[i].serial;
+    }
+    for (i = 0; i < NPIECE; i++) pe[i] = maxf(0.0f, pe[i] - dt * FALL[i]);
+    for (i = 0; i < NVOICE; i++)
+        if (vis->v[i].serial != seen_serial[i]) {
+            int k = PIECE[vis->v[i].note % 12];
+            seen_serial[i] = vis->v[i].serial;
+            pe[k] = 0.4f + 0.6f * (f32)vis->v[i].vel * (1.0f / 127.0f);
+            if (k == P_HAT) pe[P_OPEN] = 0.0f;   /* the pedal chokes them */
+            else if (k == P_OPEN) pe[P_HAT] = 0.0f;
+        }
     if (vis->notes != seen_n) {
         seen_n = vis->notes;
         jv = 45.0f + 80.0f * pu;
+        if (algo == 5 && pe[P_KICK] < 0.35f) jv *= 0.5f;                           /* STOMP: the pit goes with the kick */
         hit = 1.0f;
         if (dive <= 0.0f) {                      /* the last one has landed: another goes */
             dive = 1.0f;
@@ -441,7 +616,8 @@ static SMALL void diablo_draw(const Vis *vis)
     cloud(196.0f + drift, 62.0f, 11.0f + 9.0f * gl, 0.34f + 0.2f * gl);
     cloud(54.0f - drift, 96.0f, 13.0f + 9.0f * gl, 0.24f + 0.2f * gl);
     cloud(150.0f + drift * 0.5f, 114.0f, 8.0f + 6.0f * gl, 0.18f + 0.15f * gl);
-    sign(algo, tq, lev);
+    if (algo != 5)                               /* (STOMP's sky is the kit's) */
+        sign(algo, tq, lev);
 
     /* the stacks at the two sides, and what comes out of them */
     for (i = 0; i < 2; i++) {
@@ -450,6 +626,7 @@ static SMALL void diablo_draw(const Vis *vis)
         g_rect(x, 130.0f, 26.0f, 52.0f, 0.16f);
         g_ring(cx, 144.0f, 8.0f + 2.0f * hit, 2.0f, 0.75f);
         g_ring(cx, 168.0f, 8.0f + 2.0f * hit, 2.0f, 0.75f);
+        if (algo == 5) waves = 1;                /* room for the kit */
         for (j = 0; j < waves && lev > 0.02f; j++) {
             f32 wx = cx + dir * (19.0f + 8.0f * (f32)j), s = 5.0f + 8.0f * dr + 3.0f * (f32)j, p[10];
             int k;
@@ -461,10 +638,14 @@ static SMALL void diablo_draw(const Vis *vis)
         }
     }
 
+    if (algo == 5)
+        kit(t);
+
     if (dive > 0.0f) {                           /* over the heads, from one side to the other */
-        f32 u = 1.0f - dive, h = 30.0f + 50.0f * pu;
+        f32 u = 1.0f - dive, h = 30.0f + 50.0f * pu, base = 178.0f;
+        if (algo == 5) { base = 72.0f; h *= 0.6f; }                                /* over the kit, not through it */
         f32 x = dive_dir > 0 ? 30.0f + 180.0f * u : 210.0f - 180.0f * u;
-        diver((f32)ifloor(x), (f32)ifloor(178.0f - h * 4.0f * u * (1.0f - u)), dive_dir > 0 ? 1.0f : -1.0f, (u - 0.5f) * 0.9f);
+        diver((f32)ifloor(x), (f32)ifloor(base - h * 4.0f * u * (1.0f - u)), dive_dir > 0 ? 1.0f : -1.0f, (u - 0.5f) * 0.9f);
         dive -= dt * 0.9f;
     }
 
@@ -473,7 +654,7 @@ static SMALL void diablo_draw(const Vis *vis)
     up = 6.0f + 14.0f * sat(jump * 0.06f);
     for (i = 0; i < heads; i++) {
         f32 x = 16.0f + 208.0f * ((f32)i + 0.5f) / (f32)heads;
-        f32 y = 207.0f + 5.0f * (f32)((i * 5) % 3) - (f32)ifloor(jump * (0.6f + 0.2f * (f32)(i % 3)) * (0.5f + pu));
+        f32 y = (algo == 5 ? 212.0f : 207.0f) + 5.0f * (f32)((i * 5) % 3) - (f32)ifloor(jump * (0.6f + 0.2f * (f32)(i % 3)) * (0.5f + pu));
         punk((f32)ifloor(x), y, (f32)ifloor(up) + 3.0f * (f32)(i & 1), 0.45f + 0.18f * (f32)((i * 3) % 4));
     }
     g_line(10.0f, 231.0f, 230.0f, 231.0f, 3.0f, 0.9f);
