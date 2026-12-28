@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turns build/h1-core.wasm into dist/h1.rfm1: adds the custom sections the .rfm1 format asks for
+"""Turns build/h1-core.wasm into dist/desire.rfm1: adds the custom sections the .rfm1 format asks for
 (the "rfm1" manifest, "rfm1.credits", "rfm1.license.0") and checks the module first: its only
 imports may be WASI's, its memory fixed in size, and every required export present.
 
   tools/pack_rfm1.py [--version X.Y] [--commit SHA]"""
-import argparse, json, os, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 REQUIRED = ["memory", "rfm1_version", "rfm1_get", "rfm1_layout", "rfm1_alloc", "rfm1_free", "rfm1_options",
@@ -97,14 +97,15 @@ if not commit:
         commit = ""
 wasm = open(os.path.join(root, "build/h1-core.wasm"), "rb").read()
 mem = check(wasm)
-manifest = {"rfm1": 1, "abi": 6, "id": "h1", "name": "h1", "version": a.version,
+repo = re.search(r'^repo\s*=\s*"([^"]+)"', open(os.path.join(root, "app/fm1.toml"), encoding="utf-8").read(), re.M)
+manifest = {"rfm1": 1, "abi": 6, "id": "desire", "name": "Desire", "version": a.version,
             "license": "MIT",
-            "source_url": "https://github.com/jakehandy/h1" + ("@" + commit if commit else ""),
-            "authors": ["Jake Handy"], "built_by": "h1 tools/build_rfm1.sh, clang wasm32",
+            "source_url": (repo.group(1) if repo else "") + ("@" + commit if commit else ""),
+            "authors": ["Jake Handy (h1)", "the Desire fork"], "built_by": "Desire tools/build_rfm1.sh, clang wasm32",
             "memory_mib": mem // (1024 * 1024)}
 out = wasm + section("rfm1", json.dumps(manifest, indent=1).encode())
-out += section("rfm1.credits", "h1, a firmware for the M-VAVE FM-1, by Jake Handy.\n".encode())
+out += section("rfm1.credits", "Desire, an unofficial fork of h1 (a firmware for the M-VAVE FM-1 by Jake Handy).\n".encode())
 out += section("rfm1.license.0", ("MIT\n" + open(os.path.join(root, "LICENSE"), encoding="utf-8").read()).encode())
 os.makedirs(os.path.join(root, "dist"), exist_ok=True)
-open(os.path.join(root, "dist/h1.rfm1"), "wb").write(out)
-print("wrote dist/h1.rfm1, %d KB (%d MiB memory)" % (len(out) // 1024, mem >> 20))
+open(os.path.join(root, "dist/desire.rfm1"), "wb").write(out)
+print("wrote dist/desire.rfm1, %d KB (%d MiB memory)" % (len(out) // 1024, mem >> 20))

@@ -1,7 +1,7 @@
 # Desire
 
 A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on Caroline
-Polachek's *Desire, I Want to Turn Into You* (2023), Magdalena Bay's *Imaginal Disk* (2024) and seven more albums
+Polachek's *Desire, I Want to Turn Into You* (2023), Magdalena Bay's *Imaginal Disk* (2024) and nine more albums
 (see the table). Not affiliated with any of the artists, Jake Handy or M-VAVE. Everything below the next heading is h1's
 own guide and still applies: the controls are the same, but every instrument is new.
 
@@ -50,6 +50,18 @@ Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Dock
 Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does. Install the `.fwsc` with
 `python3 base/tools/fm1_install.py app/build/desire.fwsc` or a firmware hub's manual upload.
 
+Desire is not on The Firmware Hub: the Hub's h1 listing installs h1, not Desire. Install Desire's `.fwsc`
+from a terminal ([From a terminal](#from-a-terminal)).
+
+<p>
+<img src="docs/img/desire/pretty.png" width="104" alt="PRETTY"> <img src="docs/img/desire/believe.png" width="104" alt="BELIEVE"> <img src="docs/img/desire/frequency.png" width="104" alt="FREQUENCY"> <img src="docs/img/desire/vampire.png" width="104" alt="VAMPIRE"> <img src="docs/img/desire/tunnel.png" width="104" alt="TUNNEL"> <img src="docs/img/desire/computer.png" width="104" alt="COMPUTER"> <img src="docs/img/desire/image.png" width="104" alt="IMAGE">
+<img src="docs/img/desire/killing.png" width="104" alt="KILLING"> <img src="docs/img/desire/angel.png" width="104" alt="ANGEL"> <img src="docs/img/desire/currents.png" width="104" alt="CURRENTS"> <img src="docs/img/desire/love.png" width="104" alt="LOVE"> <img src="docs/img/desire/amnesiac.png" width="104" alt="AMNESIAC"> <img src="docs/img/desire/discovery.png" width="104" alt="DISCOVERY"> <img src="docs/img/desire/fly.png" width="104" alt="FLY">
+<img src="docs/img/desire/fear.png" width="104" alt="FEAR"> <img src="docs/img/desire/change.png" width="104" alt="CHANGE"> <img src="docs/img/desire/island.png" width="104" alt="ISLAND"> <img src="docs/img/desire/earrings.png" width="104" alt="EARRINGS"> <img src="docs/img/desire/organillo.png" width="104" alt="ORGANILLO"> <img src="docs/img/desire/butterfly.png" width="104" alt="BUTTERFLY"> <img src="docs/img/desire/diablo.png" width="104" alt="DIABLO">
+</p>
+
+[h1's full guide](https://jakehandy.com/h1) still covers the
+settings pages, loop and step recording and the FAQs; its instrument pages are h1's sixteen, not Desire's.
+
 # h1 (or handy-1)
 
 Custom firmware for the M-VAVE FM-1. Sixteen instruments with dynamic visuals. Eight algorithms 
@@ -60,41 +72,6 @@ Works on both the original flash chip and the newer UC25HQ80. Uses fm1-base.
 record h1 straight into a computer or a phone. MIDI in works over USB and the TRS jack: notes play
 at their velocity, and CC 20 to 23 turn the four knobs. MIDI out is USB only, on channel 1: the
 FM-1's TRS jack is an input. See [USB audio and MIDI](#usb-audio-and-midi).
-
-[![Install on The Firmware Hub](https://img.shields.io/badge/install-The%20Firmware%20Hub-c8ff4a?style=for-the-badge)](https://thefirmwarehub.com/firmware/h1/)
-
-The easiest way to install h1 is [its listing on The Firmware Hub](https://thefirmwarehub.com/firmware/h1/):
-connect the FM-1 over USB in Chrome or Edge and press **Install**. [Install](#install) below has
-the details and the manual `.fwsc` route.
-
-<p>
-<img src="docs/img/cozy.webp" width="104" alt="COZY"> <img src="docs/img/orbit.webp" width="104" alt="ORBIT"> <img src="docs/img/koi.webp" width="104" alt="KOI"> <img src="docs/img/haunt.webp" width="104" alt="HAUNT"> <img src="docs/img/tide.webp" width="104" alt="TIDE">
-<img src="docs/img/pip.webp" width="104" alt="PIP"> <img src="docs/img/bonk.webp" width="104" alt="BONK"> <img src="docs/img/urchin.webp" width="104" alt="URCHIN"> <img src="docs/img/twang.webp" width="104" alt="TWANG"> <img src="docs/img/lava.webp" width="104" alt="LAVA">
-<img src="docs/img/knot.webp" width="104" alt="KNOT"> <img src="docs/img/ink.webp" width="104" alt="INK"> <img src="docs/img/bard.webp" width="104" alt="BARD"> <img src="docs/img/turbo.webp" width="104" alt="TURBO"> <img src="docs/img/tilt.webp" width="104" alt="TILT">
-<img src="docs/img/plunk.webp" width="104" alt="PLUNK">
-</p>
-
-**The full guide is at [jakehandy.com/h1](https://jakehandy.com/h1).** It covers every instrument's
-knobs and algorithms, the settings pages, loop and step recording, and FAQs.
-
-| | Sound | Knobs |
-|---|---|---|
-| **COZY** | lo-fi keys | DUST, WOW, MUFFLE, SWAY |
-| **ORBIT** | space synths | SWEEP, SPIN, SHIMMER, GRAVITY |
-| **KOI** | struck metal and wood: handpan, kalimba, marimba | MALLET, RIPPLE, LINGER, SINK |
-| **HAUNT** | spooky ambient | FOG, DREAD, SHIVER, DEPTH |
-| **TIDE** | analog pad | GLOW, HALO, DRIFT, SURGE |
-| **PIP** | chiptune | SHAPE, WOBBLE, ZAP, CRUNCH |
-| **BONK** | drum kit, a drum on every note of the octave | TUNE, DECAY, PUNCH, DIRT |
-| **URCHIN** | FM | RATIO, DEPTH, FUZZ, TAIL |
-| **TWANG** | plucked strings, from recordings of real ones: harp, guitars, sitar, banjo, koto, bass, and a bowed cello | DAMP, PICK, TONE, BUZZ |
-| **LAVA** | wavefolder bass | FOLD, HEAT, LEAN, SUB |
-| **KNOT** | additive bells | BLOOM, RING, TWIST, WARP |
-| **INK** | gliding lead | SLIDE, SHAKE, PRESS, DRY |
-| **BARD** | medieval, from recordings of real instruments: lute, harp, psaltery, gurdy, rebec, shawm, bagpipe, organ, over a drone | DRONE, COURSE, BITE, AGE |
-| **TURBO** | eighties synths, a little tape-warped | CHORUS, TAPE, GLARE, DRIVE |
-| **TILT** | electronic drum kits, 8-bit first, on a pinball table that is a drum kit: the kick is the flippers, the snare and toms are the bumpers, the crash fires the plunger | TUNE, DECAY, BOUNCE, BITS |
-| **PLUNK** | drum kits of recorded hits: gong, bells, darbuka, congas, timpani, anvil; a steel tongue drum in the grass of a garden in the rain, by a stone lantern | TUNE, DECAY, WIND, STORM |
 
 <p>
 <img src="docs/img/page.png" width="200" alt="A settings page: four columns, one per knob"> <img src="docs/img/step.png" width="200" alt="A step pattern, the notches along the bottom"> <img src="docs/img/hud.png" width="200" alt="TIDE with the knob strip pinned">
@@ -129,26 +106,22 @@ same C code that goes on the device, and can play other FM-1 firmwares too.
 
 If the FM-1 runs something older than V15, update it to V15 with M-VAVE's updater first.
 
-1. Connect the FM-1 over USB to a computer running Chrome or Edge.
-2. Open [h1 on The Firmware Hub](https://thefirmwarehub.com/firmware/h1/), press **Connect FM-1** and allow
-   MIDI.
-3. Press **Install** on h1. It takes about a minute. Keep the cable in until the FM-1 restarts
-   into h1.
+Install it [from a terminal](#from-a-terminal). (The Firmware Hub's **Install** button is for the firmwares
+it lists, and it lists h1, not Desire.)
 
 ### From another custom firmware
 
-The same three steps. The firmware you are running starts h1's update loader, and the loader
-writes h1. If the Hub says the FM-1 is still in another firmware's update mode, finish that update
-with that firmware's installer first.
+The same: the firmware you are running starts Desire's update loader, and the loader writes Desire. If the
+FM-1 is still in another firmware's update mode, finish that update with that firmware's installer first.
 
 ### From a terminal
 
-Download `h1-X.Y.Z.fwsc` from [Releases](https://github.com/jakehandy/h1/releases), then from a
+Download `desire-X.Y.Z.fwsc` from [Releases](../../releases), then from a
 clone of this repo (`git clone --recurse-submodules`):
 
 ```
 pip3 install mido python-rtmidi
-python3 base/tools/fm1_install.py h1-X.Y.Z.fwsc
+python3 base/tools/fm1_install.py desire-X.Y.Z.fwsc
 ```
 
 It works from V15 and from other firmwares, asks before it writes, and checks what the FM-1
@@ -186,7 +159,7 @@ That is what the backup is for.
 - A screen reader ([fm1-reader](https://github.com/charlesvestal/fm1-reader)) hears the
   instrument, the algorithm, the page and each control's value as it changes. It can't describe
   the pictures.
-- Package identity `FM-1_481`. A release X.Y.Z answers `FM-1_481XXYYZZ`.
+- Package identity `FM-1_214`. A release X.Y.Z answers `FM-1_214XXYYZZ`.
 
 ## USB audio and MIDI
 
@@ -324,7 +297,7 @@ port/    other builds of the same core: host (pictures, WAVs), rfm1 (the browser
 tests/   the device app in fm1-base's host simulator, LAYERS, the knobs and two cores on the core alone, and the crash hunt
 ```
 
-- `./build.sh` builds `app/build/h1.fwsc`, a development build with identity `FM-1_48100`. It
+- `./build.sh` builds `app/build/desire.fwsc`, a development build with identity `FM-1_21400`. It
   needs JieLi's toolchain and the AC79 SDK (see `base/README.md`). `./build.sh --release X.Y.Z`
   builds the release package.
 - `sh tests/run_tests.sh` builds the device app for the host and runs `tests/basic.txt`, then

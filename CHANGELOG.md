@@ -10,7 +10,13 @@ a sun, a boombox, fangs, a tunnel, a screen, a gem, a clock, a satellite, a wave
 gull, a heartbeat, an 8-ball, a palm, an earring, organ pipes, a butterfly and horns. A light runs round them, and
 DESIRE closes in letter by letter in the middle. It lasts 3.2 seconds, and any input still skips it.
 
-## desire 0.12.0
+Ready to publish: the release workflow builds and names Desire's packages (`desire-X.Y.Z.fwsc`, identity
+`FM-1_214XXYYZZ`) and reads `## Desire X.Y.Z` headings; the simulator build is `dist/desire.rfm1` and names Desire,
+its source taken from `app/fm1.toml`'s `repo`. The README shows Desire's 21 instruments instead of h1's sixteen,
+and installs Desire from a terminal instead of sending people to h1's Hub listing. The docs name Desire's
+identity and files. Source text is LF everywhere (`.gitattributes`).
+
+## Desire 0.12.0
 
 COMPUTER is now a bass instrument built on Ninajirachi. Its eight algorithms are basses named after her tracks:
 LONDON, START, GROWTH, CSIRAC, FMYPC, BATTERY, INFOHAZ and IPOD. Each sits over a clean sub. The sources name the
@@ -34,14 +40,14 @@ A pass over the sound of every instrument:
   longer closes the filter below the note.
 - FEAR's hats were nearly silent and can be heard again.
 
-## desire 0.11.0
+## Desire 0.11.0
 
 AMNESIAC replaces SPIRAL in slot 11 and is built on Radiohead. Its eight algorithms each rebuild a sound that a
 source documents, from "Everything in Its Right Place" to "Bloom". The sources are Jonny Greenwood on BBC Radio 3,
 Cycling '74, Wikipedia and FACT. The file's header marks what is inferred. Its knobs are CUTOFF, WOBBLE, DRIFT and
 SPACE. The picture is a row of angular snow peaks with one band of colour, and each algorithm adds its own scene.
 
-## desire 0.10.0
+## Desire 0.10.0
 
 A pass for speed and bugs. Six instruments cost less to play and to show: FREQUENCY, ORGANILLO, PRETTY, FLY, CHANGE
 and ISLAND. Their sound and scenes are unchanged. The heaviest picture now sends at most 29 KB a frame on average,
@@ -54,7 +60,7 @@ Fixes:
 - ORGANILLO read before its pitch table on notes below C, and two of its phases lost precision over hours.
 - FLY's shimmer could step past Nyquist on the highest notes.
 
-## desire 0.9.0
+## Desire 0.9.0
 
 SPIRAL replaces TV in slot 11 and is built on Nine Inch Nails. It has eight algorithms, each rebuilt from a sound
 the sources document, from "Closer" to The Social Network's "In Motion". The sources are Wikipedia, Sound On Sound
@@ -62,14 +68,14 @@ the sources document, from "Closer" to The Social Network's "In Motion". The sou
 CRUSH and SQUASH. The picture is three see-through LED dot layers swept by a scan line, with a different scene for
 each algorithm.
 
-## desire 0.8.0
+## Desire 0.8.0
 
 DISCOVERY replaces FLOOR in slot 12 and is built on Daft Punk. It has eight algorithms, each rebuilt from a
 documented sound, from "Da Funk" to "Get Lucky" and the TRON: Legacy score. The sources are Wikipedia, Sound On
 Sound and MusicRadar, and the file's header marks what is inferred. Its knobs are CUTOFF, RESO, PUMP and VOCODE.
 The picture is a pyramid of light bars above a scrolling LED strip, with a different scene for each algorithm.
 
-## desire 0.7.0
+## Desire 0.7.0
 
 CURRENTS replaces DANGEROUS in slot 9 and is built on Tame Impala. Its nine algorithms each rebuild a documented
 sound from Kevin Parker's records: the sources are Sound On Sound, MusicRadar, Premier Guitar and Wikipedia, and
@@ -83,14 +89,14 @@ FLY no longer reads past the end of its trail when its glow is high (found by th
 Six pictures are cheaper to send to the screen and draw: BELIEVE, BUTTERFLY, IMAGE, LOVE, KILLING and ISLAND. Their
 slow motion and cross-fades now step instead of changing every frame.
 
-## desire 0.6.0
+## Desire 0.6.0
 
 DANGEROUS now spans Michael Jackson's solo albums, not only *Dangerous*: nine algorithms, each rebuilt from a
 documented sound (Sound On Sound, MusicRadar, Wikipedia; the file's header marks what is inferred) from "Rock with
 You" to "Scream", and a picture that changes scene with the algorithm. Its knobs are CUTOFF, DECAY, SWING and DRIVE.
 KILLING's TICK knob now turns the clock click fully off at 0 (it used to keep a tenth of it).
 
-## desire 0.5.0
+## Desire 0.5.0
 
 Five instruments now emulate the gear their albums were made with, from interviews and credits (each file's
 header names its sources and how sure they are). FERRIS becomes FREQUENCY: Sylvan Esso's Phonogene, Ableton
@@ -101,13 +107,13 @@ Adam Thein named for *DECIDE*; ORGANILLO the sources documented for LATIN MAFIA'
 co-producer Federico Vindver's rig (none is documented for *BAÑO MARÍA* itself). CHANGE, DIABLO and ORGANILLO have
 new knob names; a state saved by 0.4 keeps their knob positions.
 
-## desire 0.4.1
+## Desire 0.4.1
 
 EARRINGS (Malcolm Todd, *Sweet Boy*) has no guitar strings any more: its eight algorithms are patches of a Roland
 Juno-106 (the JU-06A shown in a breakdown of "Art House") and a Wurlitzer 120 electric piano, the gear community
 sources tie to his records. Knobs CUTOFF, CHORUS, LFO and DRIVE; the picture swaps the strings for the two keyboards.
 
-## desire 0.4.0
+## Desire 0.4.0
 
 Seven instruments are replaced in their slots by instruments built from seven more albums: FERRIS (Sylvan Esso,
 *Free Love*; KOI's egg), COMPUTER (Ninajirachi, *I Love My Computer*; PIP's egg), DANGEROUS (Michael Jackson,
@@ -117,7 +123,7 @@ place of ROMANCE, BUNNY, SMOKE, DISK, SUNSET, BLOOD and BILLIONS. Their algorith
 tracks, and their pictures send 3-17 KB a frame on average. A state saved by 0.3.0 loads, but the seven replaced
 slots keep its knob settings and colours until they are reset.
 
-## desire 0.3.0
+## Desire 0.3.0
 
 The eleven h1 instruments desire still had are replaced in their slots by instruments from Magdalena Bay's
 *Imaginal Disk*: ROMANCE (KOI's egg), VAMPIRE (HAUNT's egg), TUNNEL, IMAGE, KILLING, ANGEL, LOVE, TV, FLOOR,
@@ -126,7 +132,7 @@ BARD's drone are gone. The pictures of PRETTY, BELIEVE, BUNNY, FLY, ISLAND, BLOO
 the panel (PRETTY 82 to 30 KB a frame, BUNNY 70 to 7 KB). A state saved by 0.2.0 loads, but the eleven replaced
 slots keep its knob settings and colours until they are reset.
 
-## desire 0.2.0
+## Desire 0.2.0
 
 Five album instruments in place of h1's COZY, ORBIT, PIP, LAVA and TURBO: PRETTY, BELIEVE, BUNNY, SMOKE (nine
 algorithms) and FLY, each keeping its slot's easter egg. BLOOD has a new picture. The splash is a subway car with a
@@ -134,7 +140,7 @@ cave-painting map, and the name flash shows the instruments as a subway line. Fi
 particles on SILK, HARP, BASS and CHOIR (0.1.0). A state saved by 0.1.0 loads, but the five replaced slots keep
 0.1.0's knob settings and colours until they are reset.
 
-## desire 0.1.0 (unreleased)
+## Desire 0.1.0 (unreleased)
 
 Identity `FM-1_214...`. A fork of h1 0.4.0 themed on *Desire, I Want to Turn Into You*: five new instruments
 (ISLAND, SUNSET, BLOOD, BUTTERFLY, BILLIONS), the album's palette on the sixteen, and a butterfly splash at start.

@@ -8,7 +8,7 @@ Tick a box only after doing it on hardware.
 
 Done so far (2026-11-18, one unit bought November 2026): section 1, with the development build of
 commit `037ed8a` installed from official V15 by `fm1_install.py`. The FM-1 answered `FM-1_015`
-before and `FM-1_48100` after, restarted by itself, the port is named `h1 FM-1`, and the
+before and `FM-1_21400` after, restarted by itself, the port is named `Desire`, and the
 screen reader's channel reported COZY and ORBIT. No crash was recorded.
 
 Reported by a tester (2026-11-19, [#25](https://github.com/jakehandy/h1/issues/25)), not ticked
@@ -17,7 +17,7 @@ below because the route differs:
 - v0.2.1 installed over stock **V16** (not V15) on a unit with the older Puya P25Q80 (`0x856014`)
   and m-bootloader 2.4 in place of the stock bootloader, with the tester's own USB MIDI installer
   (the same update protocol as the web installers). It wrote to 100%, restarted by itself, answers
-  `FM-1_481` and shows on USB as `h1 FM-1`. The package matched `SHA256SUMS`.
+  `FM-1_214` and shows on USB as `Desire`. The package matched `SHA256SUMS`.
 - Leaving h1 worked by restoring a full flash backup with M-Flasher in download mode: it verified,
   restarted, and the saved data came back byte for byte. That route skips h1's update loader, so it
   is not section 3's **Back to official V15**.
@@ -31,9 +31,9 @@ below because the route differs:
       slot, and the pool and `.data`/`.bss` have to fit RAM (see "RAM on the device" in
       [ARCHITECTURE.md](ARCHITECTURE.md)). The build refuses when they don't.
 - [ ] Get the package to test: Actions, **Build and attest firmware**, **Run workflow** on that
-      commit, then download the run's `packages` artifact. That is `h1.fwsc`, a development build
-      with identity `FM-1_48100`.
-- [ ] Type `FM-1_481` into the identity checker on the
+      commit, then download the run's `packages` artifact. That is `desire.fwsc`, a development build
+      with identity `FM-1_21400`.
+- [ ] Type `FM-1_214` into the identity checker on the
       [Hub's submit page](https://thefirmwarehub.com/submit/) and confirm no other firmware uses
       it. If it is taken, change `id_prefix` in `app/fm1.toml` and build again.
 - [ ] Back up the test FM-1 with whatever it runs now. On Windows,
@@ -44,10 +44,10 @@ below because the route differs:
 ## 1. Install from stock V15
 
 - [x] Start from official V15 (the Hub's **Back to official V15** puts it there).
-- [x] Install `h1.fwsc`: `python3 base/tools/fm1_install.py h1.fwsc`. It finishes without an error
+- [x] Install `desire.fwsc`: `python3 base/tools/fm1_install.py desire.fwsc`. It finishes without an error
       and the FM-1 restarts into h1 (COZY comes up).
-- [x] `python3 base/tools/fm1_install.py --info` answers `FM-1_48100`.
-- [x] The computer shows the USB device as `h1 FM-1`.
+- [x] `python3 base/tools/fm1_install.py --info` answers `FM-1_21400`.
+- [x] The computer shows the USB device as `Desire`.
 
 ## 2. It works
 
@@ -98,9 +98,9 @@ below because the route differs:
 
 ## 4. Install from another firmware
 
-- [ ] From that other custom firmware, install `h1.fwsc` again. It starts, and `--info` answers
-      `FM-1_48100`.
-- [ ] Install `h1.fwsc` over h1 itself (an update). Settings are kept.
+- [ ] From that other custom firmware, install `desire.fwsc` again. It starts, and `--info` answers
+      `FM-1_21400`.
+- [ ] Install `desire.fwsc` over h1 itself (an update). Settings are kept.
 
 ## 5. A newer-flash unit
 
@@ -124,12 +124,12 @@ P25Q80 (`0x856014`). A firmware that only knows the Puya can't save or update on
 - [ ] Remove the "Status: no release yet" note from the README's Install section.
 - [ ] Add the repository topics: `m-vave`, `fm-1`, `firmware`, `synthesizer`.
 - [ ] Before the tag, on the commit to be tagged: `tools/build_rfm1.sh X.Y.Z` (the browser simulator's
-      `dist/h1.rfm1`), and `python3 tools/hub_card.py` when an instrument came or went. Commit both.
+      `dist/desire.rfm1`), and `python3 tools/hub_card.py` when an instrument came or went. Commit both.
       The release workflow refuses a tag whose version differs from `CHANGELOG.md`'s top section or
-      from `dist/h1.rfm1`'s (0.2.2 went out with the simulator still on 0.2.1, #46).
+      from `dist/desire.rfm1`'s (0.2.2 went out with the simulator still on 0.2.1, #46).
 - [ ] Merge to `main`. `fmhub.json` has to be in the root of the default branch.
-- [ ] Tag: `git tag vX.Y.Z && git push origin vX.Y.Z` (the `v` and three numbers: `v0.3.0`). The workflow builds `h1-X.Y.Z.fwsc`
-      (identity `FM-1_481XXYYZZ`: v0.2.0 is `FM-1_481000200`), tests, attests and publishes the
+- [ ] Tag: `git tag vX.Y.Z && git push origin vX.Y.Z` (the `v` and three numbers: `v0.3.0`). The workflow builds `desire-X.Y.Z.fwsc`
+      (identity `FM-1_214XXYYZZ`: v0.2.0 is `FM-1_214000200`), tests, attests and publishes the
       release.
-- [ ] Install the released `h1-X.Y.Z.fwsc` once on the FM-1, as a last check of the exact file.
+- [ ] Install the released `desire-X.Y.Z.fwsc` once on the FM-1, as a last check of the exact file.
 - [ ] Submit at [thefirmwarehub.com/submit](https://thefirmwarehub.com/submit/).

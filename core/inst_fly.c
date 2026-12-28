@@ -321,7 +321,7 @@ static SMALL void fly_draw(const Vis *vis)
         for (j = 0; j < 2; j++) {                /* the bank's body first (it hides what is behind), then its edge */
             g_mode(j ? G_MAX : G_PAINT);
             if (!j) g_rect(0.0f, y0 + 2.0f, 240.0f, i < 3 ? 22.0f : 76.0f, 0.05f + 0.06f * (f32)(3 - i));
-            for (k = -1; k * gap < 250.0f; k++) {
+            for (k = -1; (f32)k * gap < 250.0f; k++) {
                 f32 h = hsh((uint32_t)(b0 + k), (uint32_t)i), cx = ((f32)k - (qq - (f32)b0)) * gap, rr = r * (0.75f + 0.5f * h), cy = y0 + (h - 0.5f) * 6.0f;
                 if (!j) { if (i > 2) hbump(cx, cy, rr, 0.0f, 0.05f + 0.06f * (f32)(3 - i)); }
                 else hbump(cx, cy, rr, 1.6f + 0.5f * (f32)i, a);
