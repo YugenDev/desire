@@ -131,11 +131,11 @@ New instruments (S2), appended after PLUNK:
 - [x] T87 S30 inline: emulator builds (app ring renamed, e14ed00); site + workflow + Hub card (e086bf0); emulator tried headless (switches on, draws REVERIE, 1% CPU)
 - [ ] T88 S30: human decisions: tag v0.16.0 (public release), Pages source = Actions, Hub form + verify code
 - [x] T88 S30: Pages enabled (workflow source), tag v0.16.0 pushed (user: "Si")
-- [ ] T89 S31 delegated (writer; reason: parallel units, disjoint files): TREMOR kit, core/inst_fear.c
-- [ ] T90 S31 delegated (writer; parallel): STAGEDIVE STOMP kit, core/inst_diablo.c
-- [ ] T91 S31 delegated (writer; parallel): UNDERTOW drum algorithms, core/inst_currents.c
-- [ ] T92 S31 inline: README cells, images, changelog, suite, build, push (no device install until the user says)
-- [ ] T93 S32 delegated (writer; reason: parallel with T89/T91, disjoint files): the styled front page, its images and the site workflow step
+- [x] T89 S31 delegated (writer; reason: parallel units, disjoint files): TREMOR kit, core/inst_fear.c
+- [x] T90 S31 delegated (writer; parallel): STAGEDIVE STOMP kit, core/inst_diablo.c
+- [x] T91 S31 delegated (writer; parallel): UNDERTOW drum algorithms, core/inst_currents.c
+- [x] T92 S31 inline: README cells, images, changelog, suite, build, push (no device install until the user says)
+- [x] T93 S32 delegated (writer; reason: parallel with T89/T91, disjoint files): the styled front page, its images and the site workflow step
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -194,3 +194,4 @@ New instruments (S2), appended after PLUNK:
 - L55 (2026-12-28, user): "Dejalo totalmente preparado para publica en firmwarehub, tambien quisiera que se pueda usar mediante una interfaz web por ejemplo en una github page por ejemplo, no hagas nuevas instalaciones en mi dispositivo hasta que te avise"
 - L56 (2026-12-28, user): "Si y cuando termines eso quiero que vayas trabajando en lo siguiente: quiero que los visuales de los intrumentos percusivos ademas de tener una tematica relacionada a la musica del artista quiero que visualmente se vean que elementos percusivos se estan tocando en ese momento, como el bombo, caja o hi hats, quiero que visualmenye se vean esos elementos siendo tocados"
 - L57 (2026-12-28, user): "Cuando termines refinemos la pagina, hazla al estelo de esta https://gmpanzironi.github.io/biancosarti/, intenta agregar elementos caracteristicos del trabajo que hicimos y referencias a los artistas en la web"
+- L58: drum kits committed (STAGEDIVE 0722847, UNDERTOW f1c0324, TREMOR b66b652); styled site 75ba1a7; README/CHANGELOG 0.17.0 0118e5f; rfm1 0.17.0. Suite 0 failed, fuzz clean. Native review offered, user chose "Skip this time". Not installed (user: wait). Not tagged.
