@@ -89,7 +89,7 @@ would take.
 
 - [ ] From that other custom firmware, install `desire.fwsc` again. It starts, and `--info` answers
       `FM-1_21400`.
-- [ ] Install `desire.fwsc` over Desire itself (an update). Settings are kept.
+- [ ] Install `desire.fwsc` over Desire itself (an update, `--port Desire`). Settings are kept.
 - [ ] Install `desire.fwsc` over h1: it starts fresh (an h1 save is not loaded), with no crash.
 
 ## 5. A newer-flash unit

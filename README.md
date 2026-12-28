@@ -117,13 +117,17 @@ clone of this repository (`git clone --recurse-submodules https://github.com/Yug
 
 ```
 pip3 install mido python-rtmidi
-python3 base/tools/fm1_install.py desire-X.Y.Z.fwsc
+python3 base/tools/fm1_install.py desire-X.Y.Z.fwsc                 # from stock or another firmware
+python3 base/tools/fm1_install.py desire-X.Y.Z.fwsc --port Desire   # over Desire
 ```
 
 It asks before it writes, and checks what the FM-1 answers afterwards. If the FM-1 runs something older
 than V15, update it to V15 with M-VAVE's updater first. If it is still in another firmware's update mode,
-finish that update with that firmware's installer first. If the installer doesn't find the FM-1, name its
-MIDI port: `--port FM-1` (or part of whatever name the computer shows).
+finish that update with that firmware's installer first.
+
+Updating Desire over Desire needs `--port Desire`: Desire's USB port is named "Desire", which the installer
+does not look for on its own (it finds stock and other firmwares' ports by their usual names). For any port,
+`--port` takes part of the name the computer shows.
 
 Desire has its own identity (`FM-1_214...`, files `desire.fwsc`) and its own saved state, with room for 21
 instruments: a save from h1 is not loaded, and Desire starts fresh. Back up h1's presets and loops first.
