@@ -55,6 +55,7 @@ New instruments (S2), appended after PLUNK:
 - S26 (L47): "Quiero que los instrumentos de simmer y mainframe ahora sean basados en los artistas turnstile y fointaines DC" (read in order: SIMMER -> Turnstile, MAINFRAME -> Fontaines D.C.). Slot 20 (SIMMER, was DIABLO, CA7RIEL & Paco Amoroso) becomes a Turnstile instrument: sound and picture from sourced references (gear, records, production), generic shapes only (no logos, covers or likeness), eight algorithms. Names follow L46's rule ("cambia los nombres de los presets y los instrumentos para que sean mas sutiles, que no sean tal cual el nombre de canciones o albumes pero que si tengan que ver conceptualmente con ellos"): instrument <= 9 chars, algorithms <= 7, A-Z/0-9, no literal song or album titles. Level matched to the other instruments, S11 render budget, tests and docs updated.
 - S27 (L47): the same for slot 5 (MAINFRAME, was COMPUTER, Ninajirachi), which becomes a Fontaines D.C. instrument. Keep the slot's hidden egg (PIP's: eight notes rising, one up) and the def tuples the tests need.
 
+- S28 (L50-L51): "Quiero que en el intrumento LETHE en los visuales incluyas al Demon Bear y el Criying minotaur de KID A, y para liberties quiero que los visaules se basen en la portada del album Skinty Fia", narrowed with the user to ORIGINAL designs ("Sí, avanzá con las versiones originales"): no copy of Stanley Donwood's characters or of the Skinty Fia cover. LETHE: two original creatures that only evoke the mood (a large looming shadow beast, a horned figure that weeps) in an icy peak landscape with a distant fire. LIBERTIES: the album's idea (fia = deer, Irish identity away from home): an original stag crossing the existing Dublin night, a reddish tone lit by the notes, in a composition unlike the cover. Pictures only: sounds, knobs, names and LIBERTIES' egg unchanged; S11 panel budget.
 ## Tasks
 - T1 [S4,S5] inline: identity (fm1.toml, firmware.json/fmhub.json, magic/version), register 5 slots (NINST/NSLOT 21, tables, asserts, tests, loop-mid tool), stub instruments — status: done (suite green)
 - T2 [S2] inline: DIWTTIY palette for the 16 existing instruments + splash/boot screen — status: done, be65f36
@@ -117,6 +118,9 @@ New instruments (S2), appended after PLUNK:
 - [x] T78 S26 delegated (writer, parallel with T79): SIMMER -> Turnstile in core/inst_diablo.c: STAGEDIVE (db26174)
 - [x] T79 S27 delegated (writer, parallel with T78): MAINFRAME -> Fontaines D.C. in core/inst_computer.c: LIBERTIES
 - [~] T80 S26-S27 inline: shared surfaces (README tables and gallery, splash icons in ui.c, h1_loop_mid.py names, CHANGELOG), suite, build, install
+- [ ] T81 S28 delegated (writer, parallel with T82): LETHE picture, core/inst_amnesiac.c
+- [ ] T82 S28 delegated (writer, parallel with T81): LIBERTIES picture, core/inst_computer.c
+- [ ] T83 S28 inline: images, README picture column, suite, build, install, push
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -167,3 +171,5 @@ New instruments (S2), appended after PLUNK:
 - L47 (2026-12-28, user): "Quiero que los instrumentos de simmer y mainframe ahora sean basados en los artistas turnstile y fointaines DC"
 - L48: docs rewrite committed as b73bf1c, not pushed yet. Mapping taken in the order given. Route: two parallel writers (independent units, disjoint files, each research plus a full instrument), parent owns shared files.
 - L49 (2026-12-28, user): "Sí, subí todo junto cuando esté listo". Pushed 30aa875..7f0a071 to YugenDev/desire main. Suite 0 failed, fuzz clean, 0.14.0 built (FM-1_214001400, SRAM free 34052 B). Install pending: the port "Desire 2" is listed but does not answer.
+- L50 (2026-12-28, user): "Quiero que en el intrumento LETHE en los visuales incluyas al Demon Bear y el Criying minotaur de KID A, y para liberties quiero que los visaules se basen en la portada del album Skinty Fia". Declined as copies (copyrighted characters and cover); offered original designs.
+- L51 (2026-12-28, user): "Sí, avanzá con las versiones originales"
