@@ -12,5 +12,6 @@
   "cheat": "https://github.com/YugenDev/desire#hotkeys",
   "image": "docs/img/desire/reverie.png",
   "color": "#FFB08A",
-  "sounds": "none"
+  "sounds": "none",
+  "verify": "hub-0b335fa7"
 }
