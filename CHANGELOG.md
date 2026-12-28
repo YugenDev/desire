@@ -23,6 +23,12 @@ TREMOR, CHANGE ORACLE, ISLAND CASTAWAY, EARRINGS KEEPSAKE, ORGANILLO CALLEJERO, 
 Algorithms named after a song became a word for what it is about (MAINFRAME's LONDON is FOG, LETHE's KARMA is BADGE).
 Slots, sounds, knobs and saved settings are unchanged. The screen reader says "Desire" at start instead of "h1".
 
+The README is Desire's own guide now: every instrument with its inspiration, knobs and algorithms, install
+and leave routes, USB audio and MIDI, hotkeys, the developer notes and the credits, with the pictures
+rendered from the firmware by `tools/doc_images.c`. `docs/ARCHITECTURE.md`, the release checklist and the
+research notes say what is Desire's and what is h1's. h1's leftover recordings data, their tools and their
+documentation, unused since the first Desire release, are gone.
+
 ## Desire 0.12.0
 
 COMPUTER is now a bass instrument built on Ninajirachi. Its eight algorithms are basses named after her tracks:

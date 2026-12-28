@@ -1,41 +1,28 @@
 # Release checklist
 
-What has to be true before a `vX.Y.Z` tag is pushed and h1 is submitted to
-[The Firmware Hub](https://thefirmwarehub.com/submit/). The Hub lists a firmware only when it has
-been installed on a real FM-1 from V15 and from another firmware, and left again.
+What has to be true before a `vX.Y.Z` tag is pushed. Tick a box only after doing it on hardware.
 
-Tick a box only after doing it on hardware.
+Desire inherits this list from h1, whose own releases went through it. For Desire, so far: its versions
+have been installed with `base/tools/fm1_install.py` over earlier ones on one FM-1, up to 0.13.0, with the
+test suite and the crash hunt passing. None of the boxes below has been ticked for Desire
+yet: do them before a release is called tested on more than that one unit.
 
-Done so far (2026-11-18, one unit bought November 2026): section 1, with the development build of
-commit `037ed8a` installed from official V15 by `fm1_install.py`. The FM-1 answered `FM-1_015`
-before and `FM-1_21400` after, restarted by itself, the port is named `Desire`, and the
-screen reader's channel reported COZY and ORBIT. No crash was recorded.
-
-Reported by a tester (2026-11-19, [#25](https://github.com/jakehandy/h1/issues/25)), not ticked
-below because the route differs:
-
-- v0.2.1 installed over stock **V16** (not V15) on a unit with the older Puya P25Q80 (`0x856014`)
-  and m-bootloader 2.4 in place of the stock bootloader, with the tester's own USB MIDI installer
-  (the same update protocol as the web installers). It wrote to 100%, restarted by itself, answers
-  `FM-1_214` and shows on USB as `Desire`. The package matched `SHA256SUMS`.
-- Leaving h1 worked by restoring a full flash backup with M-Flasher in download mode: it verified,
-  restarted, and the saved data came back byte for byte. That route skips h1's update loader, so it
-  is not section 3's **Back to official V15**.
-- Not reported yet: settings kept across a power cycle on that chip (section 5's real test).
+Desire is not listed on [The Firmware Hub](https://thefirmwarehub.com). Section 7 has what listing it
+would take.
 
 ## 0. Before touching an FM-1
 
 - [ ] The design is signed off in the simulator.
 - [ ] CI is green on the commit to be released: the host tests, and the firmware job's build with
       JieLi's toolchain. Read the firmware job's log for the sizes: the app has to fit its flash
-      slot, and the pool and `.data`/`.bss` have to fit RAM (see "RAM on the device" in
+      slot, and the pool and `.data`/`.bss` have to fit RAM (see "RAM and flash on the device" in
       [ARCHITECTURE.md](ARCHITECTURE.md)). The build refuses when they don't.
 - [ ] Get the package to test: Actions, **Build and attest firmware**, **Run workflow** on that
       commit, then download the run's `packages` artifact. That is `desire.fwsc`, a development build
       with identity `FM-1_21400`.
 - [ ] Type `FM-1_214` into the identity checker on the
       [Hub's submit page](https://thefirmwarehub.com/submit/) and confirm no other firmware uses
-      it. If it is taken, change `id_prefix` in `app/fm1.toml` and build again.
+      it (h1 is `FM-1_481`). If it is taken, change `id_prefix` in `app/fm1.toml` and build again.
 - [ ] Back up the test FM-1 with whatever it runs now. On Windows,
       [MvaveFM1Unbricker](https://github.com/Quixotic7/MvaveFM1Unbricker) can save the whole flash.
 - [ ] Know the way out before going in: read the Hub's
@@ -43,20 +30,22 @@ below because the route differs:
 
 ## 1. Install from stock V15
 
-- [x] Start from official V15 (the Hub's **Back to official V15** puts it there).
-- [x] Install `desire.fwsc`: `python3 base/tools/fm1_install.py desire.fwsc`. It finishes without an error
-      and the FM-1 restarts into h1 (COZY comes up).
-- [x] `python3 base/tools/fm1_install.py --info` answers `FM-1_21400`.
-- [x] The computer shows the USB device as `Desire`.
+- [ ] Start from official V15 (the Hub's **Back to official V15** puts it there).
+- [ ] Install `desire.fwsc`: `python3 base/tools/fm1_install.py desire.fwsc`. It finishes without an error
+      and the FM-1 restarts into Desire (the splash, then REVERIE).
+- [ ] `python3 base/tools/fm1_install.py --info` answers `FM-1_21400`.
+- [ ] The computer shows the USB device as `Desire`.
 
 ## 2. It works
 
 - [ ] Every one of the 27 keys sounds, and the right key lights.
 - [ ] All seven encoders and fourteen buttons do what the README's hotkeys table says.
-- [ ] PRESETS goes through all sixteen instruments. Each one draws, animates smoothly and
-      sounds. Note any that stutter (KOI, URCHIN and BONK send the most pixels).
-- [ ] No crackle or dropouts with eight notes held on the heavy instruments (TWANG, BARD, KOI),
-      with ECHO and SPACE turned up.
+- [ ] PRESETS goes through all twenty-one instruments. Each one draws, animates smoothly and
+      sounds. Note any that stutter.
+- [ ] No crackle or dropouts with eight notes held on each instrument, with ECHO and SPACE turned
+      up and every FX2 effect at 100.
+- [ ] FX on the FX page opens FX2 (DRIVE, CHORUS, PHASER, CRUSH); FX again goes home. Each effect
+      is silent at 0 and kept after a restart.
 - [ ] MASTER goes from silent to full without clicks. Headphones and the speaker both play. The
       ring in the middle of the screen, marked GLOBAL, follows the knob and is gone a second after
       it stops; it does not come up by itself with the knob at rest.
@@ -90,24 +79,25 @@ below because the route differs:
 - [ ] Writing steps, eight keys held together land on one step, and it plays all eight.
 - [ ] Leave it running for thirty minutes. No freeze, no SAFE MODE.
 
-## 3. Leave h1 again
+## 3. Leave Desire again
 
-- [ ] From h1, install official V15 (the Hub's **Back to official V15**). The FM-1 runs stock
+- [ ] From Desire, install official V15 (the Hub's **Back to official V15**). The FM-1 runs stock
       again and still works.
-- [ ] From h1, install another custom firmware from the Hub. It starts.
+- [ ] From Desire, install another custom firmware from the Hub. It starts.
 
 ## 4. Install from another firmware
 
 - [ ] From that other custom firmware, install `desire.fwsc` again. It starts, and `--info` answers
       `FM-1_21400`.
-- [ ] Install `desire.fwsc` over h1 itself (an update). Settings are kept.
+- [ ] Install `desire.fwsc` over Desire itself (an update). Settings are kept.
+- [ ] Install `desire.fwsc` over h1: it starts fresh (an h1 save is not loaded), with no crash.
 
 ## 5. A newer-flash unit
 
 The FM-1s sold since autumn 2026 carry a UC25HQ80 flash (JEDEC `0xB36014`) in place of the Puya
 P25Q80 (`0x856014`). A firmware that only knows the Puya can't save or update on them.
 
-- [ ] Do sections 1, 3 and 4 on a newer unit. h1 doesn't report the flash ID over USB, so the test
+- [ ] Do sections 1, 3 and 4 on a newer unit. Desire doesn't report the flash ID over USB, so the test
       is the next line: on a chip a firmware doesn't know, settings are gone after a power cycle.
 - [ ] On that unit, settings survive a power cycle (this is the part that fails on a firmware that
       doesn't know the chip).
@@ -117,19 +107,20 @@ P25Q80 (`0x856014`). A firmware that only knows the Puya can't save or update on
 ## 6. Recovery
 
 - [ ] Hold REC while switching on: the FM-1 enters the chip's update mode, and switching off and
-      on again starts h1 normally.
+      on again starts Desire normally.
 
 ## 7. Release
 
-- [ ] Remove the "Status: no release yet" note from the README's Install section.
 - [ ] Add the repository topics: `m-vave`, `fm-1`, `firmware`, `synthesizer`.
 - [ ] Before the tag, on the commit to be tagged: `tools/build_rfm1.sh X.Y.Z` (the browser simulator's
-      `dist/desire.rfm1`), and `python3 tools/hub_card.py` when an instrument came or went. Commit both.
+      `dist/desire.rfm1`), and the README's pictures when an instrument's picture changed (see "For
+      developers" in the README). Commit them.
       The release workflow refuses a tag whose version differs from `CHANGELOG.md`'s top section or
       from `dist/desire.rfm1`'s (0.2.2 went out with the simulator still on 0.2.1, #46).
-- [ ] Merge to `main`. `fmhub.json` has to be in the root of the default branch.
+- [ ] Merge to `main`.
 - [ ] Tag: `git tag vX.Y.Z && git push origin vX.Y.Z` (the `v` and three numbers: `v0.3.0`). The workflow builds `desire-X.Y.Z.fwsc`
       (identity `FM-1_214XXYYZZ`: v0.2.0 is `FM-1_214000200`), tests, attests and publishes the
       release.
 - [ ] Install the released `desire-X.Y.Z.fwsc` once on the FM-1, as a last check of the exact file.
-- [ ] Submit at [thefirmwarehub.com/submit](https://thefirmwarehub.com/submit/).
+- [ ] To list Desire on The Firmware Hub: sections 1 to 5 done, `fmhub.json` in the root of the
+      default branch, then submit at [thefirmwarehub.com/submit](https://thefirmwarehub.com/submit/).

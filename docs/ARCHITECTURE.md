@@ -1,20 +1,21 @@
-# How h1 (or handy-1) is built
+# How Desire is built
+
+Desire runs on h1's engine (Jake Handy's, MIT) with its own instruments, effects and splash, so most of
+what follows is h1's design. Identifiers keep h1's names (`h1.h`, `h1_frame`, `H1_POOL`).
 
 ```
 core/        the whole firmware: portable C99, single-precision float, no libc, no malloc
   h1.h         the public face: panel in, sound and picture out
   synth.c      voices, envelopes, LFO, arp, loop recorder, step sequencer, the event queue from the UI
-  fx.c         tone, echo, space
+  fx.c         the effects over the mix: drive, crush, tone, phaser, chorus, echo, space
   gfx.c        anti-aliased lines, discs, rings, ellipses, filled polygons, a stroke font
-  ui.c         what every control does, the name flash, the knob strip, the settings pages
+  ui.c         what every control does, the splash, the name flash, the knob strip, the settings pages
   inst_*.c     one file per instrument: its sound and its picture, side by side
-  smp.c        plays the recordings BARD and TWANG are built on (smp_data.c, written by tools/samples)
-  plunk_data.c  PLUNK's recorded hits (written by tools/samples/drums.py; inst_plunk.c plays them)
-  str.h        the string those recordings' plucks are fed into
+  str.h        a plucked string (a delay line with a loss filter), for AIRBORNE's guitar
 port/rfm1/   the core as an .rfm1 (WebAssembly behind the fm1core ABI) for the FM-1 browser simulator
 port/host/   a script runner that writes images and WAVs: where art is tuned and tests run
 app/         the device, on fm1-base (base/, a submodule): built by ./build.sh
-tools/       build scripts, and samples/, which cuts the recordings down to what the firmware carries
+tools/       build scripts, the README's pictures (doc_images.c), loop and stem helpers
 dist/        desire.rfm1, the build the simulator loads
 ```
 
@@ -42,9 +43,8 @@ first mixes them afterwards in voice order. The sound is the same to the bit as 
 `tests/cores.c` plays everything on one core and on two (a real thread) and compares.
 
 What that asks of an instrument: `render` may write the voice it is given and its output, and read
-anything `block` and `note` set up. It must not write memory another voice's `render` reads. (COZY
-and BARD each set a `sounding` flag from `render`; both cores only ever set it, and `post` reads it
-after they are done.)
+anything `block` and `note` set up. It must not write memory another voice's `render` reads. (A flag
+that `render` only ever sets, and `post` reads after both cores are done, is fine.)
 
 The second core is in the default build (`cpu2 = true` in `app/fm1.toml`). On an FM-1 playing 16
 notes a second it took the picture from 34 to 44 frames a second on average, and the slowest
@@ -70,11 +70,11 @@ which the next frame's drawing does not touch. The drawing primitives call a hoo
 (`h1_while_drawing`), and `app/app.c` sends a rectangle from it whenever the panel has finished
 the last one. A frame costs the longer of drawing and sending, not their sum.
 
-KNOT VOID clears a path through the picture before it draws its cord. It marks the path in a
+A picture that clears a path before it draws over it (h1's KNOT did, for a cord) can mark the path in a
 1-bit mask (`g_bed_move`, `g_bed_to`) and clears the framebuffer under the mask once
 (`g_bed_clear`), so a cord that crosses itself is not cleared stroke by stroke.
 
-Most of a frame is lines (URCHIN draws about 950 of them over 49,000 pixels), and a pixel of a line
+Most of a frame is lines (a busy picture draws close to a thousand of them over about 49,000 pixels), and a pixel of a line
 costs the FM-1 far more than it costs a desktop. `g_line` sets up a line in floats and then steps a
 pixel's distance from it in integers, down each column and from column to column. In a path
 (`g_poly`, `g_arc`) a stroke's round start lies inside the stroke before it, so it is left out. The
@@ -110,7 +110,7 @@ the knobs of the algorithm an instrument is on (`inst_touch`), which are the onl
 turn, and they ease across a change of algorithm too. A part that goes on sounding on another
 algorithm gets that algorithm's knobs as they stand (`part_set`). What an instrument keeps for all
 its voices follows the algorithm in hand: its `post`, and a clock in `block` whose rate is a knob
-(ORBIT's spin). `tests/knobs.c` holds all of it, and the three resets on SAVE.
+(a spin whose speed is a knob). `tests/knobs.c` holds all of it, and the three resets on SAVE.
 `post` runs once per instrument, on that instrument's own mix.
 
 Every instrument has a volume of its own beside MASTER (EDIT held, and SELECT or MASTER): `INST_VOL`, 0 to
@@ -152,8 +152,8 @@ rest of the state. `eng_seq_info` gives the picture what it needs to draw the pr
 the notches.
 
 Every recorded note also stores its part: the instrument and algorithm it was played on, in one
-byte (`PART`: 1 + instrument × 9 + algorithm, 0 for none, so sixteen instruments of nine algorithms
-fit; before version 9 it was `0x80 | instrument << 3 | algorithm`, which only had room for eight, and
+byte (`PART`: 1 + instrument × 9 + algorithm, 0 for none, so twenty-one instruments of nine algorithms
+fit, 189 at most; before version 9 it was `0x80 | instrument << 3 | algorithm`, which only had room for eight, and
 `PART_V8` reads that). Every voice carries the part it sounds and whether the sequencer started it. With
 LAYERS off (`st.seq[6] == 0`) the stored parts are ignored and recorded notes go through the same
 path as a key, on the instrument in hand. With LAYERS on, the sequencer starts voices on the
@@ -186,9 +186,11 @@ CC 20-23 as the home knobs turn. Never a note or a CC 123 that came in over MIDI
 echoes its input does not loop. A note-on or a knob goes out only while the USB queue has room to spare
 (app.c), so a full queue never leaves a note-off out. The device sends it over USB; the FM-1's TRS jack is an input only.
 
-The saved state is version 9 (3344 bytes; 7 was never released). It has room for 16 instruments
+The saved state is version 10 (3740 bytes; 7 was never released). Version 10 is version 9 (3656 bytes) and
+the FX2 page's four effects for every instrument after it (`fx2`): a version 9 state loads whole with FX2
+off. It has room for 21 instruments
 (`NSLOT`) of nine algorithms each, and keeps in `ninst` how many instruments it was saved with: on a
-load, the slots from there on come up as new, so adding an instrument (TILT and PLUNK) needs no new
+load, the slots from there on come up as new, so adding an instrument (h1 did, with TILT and PLUNK) needs no new
 version; they are last in PRESETS so that an instrument's number, which a recorded note's part holds,
 never changed. Every older state is of fourteen instruments of eight algorithms (`H1Old`, read by offsets
 only): each of its tables goes to the start of version 9's, its parts are read the old way, HOOVER's
@@ -212,54 +214,24 @@ exports to
 show each control as a labelled slider, while its nudge buttons, the mouse wheel and the number
 keys still send real encoder detents.
 
-## The recordings
-
-BARD and TWANG are recordings of real instruments, all CC0 (`docs/SAMPLES.md` lists each one, where it
-came from and its licence). `tools/samples/build.py` fetches them, cuts them and writes
-`core/smp_data.c`: 162 KB of 8-bit mu-law at 22.05 kHz, 56 cuts in 16 banks. It needs ffmpeg, numpy and
-scipy, and only runs when a recording changes; the firmware build just compiles its output.
-
-A plucked instrument is not played back as a recording, which would cost a second or more of storage a
-note. The script fits the string model of `core/str.h` (a delay line with a loss filter in its loop) to
-each recorded note's decay, then runs the note's first tenth of a second through that loop backwards.
-What is left is what the string was fed: the pluck and the body's answer. The firmware feeds that to
-the same string, played faster or slower for the notes between two recordings, and the note comes out
-with the recording's attack and a decay the model makes. `tools/samples/dsp.py` holds the script's copy
-of the loop: change `str.h` and it has to change too.
-
-A held instrument (the bowed ones, the reeds, the organ, the drone) is a recorded start and a stretch
-that repeats, a whole number of periods long and crossfaded into itself.
-
-Every cut is stored with its highs lifted and the player (`smp_read`) lowers them again, which puts the
-8 bits' noise under the sound instead of over it.
-
-PLUNK's kits are another matter: 33 single hits (`sources.DRUMS`, all from VCSL), cut by
-`tools/samples/drums.py` into `core/plunk_data.c`, 25.7 KB. A drum is short and can take some grit, so
-they are 4-bit IMA ADPCM, each at the lowest rate its top allows (5.5 to 22.05 kHz), a tenth of a second
-or so. The hit's own dying away is divided out before it is stored and the player multiplies it back,
-longer or shorter with DECAY; a ringing hit (gong, bells, cymbal) keeps a short stretch that repeats
-while the player lets it fade. Five kits are picks and tunings from that pool, and three more are
-treatments of it (slowed, small, shuffled): eight separate sampled kits would not have fitted the flash.
-
 ## RAM and flash on the device
 
-As the build prints them (CI's one-core build of what became v0.2.0; v0.1.0's image was 304,848 bytes,
-and the recordings are 162,048 of the difference):
+As the build prints them (Desire 0.13.0, the default two-core build):
 
 | | Bytes | Of |
 |---|---|---|
-| App image | 526,284 | the 581,564-byte app slot, with 55,280 free |
-| RAM code | 5,100 | |
-| `.data` + `.bss` | 55,944 | |
-| Pool | 355,172 | |
-| SRAM in all | 416,220 | 475,136, with 58,916 free (the build keeps 8,192 spare) |
+| App image | 375,272 | the 581,564-byte app slot |
+| RAM code | 5,764 | |
+| `.data` + `.bss` | 86,732 | |
+| Pool | 348,576 | |
+| SRAM in all | 441,084 | 475,136, with 34,052 free (the build keeps 8,192 spare) |
 
 `app/fm1.toml` sets `ram_layout = "packed"`: RAM code, `.data`/`.bss` and the pool share one
-budget. fm1-base's default map gives the pool a fixed 336 KB, which h1 overflows. `app/app.h`
-also cuts fm1-base's own canvas to a 48-row strip (23 KB, down from 69 KB), since h1 draws with
+budget. fm1-base's default map gives the pool a fixed 336 KB, which Desire overflows. `app/app.h`
+also cuts fm1-base's own canvas to a 48-row strip (23 KB, down from 69 KB), since Desire draws with
 its own framebuffer and the platform only needs the strip for its update and safe-mode text.
 
-What h1 puts in the pool, about 321 KB:
+The largest buffers in the pool:
 
 | Buffer | KB |
 |---|---|
@@ -268,7 +240,7 @@ What h1 puts in the pool, about 321 KB:
 | Echo | 64 |
 | Reverb | 48 |
 | Two RGB565 bands for the panel | 19 |
-| LAVA's field and INK's scroll history | 7 |
+| Chorus (FX2) | 4 |
 
 These are link-time numbers. Stack depth has not been measured on hardware. Frame and audio time
 can be: send MIDI CC 119 to the FM-1 while a screen reader is listening (`base/tools/fm1_remote.py

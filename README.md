@@ -1,57 +1,16 @@
 # Desire
 
-A fan-made fork of [h1](https://github.com/jakehandy/h1) by Jake Handy for the M-VAVE FM-1, themed on Caroline
-Polachek's *Desire, I Want to Turn Into You* (2023), Magdalena Bay's *Imaginal Disk* (2024) and nine more albums
-(see the table). Not affiliated with any of the artists, Jake Handy or M-VAVE. Everything below the next heading is h1's
-own guide and still applies: the controls are the same, but every instrument is new.
+[![CI](https://github.com/YugenDev/desire/actions/workflows/ci.yml/badge.svg)](https://github.com/YugenDev/desire/actions/workflows/ci.yml)
 
-What Desire changes:
-- **Twenty-one instruments, one per song or album.** Every h1 instrument is replaced in its slot (the easter eggs of COZY,
-  ORBIT, KOI, HAUNT, PIP, TURBO and TILT moved to the instruments in their slots); five more come after slot 15.
-  All are synthesized: h1's recorded samples are gone.
+Custom firmware for the M-VAVE FM-1: twenty-one instruments, each a full-screen animated picture you
+play, inspired by Caroline Polachek's *Desire, I Want to Turn Into You*, Magdalena Bay's *Imaginal Disk*
+and nine more records. Every instrument has eight algorithms (UNDERTOW has nine) and four live knobs that
+shape the sound and the picture together. A loop recorder with layers, a step sequencer, an arpeggiator,
+a metronome and two pages of effects come with it, and over one USB cable the FM-1 is an audio input (the
+mix and four stems) and a MIDI device.
 
-| Slot | | Song or album | In place of | Sound | Picture |
-|---|---|---|---|---|---|
-| 0 | **REVERIE** | Pretty in Possible | COZY | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
-| 1 | **DEVOTION** | I Believe | ORBIT | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
-| 2 | **TRANSMIT** | Sylvan Esso, *Free Love* | KOI | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
-| 3 | **NOCTURNE** | Vampire in the Corner | HAUNT | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
-| 4 | **WORMHOLE** | Tunnel Vision | TIDE | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
-| 5 | **MAINFRAME** | Ninajirachi, *I Love My Computer* | PIP | eight basses after her tracks (London Song's blown-out thump, Start Small's organ bass, the Growth Mix drop's FM growl, a CSIRAC reese, F*ck My Computer's synced saws, Battery Death's crushed warp, Infohazard's falling stack, iPod Touch's FM pluck), each over a clean sub | her room's desk: CRTs, cartridges, cables, a cat, a battery |
-| 6 | **TELESHOP** | Image | BONK | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
-| 7 | **HOURGLASS** | Killing Time | URCHIN | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
-| 8 | **SERAPH** | Angel on a Satellite | TWANG | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
-| 9 | **UNDERTOW** | Tame Impala, Kevin Parker's albums (2010-2025) | LAVA | nine documented sounds: Let It Happen's Juno-106 pad and skipping loop, The Less I Know the Better's octave-down guitar-synth bass, the Pro One lead, the D-50 / JV-1080 bells and choir, The Slow Rush's SH-101, Borderline's resonant 60 Hz kick, Lonerism's dbx-squashed drums, Elephant's phased fuzz, Deadbeat's 808 through an amp (DEADBT the ninth) | flow lines bending round a sphere with a live oscilloscope trace; per algorithm a swirl, a ring of lights, a recursive ridge, a sand doorway, a fence with a light leak, confetti |
-| 10 | **ETHER** | Love Is Everywhere | KNOT | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
-| 11 | **LETHE** | Radiohead, OK Computer to A Moon Shaped Pool (1997-2016) | INK | eight documented sounds: Everything in Its Right Place's Prophet-5, How to Disappear Completely's Ondes Martenot, Idioteque's gated-noise drums and four chords, Karma Police's self-oscillating delay, Paranoid Android's Mutator-filtered solo, Climbing Up the Walls' string clusters, Reckoner's bells and phasing arpeggios, Bloom's drifting loops | angular snow peaks with one band of colour; per algorithm a flickering word, smudges, a maze, motorway doodles, LED strands, a dot cloud, wax drips, trees in fog |
-| 12 | **CHROME** | Daft Punk, Homework to Random Access Memories (1997-2013) | BARD | eight documented sounds: Da Funk's TB-303 acid bass, Around the World's one bass sound, One More Time's hard-tuned voice, Harder Better Faster Stronger's vocoded riff, Digital Love's Wurlitzer and solo, Giorgio by Moroder's modular arpeggio, Get Lucky's chicken-scratch guitar and bass, the TRON: Legacy strings and brass | a pyramid of light bars that lights with the notes over a scrolling LED strip; per algorithm a fox with a boombox, stairs, vocoder bars, a sunset, a patch-cable rack, gold glitter, a neon grid |
-| 13 | **AIRBORNE** | Fly to You | TURBO | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
-| 14 | **TREMOR** | Fear, Sex | TILT | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
-| 15 | **ORACLE** | Djo, *DECIDE* | PLUNK | the gear named for the record: Diva, Repro, Prophet VS, Moog Rogue, D-50 voice, the Juno-106 "End Of Beginning" lead, Melodyne snap | a large Magic 8 Ball: gloss, a window of liquid and bubbles, a die that turns up an answer on every note |
-| 16 | **CASTAWAY** | Welcome to My Island | (new) | formant vocal lead that flips into head voice | an island, palm, sea |
-| 17 | **KEEPSAKE** | Malcolm Todd, *Sweet Boy* | (new) | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (CINEMA); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
-| 18 | **CALLEJERO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | (new) | the album's documented sources: a sampled street organ, a steel drum, a soap foley sample, piano and 808, a rumbling synth | a street crowd seen from above around an organ cart |
-| 19 | **CHRYSALIS** | Butterfly Net | (new) | choir of detuned singers | butterflies, a net, chapel light |
-| 20 | **SIMMER** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | (new) | co-producer Federico Vindver's rig: Grandmother, Prophet, Make Noise, MS-20, CS-10, Neutron, MPC-3000, Microcosm glitches, whispered Auto-Tune | an angel and a devil in a red bathtub |
-
-Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
-Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the album named. Pictures use generic figures only: no likeness,
-logo or cover art is copied.
-- **A splash** at start: the 21 instruments as small signs on an orbit, popping in one after another, a light
-  running round them, and DESIRE settling in the middle (any key, button or encoder skips it). Under each instrument's name, the instruments as a subway line
-  with the one in hand lit.
-- **Pictures built for the panel**: each one keeps its background still between notes and steps slow motion, so
-  a frame sends about 3-41 KB on average to the screen.
-- **Its own identity**: files `desire.fwsc`, package identity `FM-1_214...`, USB name "Desire". Saved state
-  has room for 21 instruments, so an h1 0.3/0.4 save is not loaded: Desire starts fresh. Back up h1's presets
-  and loops before installing.
-
-Build and test as h1 does (below); `tests/run_tests.sh` runs on Linux or in Docker. The firmware needs JieLi's
-Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does. Install the `.fwsc` with
-`python3 base/tools/fm1_install.py app/build/desire.fwsc` or a firmware hub's manual upload.
-
-Desire is not on The Firmware Hub: the Hub's h1 listing installs h1, not Desire. Install Desire's `.fwsc`
-from a terminal ([From a terminal](#from-a-terminal)).
+Desire is an unofficial fork of [h1](https://github.com/jakehandy/h1) by Jake Handy. It is not affiliated
+with any of the artists, with Jake Handy or with M-VAVE.
 
 <p>
 <img src="docs/img/desire/reverie.png" width="104" alt="REVERIE"> <img src="docs/img/desire/devotion.png" width="104" alt="DEVOTION"> <img src="docs/img/desire/transmit.png" width="104" alt="TRANSMIT"> <img src="docs/img/desire/nocturne.png" width="104" alt="NOCTURNE"> <img src="docs/img/desire/wormhole.png" width="104" alt="WORMHOLE"> <img src="docs/img/desire/mainframe.png" width="104" alt="MAINFRAME"> <img src="docs/img/desire/teleshop.png" width="104" alt="TELESHOP">
@@ -59,38 +18,87 @@ from a terminal ([From a terminal](#from-a-terminal)).
 <img src="docs/img/desire/tremor.png" width="104" alt="TREMOR"> <img src="docs/img/desire/oracle.png" width="104" alt="ORACLE"> <img src="docs/img/desire/castaway.png" width="104" alt="CASTAWAY"> <img src="docs/img/desire/keepsake.png" width="104" alt="KEEPSAKE"> <img src="docs/img/desire/callejero.png" width="104" alt="CALLEJERO"> <img src="docs/img/desire/chrysalis.png" width="104" alt="CHRYSALIS"> <img src="docs/img/desire/simmer.png" width="104" alt="SIMMER">
 </p>
 
-[h1's full guide](https://jakehandy.com/h1) still covers the
-settings pages, loop and step recording and the FAQs; its instrument pages are h1's sixteen, not Desire's.
 
-# h1 (or handy-1)
+## The instruments
 
-Custom firmware for the M-VAVE FM-1. Sixteen instruments with dynamic visuals. Eight algorithms 
-and four live knobs, plus a loop recorder, a step sequencer, an arpeggiator and a metronome. 
-Works on both the original flash chip and the newer UC25HQ80. Uses fm1-base.
+PRESETS picks the instrument, ALGORITHM its character. Names point at the records without quoting them;
+the pictures use generic figures only, with no likeness, logo or cover art copied.
 
-**USB audio and MIDI.** Over one USB cable the FM-1 is an audio input and a MIDI device, so you can
-record h1 straight into a computer or a phone. MIDI in works over USB and the TRS jack: notes play
-at their velocity, and CC 20 to 23 turn the four knobs. MIDI out is USB only, on channel 1: the
-FM-1's TRS jack is an input. See [USB audio and MIDI](#usb-audio-and-midi).
+| Slot | | Inspired by | Sound | Picture |
+|---|---|---|---|---|
+| 0 | **REVERIE** | Pretty in Possible | glassy Rhodes-like keys and an airy "ah" | the cover's subway car: cave-painting map, ads that make no sense, a coffee cup |
+| 1 | **DEVOTION** | I Believe | euphoric detuned pad, a whistle | a sunburst over a sea of candles and phone lights |
+| 2 | **TRANSMIT** | Sylvan Esso, *Free Love* | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
+| 3 | **NOCTURNE** | Vampire in the Corner | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
+| 4 | **WORMHOLE** | Tunnel Vision | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
+| 5 | **MAINFRAME** | Ninajirachi, *I Love My Computer* | eight basses after her tracks (London Song's blown-out thump, Start Small's organ bass, the Growth Mix drop's FM growl, a CSIRAC reese, F*ck My Computer's synced saws, Battery Death's crushed warp, Infohazard's falling stack, iPod Touch's FM pluck), each over a clean sub | her room's desk: CRTs, cartridges, cables, a cat, a battery |
+| 6 | **TELESHOP** | Image | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
+| 7 | **HOURGLASS** | Killing Time | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
+| 8 | **SERAPH** | Angel on a Satellite | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
+| 9 | **UNDERTOW** | Tame Impala, Kevin Parker's albums (2010-2025) | nine documented sounds: Let It Happen's Juno-106 pad and skipping loop, The Less I Know the Better's octave-down guitar-synth bass, the Pro One lead, the D-50 / JV-1080 bells and choir, The Slow Rush's SH-101, Borderline's resonant 60 Hz kick, Lonerism's dbx-squashed drums, Elephant's phased fuzz, Deadbeat's 808 through an amp (DEADBT the ninth) | flow lines bending round a sphere with a live oscilloscope trace; per algorithm a swirl, a ring of lights, a recursive ridge, a sand doorway, a fence with a light leak, confetti |
+| 10 | **ETHER** | Love Is Everywhere | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
+| 11 | **LETHE** | Radiohead, OK Computer to A Moon Shaped Pool (1997-2016) | eight documented sounds: Everything in Its Right Place's Prophet-5, How to Disappear Completely's Ondes Martenot, Idioteque's gated-noise drums and four chords, Karma Police's self-oscillating delay, Paranoid Android's Mutator-filtered solo, Climbing Up the Walls' string clusters, Reckoner's bells and phasing arpeggios, Bloom's drifting loops | angular snow peaks with one band of colour; per algorithm a flickering word, smudges, a maze, motorway doodles, LED strands, a dot cloud, wax drips, trees in fog |
+| 12 | **CHROME** | Daft Punk, Homework to Random Access Memories (1997-2013) | eight documented sounds: Da Funk's TB-303 acid bass, Around the World's one bass sound, One More Time's hard-tuned voice, Harder Better Faster Stronger's vocoded riff, Digital Love's Wurlitzer and solo, Giorgio by Moroder's modular arpeggio, Get Lucky's chicken-scratch guitar and bass, the TRON: Legacy strings and brass | a pyramid of light bars that lights with the notes over a scrolling LED strip; per algorithm a fox with a boombox, stairs, vocoder bars, a sunset, a patch-cable rack, gold glitter, a neon grid |
+| 13 | **AIRBORNE** | Fly to You | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
+| 14 | **TREMOR** | Fear, Sex | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
+| 15 | **ORACLE** | Djo, *DECIDE* | the gear named for the record: Diva, Repro, Prophet VS, Moog Rogue, D-50 voice, the Juno-106 "End Of Beginning" lead, Melodyne snap | a large Magic 8 Ball: gloss, a window of liquid and bubbles, a die that turns up an answer on every note |
+| 16 | **CASTAWAY** | Welcome to My Island | formant vocal lead that flips into head voice | an island, palm, sea |
+| 17 | **KEEPSAKE** | Malcolm Todd, *Sweet Boy* | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (CINEMA); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
+| 18 | **CALLEJERO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | the album's documented sources: a sampled street organ, a steel drum, a soap foley sample, piano and 808, a rumbling synth | a street crowd seen from above around an organ cart |
+| 19 | **CHRYSALIS** | Butterfly Net | choir of detuned singers | butterflies, a net, chapel light |
+| 20 | **SIMMER** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | co-producer Federico Vindver's rig: Grandmother, Prophet, Make Noise, MS-20, CS-10, Neutron, MPC-3000, Microcosm glitches, whispered Auto-Tune | an angel and a devil in a red bathtub |
+
+Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
+Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the artist or album named. Everything is synthesized: there are
+no recordings in the firmware.
+
+| Slot | Instrument | Knobs | Algorithms |
+|---|---|---|---|
+| 0 | **REVERIE** | HAZE, VOICE, WOBBLE, SHINE | DREAM, GLIMMER, STREAM, LULL, MIRROR, SUGAR, COMMUTE, DRIFT |
+| 1 | **DEVOTION** | GLOW, LIFT, SPREAD, AIR | FAITH, HALO, ANTHEM, PRAYER, CANDLE, WHISTLE, RAPTURE, VIGIL |
+| 2 | **TRANSMIT** | SHAPE, MOTION, PUSH, RADIO | STATIC, MAYBE, BREEZE, CIRCLE, SPOKES, HUSH, SKYLINE, ESCAPE |
+| 3 | **NOCTURNE** | DARK, FANG, CAPE, MIST | FANG, SHADOW, ORGAN, CAPE, BITE, NIGHT, MIRROR, BATS |
+| 4 | **WORMHOLE** | SPEED, FOCUS, SWEEP, GLOW | VORTEX, FOCUS, PULSE, RUSH, COUNT, WARP, IRIS, LIGHT |
+| 5 | **MAINFRAME** | PUMP, CRUNCH, CHOP, SHINE | POCKET, CHIRP, PLUNGE, VACUUM, CHARGE, ERASE, FOG, ADORE |
+| 6 | **TELESHOP** | FUNK, GLIMMR, BUILD, SHINE | GLOSS, DISCO, SPARKLE, BASS, STAB, SHOP, MONSTER, SCISSOR |
+| 7 | **HOURGLASS** | TICK, SWING, GLASS, DECAY | IDLE, TICK, TOCK, WAIT, LOOP, ALARM, SAND, MIDNITE |
+| 8 | **SERAPH** | SHINE, HALO, DECAY, AIR | GRACE, HARP, HALO, ORBIT, SIGNAL, STARS, CELESTA, WINGS |
+| 9 | **UNDERTOW** | CUTOFF, PHASER, TAPE, DRIVE | YIELD, ENVY, PROONE, D50, TIDAL, EDGE, ALONE, TUSK, STOMP |
+| 10 | **ETHER** | GLIDE, VIBRA, WARMTH, AIR | TENDER, THEREMN, GLIDE, WOBBLE, HEARTS, HALO, CHOIR, SPACE |
+| 11 | **LETHE** | CUTOFF, WOBBLE, DRIFT, SPACE | ORDER, VANISH, MACHINE, BADGE, CIRCUIT, ASCEND, TALLY, CORAL |
+| 12 | **CHROME** | CUTOFF, RESO, PUMP, VOCODE | GROOVE, ROTATE, ENCORE, FORGE, BINARY, CLICK, FORTUNE, GRID |
+| 13 | **AIRBORNE** | AIR, TRIO, GLIDE, SKY | SOAR, TRIO, DAWN, GUITAR, GLIDE, GATE, CLOUD, JET |
+| 14 | **TREMOR** | TENSE, DARK, BOUNCE, SNAP | PANIC, PULSE, HEART, DREAD, NERVE, SHIVER, EYE, TREMBLE |
+| 15 | **ORACLE** | SPREAD, SNAP, CUTOFF, MOD | SHIFT, PEAK, ISOTOPE, DARE, SPRINT, MURK, ENDLESS, CHICAGO |
+| 16 | **CASTAWAY** | VOWEL, FLIP, BREATH, GRIT | YELP, AH, OOH, YODEL, BRAT, SIREN, CHOIR, ROBOT |
+| 17 | **KEEPSAKE** | CUTOFF, CHORUS, LFO, DRIVE | HOOP, BUNKBED, TAKEOUT, BELLE, CINEMA, CANDY, DIARY, SLUMBER |
+| 18 | **CALLEJERO** | WARP, BODY, GRIT, 808 | BANCO, DIGNO, BUTACA, VERDAD, RECLAMO, OTONO, ACERCA, BULLA |
+| 19 | **CHRYSALIS** | VOWEL, CHOIR, SWELL, AIR | AAH, OOH, CHILD, HYMN, HUM, CATHED, WALTZ, MESH |
+| 20 | **SIMMER** | CUTOFF, RESO, DRIVE, GLITCH | OASIS, VOLANTE, SONICO, ASOMBRO, BANDIDO, DIVA, QUIZAS, CUERNOS |
+
+Also new over h1:
+
+- **A splash** at start: the 21 instruments as small signs on an orbit, popping in one after another, a
+  light running round them, and DESIRE settling in the middle. Any key, button or encoder skips it. Under
+  each instrument's name, the instruments as a subway line with the one in hand lit.
+- **FX2**, a second effects page: press FX on the FX page for DRIVE, CHORUS, PHASER and CRUSH, each 0 to
+  100 and off at 0, for every instrument.
+- **Pictures built for the panel**: each keeps its background still between notes and steps slow motion,
+  so a frame sends about 3-41 KB on average to the screen.
 
 <p>
-<img src="docs/img/page.png" width="200" alt="A settings page: four columns, one per knob"> <img src="docs/img/step.png" width="200" alt="A step pattern, the notches along the bottom"> <img src="docs/img/hud.png" width="200" alt="TIDE with the knob strip pinned">
+<img src="docs/img/page.png" width="200" alt="The FX page: four columns, one per knob"> <img src="docs/img/hud.png" width="200" alt="REVERIE with the knob strip pinned">
 </p>
 
 ## Try it in the browser
 
-Open [the simulator](https://jakehandy.com/public/h1/simulator.html). It lives in its own repo,
-[fm1-browser-simulator](https://github.com/jakehandy/fm1-browser-simulator), opens on h1, runs the
-same C code that goes on the device, and can play other FM-1 firmwares too.
+The [FM-1 browser simulator](https://github.com/jakehandy/fm1-browser-simulator) runs the same C code that
+goes on the device. Open it and drop [`dist/desire.rfm1`](dist/desire.rfm1) on the page.
 
 ## Install
 
-> **h1 is new.** Its releases have been installed and played on one FM-1, a unit bought in
-> November 2026: v0.1.0 from the stock firmware, each later one over the one before. A tester put
-> v0.2.1 on a unit with the older flash chip, over stock V16
-> ([#25](https://github.com/jakehandy/h1/issues/25)). Going back to stock through the Hub's
-> **Back to official V15** and installing h1 from another custom firmware have not been tried yet:
-> [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) says what has.
+Desire is not listed on The Firmware Hub (the Hub's h1 card installs h1, not Desire), so it installs from
+a terminal. It works from the stock firmware V15 and from other custom firmwares.
 
 ### Before you install
 
@@ -99,52 +107,46 @@ same C code that goes on the device, and can play other FM-1 firmwares too.
   and going back doesn't always bring them back. Save them with that firmware's own backup. The
   Firmware Hub's notes on this are [here](https://thefirmwarehub.com/kb/#data).
 - Charge the FM-1, and use a USB cable that carries data.
-- h1 is community firmware with no warranty. You install it at your own risk. It has nothing to
+- Desire is community firmware with no warranty. You install it at your own risk. It has nothing to
   do with M-VAVE.
-
-### From the stock firmware (V15)
-
-If the FM-1 runs something older than V15, update it to V15 with M-VAVE's updater first.
-
-Install it [from a terminal](#from-a-terminal). (The Firmware Hub's **Install** button is for the firmwares
-it lists, and it lists h1, not Desire.)
-
-### From another custom firmware
-
-The same: the firmware you are running starts Desire's update loader, and the loader writes Desire. If the
-FM-1 is still in another firmware's update mode, finish that update with that firmware's installer first.
 
 ### From a terminal
 
-Download `desire-X.Y.Z.fwsc` from [Releases](../../releases), then from a
-clone of this repo (`git clone --recurse-submodules`):
+Download `desire-X.Y.Z.fwsc` from [Releases](https://github.com/YugenDev/desire/releases), then from a
+clone of this repository (`git clone --recurse-submodules https://github.com/YugenDev/desire`):
 
 ```
 pip3 install mido python-rtmidi
 python3 base/tools/fm1_install.py desire-X.Y.Z.fwsc
 ```
 
-It works from V15 and from other firmwares, asks before it writes, and checks what the FM-1
-answers afterwards.
+It asks before it writes, and checks what the FM-1 answers afterwards. If the FM-1 runs something older
+than V15, update it to V15 with M-VAVE's updater first. If it is still in another firmware's update mode,
+finish that update with that firmware's installer first. If the installer doesn't find the FM-1, name its
+MIDI port: `--port FM-1` (or part of whatever name the computer shows).
 
-## Leave h1 again
+Desire has its own identity (`FM-1_214...`, files `desire.fwsc`) and its own saved state, with room for 21
+instruments: a save from h1 is not loaded, and Desire starts fresh. Back up h1's presets and loops first.
+Updating Desire over Desire keeps everything.
 
-h1's package carries an update loader, so the same installers can replace it.
+## Leave Desire again
+
+Desire's package carries an update loader, so the same installers can replace it.
 
 - **Another custom firmware:** press **Install** on its card at
   [The Firmware Hub](https://thefirmwarehub.com), or use that firmware's own installer.
 - **Back to stock:** press **Back to official V15** in the Hub's
   [Official firmware](https://thefirmwarehub.com/#official) box.
 
-h1 only saves its own settings. Leaving it doesn't restore what an earlier firmware had saved.
+Desire only saves its own settings. Leaving it doesn't restore what an earlier firmware had saved.
 That is what the backup is for.
 
 ## If something goes wrong
 
 - **An install stopped halfway:** plug the FM-1 back in and press Install again. The loader picks
   up where it stopped.
-- **h1 doesn't start:** after two failed starts it comes up in SAFE MODE. There is no sound, but
-  USB works, so the Hub can install h1 again, another firmware, or V15.
+- **Desire doesn't start:** after two failed starts it comes up in SAFE MODE. There is no sound, but
+  USB works, so the Hub can install Desire again, another firmware, or V15.
 - **Nothing reaches it:** hold **REC** while you switch it on. That is the chip's own update mode,
   and the Hub's [rescue page](https://thefirmwarehub.com/tools/rescue/) takes it from there. The
   chip's bootloader is in ROM and can't be overwritten.
@@ -152,7 +154,7 @@ That is what the backup is for.
 ## Compatibility
 
 - **M-VAVE FM-1 only.** Not the SMK-37.
-- **Both flash chips.** h1 saves and updates on the original Puya P25Q80 (JEDEC ID `0x856014`)
+- **Both flash chips.** Desire saves and updates on the original Puya P25Q80 (JEDEC ID `0x856014`)
   and on the UC25HQ80 (`0xB36014`) fitted to units sold since autumn 2026.
 - USB audio out (the mix and four stems) and USB MIDI in and out, or USB host for a keyboard. MIDI in over the TRS jack too. No MIDI out over TRS, and
   no Bluetooth. See [USB audio and MIDI](#usb-audio-and-midi).
@@ -198,18 +200,18 @@ takes channels 1 and 2. To split a ten-channel file into five stereo ones, run
 **MIDI out,** over USB only, on channel 1 (or CHAN's):
 
 - The notes of the keys, the arpeggiator and the sequencer, so a DAW can record what you play as
-  MIDI, or h1 can play another synth.
+  MIDI, or Desire can play another synth.
 - CC 20 to 23 as the four knobs turn.
 - A note that came in over MIDI isn't sent back out, so a DAW that echoes its input doesn't loop.
 
-**The loop as a MIDI file.** Send h1 the SysEx message `F0 7D 68 31 4C F7` over USB-MIDI and it sends
+**The loop as a MIDI file.** Send Desire the SysEx message `F0 7D 68 31 4C F7` over USB-MIDI and it sends
 the loop back as SysEx (the screen says `SENDING LOOP`, then `LOOP SENT`). Save what comes back to a
 `.syx` file and run `python3 tools/h1_loop_mid.py loop.syx loop.mid`: one track a layer, at the loop's
 tempo and meter. If the loop changes while it goes out, the screen says `LOOP CHANGED` and nothing is
 kept; ask again.
 
 **A USB keyboard, with no computer.** Hold **OCT −** and **OCT +** together for a second and the USB
-port turns host: plug in a USB-MIDI keyboard or controller and play h1 from it. The screen shows its
+port turns host: plug in a USB-MIDI keyboard or controller and play Desire from it. The screen shows its
 name when it connects. The FM-1 gives the port no power, so the keyboard needs its own, or goes through
 a powered hub or a powered OTG adapter. While it's a host there's no computer: no USB audio and no MIDI
 to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts as a USB device.
@@ -266,7 +268,7 @@ take started over a stopped loop joins it, and nothing is erased until you hold 
 the same way: each run of step-write is a layer.
 
 Each layer keeps its own instrument, algorithm, four knobs, ENV and LFO, as they stood when its
-take ended. Record a bass on COZY, turn COZY into a pad and record over it: the bass stays a bass.
+take ended. Record a bass on MAINFRAME, turn MAINFRAME into something else and record over it: the bass stays a bass.
 Up to sixteen layers. The effects are one chain that follows the instrument in hand, and the
 instrument's volume is shared by its layers (hold EDIT and turn MASTER or SELECT to sit one
 instrument under another). The eight voices are shared by all the layers, and a step holds eight
@@ -290,48 +292,51 @@ up, or down with <kbd>Shift</kbd>.
 ## For developers
 
 ```
-core/    the whole firmware: portable C99, no libc, no malloc
+core/    the whole firmware: portable C99, no libc, no malloc (h1's engine; identifiers keep h1's names)
 app/     the device: fm1-base's app, a thin pass-through to core/
 base/    fm1-base (a git submodule, with felucca-bsp inside it)
 port/    other builds of the same core: host (pictures, WAVs), rfm1 (the browser simulator)
-tests/   the device app in fm1-base's host simulator, LAYERS, the knobs and two cores on the core alone, and the crash hunt
+tests/   the device app in fm1-base's host simulator, and tests and a crash hunt on the core alone
+tools/   build scripts, the README's pictures, loop and stem helpers
 ```
 
-- `./build.sh` builds `app/build/desire.fwsc`, a development build with identity `FM-1_21400`. It
-  needs JieLi's toolchain and the AC79 SDK (see `base/README.md`). `./build.sh --release X.Y.Z`
-  builds the release package.
-- `sh tests/run_tests.sh` builds the device app for the host and runs `tests/basic.txt`, then
-  runs `tests/layers.c`, `tests/knobs.c`, `tests/cores.c` and `tests/lines.c` on the core alone. It needs only a C
-  compiler and Pillow.
-- The chip's second core renders half the voices. `FM1B_CPU2=0 ./build.sh` builds the firmware
-  without it: see "Two cores" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- `sh tests/run_fuzz.sh` is the crash hunt: the core under the compiler's address and
-  undefined-behaviour checkers, fed any saved state and any panel input.
-- `tools/build_host.sh` builds the core alone as `build/h1host`, a script runner that writes
-  pictures and WAVs.
-- CI (`.github/workflows/ci.yml`) runs the tests and the crash hunt and builds the firmware on every pull request.
-- A tag `vX.Y.Z` runs `.github/workflows/release.yml`: the shared
-  [fm1-build](https://github.com/zvenson/fm1-build) builder builds the package, runs the tests,
-  signs build provenance and publishes the release. Go through
-  [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) before tagging.
-- `fmhub.json` is h1's card on The Firmware Hub; its picture, `docs/img/hub-card.webp`, comes from
-  `python3 tools/hub_card.py` (rerun it when instruments are added). `firmware.json` is written by the build from
-  `app/fm1.toml`.
+- `./build.sh` builds `app/build/desire.fwsc`, a development build with identity `FM-1_21400`, and
+  `./build.sh --release X.Y.Z` the release package `desire-X.Y.Z.fwsc` (`FM-1_214XXYYZZ`). It needs JieLi's
+  Linux toolchain and the AC79 SDK, fetched the way `.github/workflows/ci.yml` does (see `base/README.md`).
+- `sh tests/run_tests.sh` runs `tests/basic.txt` on the device app in the host simulator, then the core
+  tests (`tests/*.c`). It needs a C compiler and Pillow, on Linux or in Docker.
+- `sh tests/run_fuzz.sh [SEEDS]` is the crash hunt: the core under the address and undefined-behaviour
+  sanitizers, fed any saved state and any panel input.
+- The chip's second core renders half the voices. `FM1B_CPU2=0 ./build.sh` builds without it: see "Two
+  cores" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- `tools/build_host.sh` builds the core alone as `build/h1host`, a script runner that writes pictures and
+  WAVs. `tools/build_rfm1.sh X.Y.Z` builds `dist/desire.rfm1` for the simulator (clang 18 or newer with the
+  wasm32 target).
+- The README's pictures come from the firmware itself: `cc -std=c99 -O2 -Icore core/[a-z]*.c
+  tools/doc_images.c -lm -o build/doc_images && build/doc_images`, then `python3 tools/png_squeeze.py
+  docs/img/desire/*.png docs/img/page.png docs/img/hud.png`.
+- CI runs the tests and the crash hunt and builds the firmware on every push and pull request. A tag
+  `vX.Y.Z` runs `.github/workflows/release.yml`, which builds the package with the shared
+  [fm1-build](https://github.com/zvenson/fm1-build) builder, runs the tests, signs build provenance and
+  publishes the release. Go through [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) first; the tag
+  has to match the top of [CHANGELOG.md](CHANGELOG.md) and `dist/desire.rfm1`.
+- `firmware.json` (for firmware hubs) is written by the build from `app/fm1.toml`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code is laid out and
-[docs/RESEARCH.md](docs/RESEARCH.md) for the hardware and what was learned from other firmwares.
-`python3 tools/guide_media.py` renders the pictures in `docs/img` from the current build. Add
-`--site <path to jakehandynew>` to also copy them, and the simulator from a clone of
-fm1-browser-simulator, to the guide site.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out and
+[docs/RESEARCH.md](docs/RESEARCH.md) the hardware and what was learned from other firmwares.
 
-## Licence
+## Credits and licence
 
-h1 is [MIT](LICENSE). The recordings BARD, TWANG and PLUNK are built on are public domain (CC0); [docs/SAMPLES.md](docs/SAMPLES.md) credits each one.
+Desire is [MIT](LICENSE), as h1 is: the engine, the controls, the sequencer and most of this guide are
+Jake Handy's work in [h1](https://github.com/jakehandy/h1). The instruments are inspired by records of
+Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Radiohead, Djo,
+Malcolm Todd, LATIN MAFIA and CA7RIEL & Paco Amoroso; none of them is involved, and no recording, artwork
+or likeness of theirs is in the firmware.
 
-The firmware package also contains [fm1-base](https://github.com/charlesvestal/fm1-base) by
-Charles Vestal and [felucca-bsp](https://github.com/hugelton/felucca-bsp), which come from
-[Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita, Hügelton Instruments. Both are
-MPL-2.0, unchanged, and their source is the `base` submodule at the commit a release was built
-from. Their notices are in `base/LICENSING.md` and `base/bsp/NOTICE`.
+The firmware package also contains [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal
+and [felucca-bsp](https://github.com/hugelton/felucca-bsp), which come from
+[Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita, Hügelton Instruments. Both are MPL-2.0,
+unchanged, and their source is the `base` submodule at the commit a release was built from. Their notices
+are in `base/LICENSING.md` and `base/bsp/NOTICE`.
 
-M-VAVE and FM-1 are trademarks of their owners. h1 is not affiliated with M-VAVE.
+M-VAVE and FM-1 are trademarks of their owners.

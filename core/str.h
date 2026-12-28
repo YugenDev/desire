@@ -8,9 +8,7 @@
  * a few hertz, where a slow average a fortieth of the note down ends it), goes through a one-pole lowpass
  * (the high harmonics die first), and is scaled so the note lasts t60 seconds. The period is set to the
  * note with the filters' own delays taken off, so a dull string is as in tune as a bright one.
- *
- * tools/samples/dsp.py runs the same loop (string_run) and its inverse: a recorded note, run through the
- * inverse, leaves what this string has to be fed to give the recording back. Change one, change both. */
+ */
 #pragma once
 #include "internal.h"
 #include "dsp.h"

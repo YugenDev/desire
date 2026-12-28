@@ -1,5 +1,8 @@
 # What the FM-1 is, and what makes firmware for it good
 
+> This is h1's research, kept because Desire runs on the same engine and hardware. "h1" below is the
+> firmware Desire forks; its decisions still hold for Desire.
+
 Researched November 2026 from the community's reverse-engineering work: `cicloid/awesome-fm-1`,
 `aroum/fm1-custom-fw`, `hugelton/felucca-bsp`, `charlesvestal/fm1-base`, `zvenson/dinghy` and the
 firmwares built on them.
