@@ -3,8 +3,9 @@
  * No synth, DAW or plugin of the band is documented anywhere (searched), so none is imitated and no gear is named.
  * What is documented for the album, and what each algorithm emulates (Rolling Stone en Espanol, Wikipedia, LA Times):
  *   - "Siento que merezco mas" defined the album's sound; it carries a sample of a Mexico City street organ
- *     (organillo), distorted (Wikipedia; one fan page also says it): MEREZCO, a sampled barrel organ, resampled,
- *     crushed, clipped and slightly time-stretched (grains that repeat and slide).
+ *     (organillo), distorted (Wikipedia; one fan page also says it): MEREZCO, the sound of a sampled barrel organ,
+ *     resampled, crushed, clipped and slightly time-stretched, all synthesized: reed pulses in two grains that repeat
+ *     and slide. No recording is used (none is anywhere in this firmware).
  *   - Mike (Miguel Angel) de la Rosa produced, and bought a steel drum in Los Angeles, heard at the end of "y como te
  *     digo que": COMODIG, a modal steel pan (tuned 1:2:3 modes, inharmonic upper modes, mallet knock; the partial
  *     ratios are general pan acoustics, not album data).
@@ -169,7 +170,7 @@ static void org_render(Voice *v, const Blk *b, f32 *out, int n)
             v->ph[4] = fractf(v->ph[4] + f0 * (2.0f + 3.0f * e));
             break;
         }
-        default: {                               /* the organ sample: two grains that overlap, repeat and slide */
+        default: {                               /* the "organ sample", synthesized: two grains that overlap, repeat and slide */
             f32 ga = tsinp(v->s[11] * 0.5f), wa = ga * ga, gp = v->s[11] + gstep, p0 = v->ph[0] * 2.0f, p1 = v->ph[1] * 2.0f;
             if (p0 >= 1.0f) p0 -= 1.0f;          /* ph is in 0..1 */
             if (p1 >= 1.0f) p1 -= 1.0f;
