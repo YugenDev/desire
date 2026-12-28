@@ -1,48 +1,52 @@
-/* DIABLO: inspired by CA7RIEL & Paco Amoroso, "BAÑO MARÍA" (2024): "digital underground", glitched-out production,
- * screaming synths, crashing industrial beats, trap, reggaeton, electropop and punk energy.
+/* STAGEDIVE: Turnstile, the hardcore punk band from Baltimore (Time & Space, Glow On, Never Enough): riffs that make the
+ * pit move, a groove you can dance to, dreamy synths between the hits, and the crowd on the stage.
+ * (The file and the symbol keep the slot's old name; the table in synth.c points at them.)
  *
- * THE SOUND IS NOT THE ALBUM'S RIG. No synth, DAW or plugin is documented for BAÑO MARÍA (two research passes). What
- * is documented: producers Federico Vindver, Vibarco, Gino Borri and Sir Nolan (Rolling Stone en Español), finished in
- * two weeks in a Miami studio (Diario Correo), and a whispered Auto-Tune on "Sheesh" (Rolling Stone Argentina review).
- * So each algorithm emulates a piece of the rig co-producer Federico Vindver is reported to use IN GENERAL (MusicRadar,
- * Sound On Sound and Reverb, via search summaries, not tied to this album): Moog Grandmother, a reissued Prophet, Make
- * Noise modular, Korg MS-20, Yamaha CS-10, Behringer Neutron, Akai MPC-3000, Eventide H9 Max, Hologram Microcosm.
- * Each is a general-knowledge sketch of that gear's character, not a model of it.
+ * Confidence: V = the band or its engineer said it; S = press, gear write-up or Wikipedia; I = inference or my rebuild.
+ * No source gives a single synth patch or amp setting, so every waveform, filter and number below is I.
  *
- *   K1 CUTOFF the filter's cutoff (and the picture's water: brighter, sparks)
- *   K2 RESO   its resonance (the tiles ring)
- *   K3 DRIVE  the stage's own push: ladder drive, poly-mod, wavefold, MPC saturation, sync sweep (the bubbles rise)
- *   K4 GLITCH Microcosm / H9: pitch leaps, stutter gate and sample-rate / bit crush (the picture tears)
+ *   Glow On: produced by Mike Elizondo, synthesizers and drum programming too (S, Wikipedia); Brady Ebert: "our music
+ *   is very riff driven", they asked him for "punchy" guitars (V, Guitar World); the rhythm guitars blend a Mesa Dual
+ *   Rectifier and a 5150 (S, Guitar World); cowbell and layered handclaps on one track (S). The cover is a pink sky of
+ *   clouds (S, reviews). D standard tuning comes only from tone-guide sites (not used as a setting).
+ *   Time & Space: produced by Will Yip at Studio 4 (S).
+ *   Never Enough: produced by Brendan Yates (voice, synth, keys), additional production by Will Yip (S, Wikipedia);
+ *   opens on wistful synths (S, a review); the cover is a washed-out double rainbow on a blue sky (S, reviews).
+ *   Gear (S, Mixdown "Gear Rundown"): McCrory's Boss CH-1 Super Chorus; Franz Lyons' Precision basses and a Darkglass
+ *   B7K; Daniel Fang's Ludwig kit, 24" kick, LP cowbell and Roland SPD-SX pad; Yates' Fender Rhodes at the Tiny Desk.
+ *   Yates was a drummer (Trapped Under Ice) before he sang (S, Wikipedia).
  *
- *   DUMBAI  Moog Grandmother: two detuned saws, a pulse sub, a 4-pole ladder with a spring "boing"
- *   PIRLO   Prophet ballad pad: three saws with poly-mod (osc B into osc A) and a slow filter opening
- *   SUPERSO Make Noise: complex oscillator (FM sine), wavefolder and a low-pass gate, Microcosm leaps
- *   SHEESH  whispered hard-tuned voice: breath noise and a glottal pulse through stepped vowel formants
- *   GANGSTA MPC-3000: a dropping 808 sub, a short sampled stab, the click and trap-roll stutters
- *   DIOSA   Yamaha CS-10: a simple saw + PWM pulse mono lead with a quick filter pluck (dembow)
- *   PUEDE   Korg MS-20: saw into resonant high-pass then low-pass, clipped hard: the scream
- *   DIABLO  Behringer Neutron: paraphonic two oscillators with hard sync, overdrive, an H9 octave-up shift, clang
- * The ink is red: the angel and devil staging is red and white.
+ *   Sources: guitarworld.com/features/turnstile-glow-on; mixdownmag.com.au/features/gear-rundown-turnstile;
+ *   en.wikipedia.org/wiki/Glow_On, /Never_Enough_(Turnstile_album), /Brendan_Yates, /Time_%26_Space_(Turnstile_album)
+ *   (the last and the reviews of the covers and the synths read as search summaries only).
+ *
+ *   K1 DRIVE  the gain stage (capped by pitch so it does not alias)         the amp stacks throw bigger shock lines
+ *   K2 GLOW   filter opening, ring and shimmer: from the pit to the dream    clouds swell and the double rainbow lights up
+ *   K3 PUNCH  attack: pick, scoop, palm mute, shorter hits                    the crowd jumps higher, the diver flies higher
+ *   K4 CROWD  unison, doubled voices and layers                               more heads and arms in the pit
+ *
+ *   CHUG    D standard spirit: a down-octave power chord, two tracked guitars, palm muted with PUNCH (I)
+ *   GANG    the whole room shouting one word: saws through two moving formants, a scoop up into the note (I)
+ *   HAZE    the dream between the songs: a slow detuned pad with a high shimmer (I)
+ *   SWELL   the organ-like synth that opens Never Enough, drawbars swelling with a slow rotor (S idea, I patch)
+ *   BOUNCE  the groove: a Precision bass into a driven preamp, the low end kept clean under the grit (S gear, I patch)
+ *   STOMP   a hit kit across the keys: C kick, C# and A# cowbell, D snare, D# claps, E F G A toms, F# G# hats,
+ *           B crash (cowbell and claps S, sounds I)
+ *   GLINT   a bright chorused lead, the Super Chorus on a guitar line (S gear, I patch)
+ *   TINE    an electric piano with a barking tine, after the Rhodes at the Tiny Desk (S gear, I patch)
+ * The ink is the pink of that sky. No logo, cover art, likeness or words from any record.
  */
 #include "internal.h"
 #include "dsp.h"
 
 /* ---- sound ------------------------------------------------------------------------------ */
-static const f32 LEVEL[8] = {0.28f, 0.95f, 0.60f, 1.73f, 0.20f, 0.33f, 0.26f, 0.34f};
-static const f32 FEN[8] = {2.0f, 0.0f, 4.0f, 0.0f, 1.5f, 5.0f, 0.5f, 1.5f};      /* filter envelope depth */
-static const f32 FDK[8] = {5.0f, 0.8f, 7.0f, 0.0f, 12.0f, 14.0f, 2.0f, 4.0f};     /* and its decay rate, 1/s */
-static const f32 QS[8] = {1.0f, 0.5f, 0.6f, 1.0f, 0.8f, 1.0f, 1.8f, 1.0f};        /* resonance scale */
-static const f32 GLW[8] = {0.5f, 0.3f, 1.4f, 1.0f, 0.0f, 0.4f, 0.6f, 0.8f};       /* pitch-leap odds */
-static const f32 CRW[8] = {1.0f, 0.6f, 1.0f, 0.8f, 1.0f, 0.8f, 0.6f, 1.2f};       /* crush weight */
-static const f32 STR[8] = {9.0f, 6.0f, 13.0f, 11.0f, 16.0f, 8.0f, 10.0f, 12.0f};  /* stutter rate, 1/s */
-static const f32 LEAP[6] = {0.0f, 12.0f, 7.0f, -12.0f, 5.0f, 19.0f};              /* the leaps, in semitones */
-static const f32 VOW[5][2] = {{730.0f, 1090.0f}, {530.0f, 1840.0f}, {270.0f, 2290.0f}, {570.0f, 840.0f}, {300.0f, 870.0f}};
+static const f32 LEVEL[8] = {0.33f, 0.444f, 0.315f, 0.303f, 0.66f, 0.66f, 0.387f, 0.40f};
 
-static inline uint32_t hsh(uint32_t x)
-{
-    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
-    return x;
-}
+/* which piece of the kit each of the twelve keys is */
+enum { D_KICK, D_BELL, D_SNARE, D_CLAP, D_TOM, D_HAT, D_OPEN, D_CRASH };
+static const uint8_t KIT[12] = {D_KICK, D_BELL, D_SNARE, D_CLAP, D_TOM, D_TOM, D_HAT, D_TOM, D_OPEN, D_TOM, D_BELL, D_CRASH};
+static const f32 TOMHZ[12] = {0, 0, 0, 0, 82.0f, 98.0f, 0, 123.0f, 0, 165.0f, 0, 0};
+static const f32 DRUMLEV[8] = {1.0f, 0.8f, 0.9f, 1.3f, 0.9f, 0.7f, 0.6f, 0.6f};
 
 static void diablo_block(const Blk *b) { (void)b; }
 
@@ -50,292 +54,437 @@ static void diablo_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;
-    if (!v->u[0]) v->u[0] = 0xD1AB10C0u + v->idx * 7919u;
-    v->s[4] = v->s[8] = 0.0f;                    /* crusher: held value and counter */
-    v->s[5] = -1.0f;                             /* glitch slice */
-    v->s[6] = 1.0f;                              /* glitch pitch multiple */
-    v->s[7] = 1.0f;                              /* stutter gate */
+    if (!v->u[0]) v->u[0] = 0x7A57113u + v->idx * 7919u;
     if (v->env < 0.001f) {
         for (i = 0; i < 6; i++) v->ph[i] = 0.0f;
-        for (i = 0; i < 4; i++) v->s[i] = 0.0f;
-        v->ph[1] = v->r1 * 0.3f;
+        for (i = 0; i < 6; i++) v->s[i] = 0.0f;
+        v->ph[1] = v->r1;                        /* the doubled voices do not start together */
+        v->ph[2] = v->r2;
+    }
+}
+
+/* one hit of the kit, n samples; the envelopes are read from the note's age, the decays run linearly across the block */
+static APART void stomp(Voice *v, const Blk *b, f32 *out, int n)
+{
+    f32 dr = b->k[0], gl = b->k[1], pu = b->k[2], cr = b->k[3], age = v->age, isr = b->isr;
+    int key = v->note % 12, kind = KIT[key], i;
+    f32 tune = exp2fx((v->pitch + b->bend - 60.0f - (f32)key) * (1.0f / 48.0f));    /* an octave up: a quarter higher */
+    f32 rate, am, am1, click, f1 = 0.0f, f2 = 0.0f, g = 2.0f + 5.0f * dr * dr, nrm, lev = LEVEL[5] * DRUMLEV[kind];
+    f32 nz_amt = 0.0f, tone_amt = 0.0f, fc = 1000.0f, q = 0.7f, t;
+    Svf sv;
+    nrm = lev / (1.0f + 0.05f * (g - 2.0f));
+    switch (kind) {
+    case D_KICK:  rate = 5.0f + 6.0f * pu;  f1 = (48.0f + 130.0f * exp2fx(-age * (25.0f + 30.0f * pu))) * tune;
+                  tone_amt = 1.4f; nz_amt = 0.6f * pu * exp2fx(-age * 250.0f); fc = 3000.0f + 4000.0f * gl; break;
+    case D_SNARE: rate = 7.0f + 6.0f * pu;  f1 = (185.0f + 60.0f * exp2fx(-age * 60.0f)) * tune; f2 = 330.0f * tune;
+                  tone_amt = 0.6f * exp2fx(-age * 12.0f); nz_amt = 1.2f; fc = 1800.0f + 3200.0f * gl; q = 0.8f; break;
+    case D_TOM:   rate = 4.0f + 4.5f * pu;  f1 = TOMHZ[key] * tune * (1.0f + 0.7f * exp2fx(-age * 25.0f)); f2 = f1 * 1.51f;
+                  tone_amt = 1.2f; nz_amt = 0.35f * exp2fx(-age * 40.0f); fc = 900.0f + 2500.0f * gl; break;
+    case D_HAT:   rate = 32.0f + 30.0f * pu; nz_amt = 1.0f; fc = (6000.0f + 3000.0f * gl) * tune; q = 0.9f; break;
+    case D_OPEN:  rate = 5.0f + 5.0f * pu;   nz_amt = 0.9f; fc = (5500.0f + 3000.0f * gl) * tune; q = 0.9f; break;
+    case D_CRASH: rate = 2.6f - 1.2f * gl;   nz_amt = 0.9f; fc = (3500.0f + 3000.0f * gl) * tune; q = 0.6f; break;
+    case D_BELL:  rate = 9.0f + 6.0f * pu - 4.0f * gl; f1 = 560.0f * tune * (key == 10 ? 1.26f : 1.0f); f2 = f1 * 1.508f;
+                  tone_amt = 0.8f; fc = f1 * 1.6f; q = 2.0f + 2.0f * gl; break;
+    default:      rate = 14.0f - 7.0f * gl;  nz_amt = 1.6f; fc = 1250.0f * tune; q = 1.6f; break;    /* claps */
+    }
+    f1 = minf(f1 * isr, 0.25f);
+    f2 = minf(f2 * isr, 0.25f);
+    am = exp2fx(-age * rate);
+    am1 = exp2fx(-(age + (f32)n * isr) * rate);
+    am1 = (am1 - am) / (f32)n;
+    click = kind == D_CLAP ? 0.0f : exp2fx(-age * 300.0f) * pu * 0.6f;
+    if (kind == D_CLAP && age < 0.012f * (1.0f + 2.0f * cr) && fractf(age * 85.0f) > 0.45f)
+        nz_amt = 0.15f;                          /* the hands of a crowd do not land together */
+    svf_set(&sv, fc, q, isr);
+    for (i = 0; i < n; i++) {
+        f32 nz = noise_s(&v->u[0]), lp, bp, x;
+        SVF_TICK(sv, v->s, nz + 1e-18f, lp, bp);
+        t = nz - sv.k * bp - lp;                 /* high pass */
+        switch (kind) {
+        case D_KICK:
+            x = tone_amt * tsin(v->ph[0]) + nz_amt * lp + click * nz;
+            break;
+        case D_SNARE:
+            x = tone_amt * (tsin(v->ph[0]) + 0.5f * tsin(v->ph[1])) + nz_amt * bp * sv.k + click * nz;
+            break;
+        case D_TOM:
+            x = tone_amt * (tsin(v->ph[0]) + 0.25f * (1.0f + cr) * tsin(v->ph[1])) + nz_amt * lp + click * nz;
+            break;
+        case D_BELL: {
+            f32 p = pulse_bl(v->ph[0], f1, 0.5f) + pulse_bl(v->ph[1], f2, 0.5f);
+            SVF_TICK(sv, v->s + 2, p, lp, bp);
+            x = tone_amt * bp * sv.k + click * nz;
+            break;
+        }
+        case D_CLAP:
+            x = nz_amt * bp * sv.k;
+            break;
+        default:
+            x = nz_amt * t + click * nz;
+            break;
+        }
+        x = softclip(x * g);
+        out[i] = x * am * nrm;
+        am += am1;
+        v->ph[0] += f1; if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
+        v->ph[1] += f2; if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
     }
 }
 
 static void diablo_render(Voice *v, const Blk *b, f32 *out, int n)
 {
-    int algo = b->algo, i;
-    f32 cut = b->k[0], rs = b->k[1], dr = b->k[2], gl = b->k[3], age = v->age, vl = (f32)v->vel * (1.0f / 127.0f);
-    f32 pitch = v->pitch + b->bend, d, fc, q, ae = exp2fx(-age * 5.0f), nrm = LEVEL[algo], x, y, z, drv = 1.0f + 5.0f * dr;
-    f32 pa = v->ph[0], pb = v->ph[1], pc = v->ph[2], pd = v->ph[3], pe = v->ph[4], aux = 0.0f, aux2, gt, hp, qn, iq;
-    f32 dsub, ratio = 1.5f + 2.5f * dr, flo, fmi, fold;
-    Svf f1, f2;
-    int crush = gl > 0.02f, sl = (int)(age * 13.0f);
+    int al = b->algo, i;
+    f32 dr = b->k[0], gl = b->k[1], pu = b->k[2], cr = b->k[3], age = v->age, isr = b->isr;
+    f32 vl = (f32)v->vel * (1.0f / 127.0f);
+    f32 pitch = v->pitch + b->bend, f, f1, f2, f3, f4 = 0.0f, det, am, am1, g, nrm, cap, fc = 3000.0f, q = 0.7f;
+    f32 a1 = 0.0f, a2 = 0.0f, a3 = 0.0f, idx = 0.0f, next;
+    Svf s1, s2;
 
-    if (sl != (int)v->s[5]) {                    /* Microcosm: a new slice every 1/13 s, maybe a new leap */
-        uint32_t h = hsh((uint32_t)sl * 7u + v->u[0]);
-        v->s[5] = (f32)sl;
-        v->s[6] = (f32)((h >> 8) & 255u) < gl * GLW[algo] * 200.0f ? exp2fx(LEAP[h % 6u] * (1.0f / 12.0f)) : 1.0f;
+    if (al == 5) {
+        stomp(v, b, out, n);
+        return;
     }
-    d = minf(mtof(pitch) * b->isr * v->s[6], 0.3f);
-    dsub = d * 0.5f * (1.0f + 2.5f * exp2fx(-age * 28.0f));
-    aux2 = 0.045f + 0.015f * tsin(age * 7.0f);
-    fc = 90.0f * exp2fx(7.4f * cut) * (0.35f + 0.65f * mtof(pitch) * (1.0f / 261.6f)) * (0.6f + 0.7f * vl);
-    fc *= 1.0f + FEN[algo] * exp2fx(-age * FDK[algo]);
-    {                                            /* with CUTOFF at the bottom the filter closed under the note and the sound went: it now */
-        f32 ic = 1.0f - cut;                     /* stays a little over the note (a whisker at the middle of the knob) */
-        flo = 0.6f * mtof(pitch) * ic * ic * ic;
-    }
-    if (algo != 1) fc += flo;
-    fmi = 0.3f + 1.5f * ae;                      /* SUPERSO's FM index in turns: its sidebands must stay under Nyquist, or they fold back off the notes */
-    fmi = minf(fmi, 1.25f * maxf(0.05f, ((0.5f / d - 1.0f) * 0.5f - 1.0f) * (1.0f / 6.2832f)));
-    fold = minf(1.0f, 0.03f / d);                /* and so does the fold's, up high */
-    fold *= fold * (0.15f + 1.1f * dr);
-    q = (0.6f + 12.0f * rs * rs) * QS[algo];
-    gt = fractf(age * STR[algo]) < 1.0f - 0.8f * gl ? 1.0f : 0.0f;
-    hp = 1.0f + 14.0f * gl * gl * CRW[algo];
-    qn = exp2fx(14.0f - 8.0f * gl * CRW[algo]);
-    iq = 1.0f / qn;
+    if (al == 1)
+        pitch -= (0.5f + 3.5f * pu) * exp2fx(-age * 22.0f);                        /* the shout scoops up into its note */
+    else if (al == 4)
+        pitch += 5.0f * pu * exp2fx(-age * 45.0f);                                 /* the string slapped sharp */
+    if (al == 0 || al == 4)
+        pitch -= 12.0f;
+    f = minf(mtof(pitch) * isr, 0.22f);
+    det = 0.002f + 0.012f * cr;
+    cap = minf(1.0f, 0.012f / f);                                                  /* less gain up high */
+    g = 1.0f + 14.0f * dr * dr * cap * (0.5f + 0.5f * vl);
+    am = 1.0f;
+    am1 = 1.0f;
+    next = age + (f32)n * isr;
 
-    switch (algo) {
-    case 0: svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr); aux = 0.1f * ae; break;
-    case 1:
-        fc = fc * (0.25f + 0.75f * (1.0f - exp2fx(-age * 1.6f))) + flo;
-        svf_set(&f1, fc, 0.7f, b->isr); svf_set(&f2, fc, q, b->isr);
+    switch (al) {
+    case 0:                                      /* CHUG: root, fifth, octave, and the second guitar */
+        f1 = f; f2 = f * 1.4983f * (1.0f + det * 0.3f); f3 = minf(f * 2.0f * (1.0f - det * 0.3f), 0.45f);
+        f4 = f * (1.0f + det);
+        g = 2.0f + 22.0f * dr * cap;
+        fc = (1500.0f + 2600.0f * gl) * (0.6f + 0.4f * vl) * exp2fx(2.0f * pu * exp2fx(-age * 30.0f) - 1.2f * pu * sat(age * 7.0f));
+        q = 0.9f + 1.2f * gl;
+        a1 = 0.35f * cr;
+        am = (0.75f + 0.55f * pu) * (1.0f - 0.7f * pu * (1.0f - exp2fx(-age * (4.0f + 10.0f * pu))));
+        am1 = (0.75f + 0.55f * pu) * (1.0f - 0.7f * pu * (1.0f - exp2fx(-next * (4.0f + 10.0f * pu))));
+        a2 = (0.1f + 0.9f * pu) * exp2fx(-age * 120.0f);                           /* the pick */
         break;
-    case 3: {
-        int vi = (int)(age * 7.0f) + (int)(v->u[0] & 3u);
-        f32 sc = 0.5f + 1.5f * cut;
-        svf_set(&f1, VOW[vi % 5][0] * sc, 4.0f + 30.0f * rs, b->isr);
-        svf_set(&f2, VOW[(vi + 2) % 5][1] * sc, 4.0f + 30.0f * rs, b->isr);
+    case 1: {                                    /* GANG */
+        f32 w = smooth01(age * (3.0f + 6.0f * pu));
+        f1 = f; f2 = f * (1.0f + det * 2.0f); f3 = f * 0.5f * (1.0f - det);
+        a1 = 0.15f + 0.75f * cr;                 /* the low voices joining in */
+        a2 = 0.05f + 0.15f * pu * exp2fx(-age * 14.0f);                            /* breath */
+        a3 = gl;
+        fc = lerpf(800.0f, 520.0f, w) * (1.0f + 0.25f * gl);
+        q = 4.0f + 3.0f * gl;
+        g = 1.0f + 6.0f * dr * cap;
+        am = 0.82f + 0.18f * exp2fx(-age * 6.0f) + 0.4f * pu * exp2fx(-age * 18.0f);
+        am1 = 0.82f + 0.18f * exp2fx(-next * 6.0f) + 0.4f * pu * exp2fx(-next * 18.0f);
         break;
     }
-    case 6: svf_set(&f1, maxf(60.0f, fc * 0.35f), q, b->isr); svf_set(&f2, fc, q, b->isr); break;
-    default: svf_set(&f1, fc, q, b->isr); svf_set(&f2, fc, q, b->isr); break;
+    case 2: {                                    /* HAZE */
+        f32 m = tsin(age * 0.6f + v->r1), m2 = tsin(age * 0.43f + v->r2), at = 5.0f + 30.0f * pu * pu;
+        f1 = f * (1.0f + det * (0.6f + 0.4f * m)); f2 = f * (1.0f - det * (0.6f + 0.4f * m2)); f3 = f * 0.5f;
+        f4 = minf(f * 2.0f * (1.0f + 0.003f * m), 0.45f);
+        a1 = gl * 0.5f;                          /* shimmer */
+        a2 = 0.25f + 0.4f * cr;
+        fc = (500.0f + 3800.0f * gl) * exp2fx(0.6f * m + 2.0f * pu * exp2fx(-age * 7.0f));
+        q = 0.8f + gl;
+        g = 1.0f + 4.0f * dr * cap;
+        am = 1.0f - exp2fx(-(age + 0.01f) * at);
+        am1 = 1.0f - exp2fx(-(next + 0.01f) * at);
+        break;
     }
+    case 3: {                                    /* SWELL */
+        f32 rot = tsin(age * (0.8f + 4.5f * cr) + v->r1), at = 3.0f + 40.0f * pu;
+        f1 = f * (1.0f + 0.0035f * rot * (0.3f + cr)); f2 = minf(f * 2.0f, 0.45f); f3 = minf(f * 2.9966f, 0.45f);
+        f4 = f * (1.0f - det);
+        a1 = f < 0.11f ? 0.15f + 0.5f * gl : 0.0f;                                 /* the upper drawbars, not past Nyquist */
+        a2 = 0.08f + 0.35f * gl;
+        a3 = 0.6f * pu * exp2fx(-age * 25.0f);                                     /* key percussion */
+        fc = 1400.0f + 6000.0f * gl;
+        g = 1.0f + 5.0f * dr * cap;
+        am = (1.0f - 0.8f * exp2fx(-age * at)) * (1.0f + 0.12f * cr * rot);
+        am1 = (1.0f - 0.8f * exp2fx(-next * at)) * (1.0f + 0.12f * cr * rot);
+        break;
+    }
+    case 4:                                      /* BOUNCE */
+        f1 = f; f2 = f; f3 = minf(f * 2.0f * (1.0f + det), 0.45f);
+        a1 = 0.4f * cr;
+        fc = (220.0f + 700.0f * gl + mtof(pitch)) * exp2fx((1.0f + 3.0f * pu) * exp2fx(-age * 11.0f));
+        q = 0.9f + 2.5f * gl;
+        g = 1.0f + 10.0f * dr * cap;
+        am = 0.55f + 0.45f * exp2fx(-age * (3.0f + 6.0f * pu)) + 0.5f * pu * exp2fx(-age * 30.0f);
+        am1 = 0.55f + 0.45f * exp2fx(-next * (3.0f + 6.0f * pu)) + 0.5f * pu * exp2fx(-next * 30.0f);
+        break;
+    case 6: {                                    /* GLINT */
+        f32 m = tsin(age * 0.9f + v->r1), m2 = tsin(age * 1.37f + v->r2), d = 0.003f + 0.009f * cr;
+        f1 = f; f2 = minf(f * (1.0f + d * (1.0f + 0.7f * m)), 0.45f); f3 = f * (1.0f - d * (1.0f + 0.7f * m2));
+        f4 = minf(f * 2.0f, 0.45f);
+        a1 = 0.35f * cr * sat((0.12f - f) * 20.0f);
+        fc = (1300.0f + 6500.0f * gl) * exp2fx(1.8f * pu * exp2fx(-age * 12.0f)) * (0.7f + 0.3f * vl);
+        q = 0.9f + 1.4f * gl;
+        g = 1.0f + 8.0f * dr * cap;
+        am = 0.75f + 0.25f * exp2fx(-age * 8.0f) + 0.35f * pu * exp2fx(-age * 20.0f);
+        am1 = 0.75f + 0.25f * exp2fx(-next * 8.0f) + 0.35f * pu * exp2fx(-next * 20.0f);
+        break;
+    }
+    default:                                     /* TINE */
+        f1 = f; f2 = f; f3 = minf(f * 7.0f, 0.45f); f4 = f * (1.0f + 0.3f * det);
+        /* the bark's index, held where its sidebands stay under Nyquist */
+        idx = (0.08f + 0.22f * dr + 0.15f * pu * exp2fx(-age * 14.0f)) * (0.4f + 0.6f * vl) * (0.45f + 0.55f * exp2fx(-age * 3.0f));
+        idx *= minf(1.0f, 0.025f / f);
+        a1 = f * 7.0f < 0.4f ? (0.08f + 0.3f * pu) * exp2fx(-age * 18.0f) : 0.0f;   /* the tine's ping */
+        a2 = 0.5f * cr;
+        a3 = 0.25f * cr * tsin(age * 4.5f + v->r1);                                /* the suitcase's tremolo */
+        fc = 1800.0f + 6500.0f * gl;
+        g = 1.0f + 3.0f * dr * cap;
+        am = exp2fx(-age * (1.6f - 1.3f * gl)) * (1.0f + a3);
+        am1 = exp2fx(-next * (1.6f - 1.3f * gl)) * (1.0f + a3);
+        break;
+    }
+    am1 = (am1 - am) / (f32)n;
+    nrm = LEVEL[al] / (1.0f + 0.12f * (g - 1.0f));
+    if (al == 0)
+        nrm = LEVEL[0] / (1.0f + 0.012f * (g - 2.0f));
+    else if (al == 4)
+        nrm = LEVEL[4] / (1.0f + 0.04f * (g - 1.0f));                              /* the clean low end stays */
+    svf_set(&s1, fc, q, isr);
+    if (al == 0)
+        svf_set(&s2, 180.0f + 1.2f * mtof(pitch), 0.7f, isr);
+    else if (al == 1) {
+        f32 w = smooth01(age * (3.0f + 6.0f * pu));
+        svf_set(&s2, lerpf(1150.0f, 2100.0f, w) * (1.0f + 0.3f * gl), q, isr);
+    } else
+        s2 = s1;
 
     for (i = 0; i < n; i++) {
-        f32 nz = noise_s(&v->u[0]), l1, b1, l2, b2;
-        switch (algo) {
-        case 0:                                  /* Grandmother: saws into the drive, a 4-pole ladder, a spring boing */
-            x = (saw_bl(pa, d) + saw_bl(pb, d * 1.006f)) * 0.4f + pulse_bl(pc, d * 0.5f, 0.5f) * 0.25f + aux * tsin(pe);
-            x = softclip(x * drv);
-            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
-            x = l2;
+        f32 x, y, lp, bp, l2, b2;
+        switch (al) {
+        case 0:
+            x = 0.45f * saw_bl(v->ph[0], f1) + 0.35f * saw_bl(v->ph[1], f2) + 0.2f * saw_bl(v->ph[2], f3)
+                + a1 * saw_bl(v->ph[3], f4);
+            x = softclip(x * g + a2 * noise_s(&v->u[0]));
+            SVF_TICK(s1, v->s, x, lp, bp);       /* the cabinet */
+            SVF_TICK(s2, v->s + 2, lp, l2, b2);
+            y = lp - 0.55f * l2;                 /* and its low end thinned a little */
             break;
-        case 1:                                  /* Prophet: osc B into osc A's pitch, slow filter, warm saturation */
-            x = (saw_bl(pa, d * (1.0f + (0.01f + 0.08f * dr) * (2.0f * pb - 1.0f))) * 0.4f
-                 + saw_bl(pb, d * (1.0f + 0.002f + 0.01f * dr)) * 0.35f + saw_bl(pc, d * (1.0f - 0.002f - 0.01f * dr)) * 0.35f);
-            x = softclip(x * (1.0f + 1.5f * dr));
-            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
-            x = l2;
+        case 1:
+            x = 0.5f * (saw_bl(v->ph[0], f1) + saw_bl(v->ph[1], f2)) + a1 * saw_bl(v->ph[2], f3) + a2 * noise_s(&v->u[0]);
+            x = softclip(x * g);
+            SVF_TICK(s1, v->s, x, lp, bp);
+            SVF_TICK(s2, v->s + 2, x, l2, b2);
+            y = 2.2f * bp * s1.k + (1.4f + 0.8f * a3) * b2 * s2.k + 0.18f * x;
             break;
-        case 2:                                  /* Make Noise: sine FM, a wavefolder, then the low-pass gate */
-            x = tsin(pa + fmi * tsin(pb));
-            x = tsin(x * fold) * (0.3f + 0.7f * ae);
-            SVF_TICK(f1, v->s, x, l1, b1);
-            x = l1;
+        case 2:
+            x = 0.34f * (saw_bl(v->ph[0], f1) + saw_bl(v->ph[1], f2)) + a2 * (pulse_bl(v->ph[2], f3, 0.5f));
+            x = softclip(x * g);
+            SVF_TICK(s1, v->s, x, lp, bp);
+            y = lp + a1 * tsin(v->ph[3]);
             break;
-        case 3:                                  /* whisper: breath and a glottal pulse through stepped vowels */
-            y = nz * (1.0f - 0.5f * dr) + pulse_bl(pa, d, 0.15f) * (0.15f + 1.2f * dr);
-            SVF_TICK(f1, v->s, y, l1, b1); SVF_TICK(f2, v->s + 2, y, l2, b2);
-            x = (b1 * f1.k + 0.6f * b2 * f2.k) * 1.6f;
+        case 3:
+            x = 0.55f * tsin(v->ph[0]) + 0.3f * tsin(v->ph[1]) + a1 * 0.5f * tsin(v->ph[2])
+                + a2 * tsin(v->ph[0] * 4.0f) * (f < 0.1f ? 1.0f : 0.0f) + 0.3f * tsin(v->ph[3]) + a3 * tsin(v->ph[1]);
+            x = softclip(x * g);
+            SVF_TICK(s1, v->s, x, lp, bp);
+            y = lp;
             break;
-        case 4:                                  /* MPC-3000: 808 sub, a short stab, the click */
-            x = tsin(pa) * 0.9f + 0.4f * nz * exp2fx(-age * 200.0f);
-            x += (pulse_bl(pb, d, 0.3f) + pulse_bl(pc, d * 1.1892f, 0.3f) + saw_bl(pd, d * 1.4983f)) * 0.2f * exp2fx(-age * 10.0f);
-            x = softclip(x * drv);
-            SVF_TICK(f1, v->s, x, l1, b1);
-            x = l1;
-            break;
-        case 5:                                  /* CS-10: saw + pulse with PWM, a plucked low-pass */
-            z = 0.5f - 0.35f * dr * (0.5f + 0.5f * tsin(age * 3.0f));
-            x = saw_bl(pa, d) * 0.5f + pulse_bl(pb, d, z) * 0.5f;
-            x = softclip(x * (1.0f + 3.0f * dr));
-            SVF_TICK(f1, v->s, x, l1, b1); SVF_TICK(f2, v->s + 2, l1, l2, b2);
-            x = l2;
-            break;
-        case 6:                                  /* MS-20: high-pass then low-pass, both resonant, then hard clipping */
-            x = softclip((saw_bl(pa, d) * 0.5f + pulse_bl(pb, d * 0.5f, 0.35f) * 0.4f) * drv);
-            SVF_TICK(f1, v->s, x, l1, b1);
-            y = x - f1.k * b1 - l1;
-            SVF_TICK(f2, v->s + 2, y, l2, b2);
-            x = softclip(l2 * 2.0f);
-            break;
-        default:                                 /* Neutron: two oscillators, hard sync, overdrive, an octave-up shift */
-            x = saw_bl(pa, d) * 0.5f + pulse_bl(pb, d, 0.5f) * 0.4f + saw_bl(pc, d * 2.0286f) * 0.25f + 0.25f * nz * exp2fx(-age * 9.0f);
-            x = softclip(x * drv);
-            SVF_TICK(f1, v->s, x, l1, b1);
-            x = l1;
+        case 4: {
+            f32 top = softclip((saw_bl(v->ph[0], f1) + a1 * saw_bl(v->ph[2], f3)) * g);
+            SVF_TICK(s1, v->s, top, lp, bp);
+            y = 0.55f * lp + 0.7f * tsin(v->ph[1]);                                /* the clean low end */
             break;
         }
-        v->s[7] += (gt - v->s[7]) * 0.01f;       /* the stutter gate, eased */
-        x *= v->s[7];
-        if (crush) {
-            v->s[8] += 1.0f;
-            if (v->s[8] >= hp) { v->s[8] -= hp; v->s[4] = (f32)ifloor(x * qn + 0.5f) * iq; }
-            x = v->s[4];
-        }
-        out[i] = x * nrm;
-        switch (algo) {
-        case 0: pa += d; pb += d * 1.006f; pc += d * 0.5f; pe += aux2; break;
-        case 1: pa += d; pb += d * (1.002f + 0.01f * dr); pc += d * (0.998f - 0.01f * dr); break;
-        case 2: pa += d; pb += d * 2.0f; break;
-        case 4: pa += dsub; pb += d; pc += d * 1.1892f; pd += d * 1.4983f; break;
-        case 5: pa += d; pb += d; break;
-        case 6: pa += d; pb += d * 0.5f; break;
-        case 7:
-            pa += d; pb += d * ratio; pc += d * 2.0286f;
-            if (pa >= 1.0f) pb = 0.0f;           /* hard sync */
+        case 6:
+            x = 0.3f * (saw_bl(v->ph[0], f1) + pulse_bl(v->ph[1], f2, 0.35f) + saw_bl(v->ph[2], f3))
+                + a1 * pulse_bl(v->ph[3], f4, 0.5f);
+            x = softclip(x * g);
+            SVF_TICK(s1, v->s, x, lp, bp);
+            y = lp;
             break;
-        default: pa += d; break;
+        default:
+            x = tsin(v->ph[0] + idx * tsin(v->ph[1])) + a2 * tsin(v->ph[3]) + a1 * tsin(v->ph[2]);
+            x = softclip(x * 0.7f * g);
+            SVF_TICK(s1, v->s, x, lp, bp);
+            y = lp;
+            break;
         }
-        if (pa >= 1.0f) pa -= 1.0f;
-        if (pb >= 1.0f) pb -= 1.0f;
-        if (pc >= 1.0f) pc -= 1.0f;
-        if (pd >= 1.0f) pd -= 1.0f;
-        if (pe >= 1.0f) pe -= 1.0f;
+        (void)bp;
+        out[i] = y * am * nrm;
+        am += am1;
+        v->ph[0] += f1; if (v->ph[0] >= 1.0f) v->ph[0] -= 1.0f;
+        v->ph[1] += f2; if (v->ph[1] >= 1.0f) v->ph[1] -= 1.0f;
+        v->ph[2] += f3; if (v->ph[2] >= 1.0f) v->ph[2] -= 1.0f;
+        v->ph[3] += f4; if (v->ph[3] >= 1.0f) v->ph[3] -= 1.0f;
     }
-    v->ph[0] = pa; v->ph[1] = pb; v->ph[2] = pc; v->ph[3] = pd; v->ph[4] = pe;
 }
 
 /* ---- picture ---------------------------------------------------------------------------- */
-static f32 lev_s, ripple, spark;
+static f32 jump, jv, dive, lev_s, hit;
+static int dive_dir;
 static uint32_t seen_n;
 
-/* a figure's head and shoulders; the tub's front is painted over their lower part */
-static APART void figure(f32 x, f32 y, f32 a)
+/* a soft cloud: a flat bank of puffs */
+static APART void cloud(f32 x, f32 y, f32 r, f32 a)
 {
-    g_ellipse(x, y + 22.0f, 24.0f, 13.0f, 0.0f, a * 0.8f);
-    g_disc(x, y, 14.0f, a);
+    g_disc(x, y - r * 0.35f, r, a);
+    g_disc(x - r * 1.1f, y + r * 0.1f, r * 0.7f, a);
+    g_disc(x + r * 1.1f, y, r * 0.75f, a);
+    g_rect(x - r * 1.7f, y + r * 0.15f, r * 3.45f, r * 0.55f, a);
 }
 
-static APART void horn(f32 x, f32 y, f32 s, f32 a)
+/* one of the pit: head, shoulders, two arms up */
+static APART void punk(f32 x, f32 y, f32 up, f32 a)
 {
-    f32 p[6];
-    p[0] = x - 4.0f; p[1] = y; p[2] = x + 4.0f; p[3] = y; p[4] = x + 5.0f * s; p[5] = y - 15.0f;
-    g_fill(p, 3, a);
+    g_disc(x, y, 6.0f, a);
+    g_ellipse(x, y + 14.0f, 9.0f, 8.0f, 0.0f, a);
+    g_line(x - 7.0f, y + 10.0f, x - 11.0f, y - up, 2.5f, a);
+    g_line(x + 7.0f, y + 10.0f, x + 10.0f, y - 8.0f + 0.5f * up, 2.5f, a);
 }
 
-static APART void accent(int algo, f32 t, f32 lev, f32 cr, f32 mt, f32 beat, uint32_t seed)
+/* the diver: flat out, arms forward, turned a little as it goes */
+static APART void diver(f32 x, f32 y, f32 dir, f32 tilt)
 {
-    f32 p[12];
+    f32 cx = 15.0f * dir, cy = 15.0f * tilt * dir;
+    g_line(x - cx, y - cy, x + cx * 0.4f, y + cy * 0.4f, 8.0f, 1.0f);              /* body */
+    g_disc(x + cx, y + cy - 2.0f, 6.0f, 1.0f);
+    g_line(x + cx * 0.5f, y + cy * 0.5f, x + cx * 2.0f, y + cy - 10.0f, 2.5f, 1.0f);
+    g_line(x + cx * 0.4f, y + cy * 0.4f, x + cx * 1.7f, y + cy + 8.0f, 2.5f, 1.0f);
+    g_line(x - cx, y - cy, x - cx * 2.1f, y - cy - 8.0f, 3.0f, 1.0f);
+    g_line(x - cx, y - cy, x - cx * 2.0f, y - cy + 7.0f, 3.0f, 1.0f);
+}
+
+/* what each algorithm hangs in the sky, at the top left */
+static APART void sign(int al, f32 tq, f32 lev)
+{
+    f32 p[14];
     int i;
-    switch (algo) {
-    case 0:                                      /* pirate pennants on a mast */
-        g_line(24.0f, 110.0f, 24.0f, 30.0f, 1.5f, 0.8f);
-        for (i = 0; i < 2; i++) {
-            f32 y = 34.0f + 20.0f * (f32)i, w = 6.0f * sin_turns(t * 0.7f + (f32)i * 0.3f);
-            p[0] = 25.0f; p[1] = y; p[2] = 50.0f + w; p[3] = y + 5.0f; p[4] = 25.0f; p[5] = y + 12.0f;
-            g_fill(p, 3, 0.85f - 0.1f * (f32)i);
+    switch (al) {
+    case 0:                                      /* CHUG: a bolt */
+        p[0] = 40.0f; p[1] = 14.0f; p[2] = 24.0f; p[3] = 38.0f; p[4] = 36.0f; p[5] = 38.0f; p[6] = 26.0f; p[7] = 60.0f;
+        g_poly(p, 4, 0, 4.0f, 0.95f);
+        break;
+    case 1:                                      /* GANG: shout lines */
+        for (i = 0; i < 5; i++) {
+            f32 a = -0.22f + 0.11f * (f32)i, r = 30.0f + 8.0f * lev;
+            g_line(22.0f + 12.0f * cos_turns(a), 40.0f + 12.0f * sin_turns(a), 22.0f + r * cos_turns(a), 40.0f + r * sin_turns(a), 3.0f, 0.95f);
         }
         break;
-    case 1:                                      /* phone flashlights from the crowd */
+    case 2:                                      /* HAZE: a ringed moon */
+        g_ring(34.0f, 36.0f, 17.0f, 1.5f, 0.6f);
+        g_disc(34.0f, 36.0f, 10.0f, 0.9f);
+        break;
+    case 3:                                      /* SWELL: pipes */
+        for (i = 0; i < 5; i++)
+            g_rect(18.0f + 9.0f * (f32)i, 58.0f - 14.0f - 7.0f * (f32)(i < 3 ? i : 4 - i), 6.0f, 14.0f + 7.0f * (f32)(i < 3 ? i : 4 - i), 0.9f);
+        break;
+    case 4:                                      /* BOUNCE: a ball and its hops */
+        for (i = 0; i < 3; i++)
+            g_arc(22.0f + 16.0f * (f32)i, 50.0f - 4.0f * (f32)i, 8.0f, 0.5f, 1.0f, 1.5f, 0.7f);
+        g_disc(62.0f, 34.0f - 8.0f * lev, 6.0f, 0.95f);
+        break;
+    case 5:                                      /* STOMP: a kick drum and a stick */
+        g_ring(34.0f, 42.0f, 18.0f, 3.0f, 0.95f);
+        g_disc(34.0f, 42.0f, 4.0f + 6.0f * lev, 0.8f);
+        g_line(46.0f, 16.0f, 62.0f, 34.0f, 3.0f, 0.9f);
+        break;
+    case 6:                                      /* GLINT: sparks */
         for (i = 0; i < 3; i++) {
-            f32 x = 30.0f + 90.0f * (f32)i;
-            g_beam(x, 238.0f, x + 24.0f * sin_turns(t * 0.08f + (f32)i * 0.33f), 150.0f, 2.0f, 16.0f, 0.8f, 0.0f, 1.0f);
-            g_disc(x, 236.0f, 3.0f, 0.9f);
+            f32 x = 22.0f + 18.0f * (f32)i, y = 26.0f + 20.0f * (f32)(i & 1), r = 5.0f + 4.0f * absf(sin_turns(tq * 0.3f + 0.3f * (f32)i));
+            g_line(x - r, y, x + r, y, 1.5f, 0.95f);
+            g_line(x, y - r, x, y + r, 1.5f, 0.95f);
         }
         break;
-    case 2:                                      /* a screaming bolt */
-        for (i = 0; i < 6; i++) {
-            p[i * 2] = 150.0f + (f32)i * 15.0f;
-            p[i * 2 + 1] = 22.0f + (f32)(hsh(seed + (uint32_t)i) % 24u);
-        }
-        g_poly(p, 6, 0, 2.0f + 2.0f * lev, 0.85f);
-        break;
-    case 3:                                      /* torn bars */
-        for (i = 0; i < 3 + (int)(cr * 5.0f); i++) {
-            uint32_t h = hsh(seed * 7u + (uint32_t)i);
-            g_rect((f32)(h % 160u), 30.0f + (f32)((h >> 8) % 90u), 30.0f + (f32)((h >> 16) % 50u), 4.0f, 0.8f);
-        }
-        break;
-    case 4:                                      /* hi-hat ticks */
-        for (i = 0; i < 8; i++) {
-            f32 on = (int)(beat * 8.0f) == i ? 1.0f : 0.6f;
-            g_disc(40.0f + (f32)i * 22.0f, 24.0f, 2.0f + 2.0f * on, 0.6f + 0.4f * on);
-        }
-        break;
-    case 5: {                                    /* the dembow: boom-ka, boom-ka-ka */
-        static const uint8_t H[8] = {3, 1, 1, 3, 1, 1, 3, 1};
-        for (i = 0; i < 8; i++) {
-            f32 h = (f32)H[i] * (i == (int)(beat * 8.0f) ? 8.0f : 5.0f);
-            g_rect(40.0f + (f32)i * 22.0f, 40.0f - h, 8.0f, h, 0.8f);
-        }
+    default:                                     /* TINE: a tuning fork */
+        g_line(26.0f, 14.0f, 26.0f, 42.0f, 3.0f, 0.95f);
+        g_line(40.0f, 14.0f, 40.0f, 42.0f, 3.0f, 0.95f);
+        g_arc(33.0f, 42.0f, 7.0f, 0.0f, 0.5f, 3.0f, 0.95f);
+        g_line(33.0f, 49.0f, 33.0f, 64.0f, 3.0f, 0.95f);
         break;
     }
-    case 6:                                      /* studs on the rim */
-        for (i = 0; i < 9; i++) {
-            f32 x = 62.0f + (f32)i * 14.5f;
-            p[0] = x - 4.0f; p[1] = 124.0f; p[2] = x + 4.0f; p[3] = 124.0f; p[4] = x; p[5] = 112.0f - 6.0f * lev;
-            g_fill(p, 3, 0.9f);
-        }
-        break;
-    default:                                     /* cracks that spread */
-        for (i = 0; i < 4; i++) {
-            f32 a = 0.55f + 0.1f * (f32)i + (f32)(hsh(seed / 6u + (uint32_t)i) % 8u) * 0.004f;
-            g_line(195.0f, 60.0f, 195.0f + 45.0f * cos_turns(a), 60.0f + 45.0f * sin_turns(a), 1.4f, 0.8f);
-        }
-        break;
-    }
-    if (mt > 0.05f)                              /* the tiles ring */
-        g_ring(120.0f, 126.0f, 70.0f + 12.0f * sin_turns(t * 1.5f), 1.2f, 0.8f * mt);
 }
 
 static SMALL void diablo_draw(const Vis *vis)
 {
-    int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nbub;
-    f32 t = vis->t, dt = vis->dt, scr = vis->k[0], mt = vis->k[1], dv = vis->k[2], cr = vis->k[3], lev, bob, rise, p[8];
-    uint32_t seed = (uint32_t)(t * (algo == 3 ? 8.0f : 12.0f));
+    int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, heads;
+    f32 dt = vis->dt, t = vis->t, dr = vis->k[0], gl = vis->k[1], pu = vis->k[2], cr = vis->k[3], tq, up, drift, lit, lev;
 
-    lev_s += (vis->level - lev_s) * minf(1.0f, dt * 8.0f);
-    lev = sat(lev_s * 2.0f);
-    if (vis->fresh) { ripple = 1.0f; spark = 0.0f; seen_n = vis->notes; }
-    if (vis->notes != seen_n) { seen_n = vis->notes; ripple = 0.0f; spark = minf(1.0f, spark + 0.3f + 0.5f * scr); }
-    ripple = minf(1.2f, ripple + dt * 0.9f);
-    spark = maxf(0.0f, spark - dt * 1.2f);
-    bob = (f32)ifloor(3.0f * sin_turns(t * 0.12f) + 0.5f);
-    rise = 0.05f + 0.1f * dv;
+    lev_s += (vis->level - lev_s) * minf(1.0f, dt * 10.0f);
+    if (lev_s < 0.002f) lev_s = 0.0f;
+    lev = sat(lev_s * 2.5f);
+    if (vis->fresh) { seen_n = vis->notes; jump = jv = 0.0f; dive = 0.0f; hit = 0.0f; dive_dir = 1; }
+    if (vis->notes != seen_n) {
+        seen_n = vis->notes;
+        jv = 45.0f + 80.0f * pu;
+        hit = 1.0f;
+        if (dive <= 0.0f) {                      /* the last one has landed: another goes */
+            dive = 1.0f;
+            dive_dir = dive_dir > 0 ? -1 : 1;
+        }
+    }
+    if (jump > 0.0f || jv > 0.0f) {
+        jv -= 480.0f * dt;
+        jump += jv * dt;
+        if (jump <= 0.0f) { jump = 0.0f; jv = 0.0f; }
+    }
+    hit = maxf(0.0f, hit - dt * 3.0f);
+    tq = (f32)ifloor(t * 8.0f) * 0.125f;
+    drift = (f32)ifloor(6.0f * sin_turns(t * 0.02f));
 
-    g_glow(120.0f, 90.0f, 110.0f, 0.18f);        /* a spotlight: still */
-    accent(algo, t, lev, cr, mt, vis->beat, seed);
-
-    /* water, then the two floating figures, then the tub's front over them */
-    g_ellipse(120.0f, 127.0f, 66.0f, 9.0f, 0.0f, 0.55f + 0.2f * scr);
-    figure(92.0f, 106.0f + bob, 0.9f);
-    figure(148.0f, 106.0f - bob, 0.75f);
-    g_ellipse(92.0f, 84.0f + bob, 16.0f, 4.0f, 2.0f, 0.95f);                       /* halo */
-    horn(142.0f, 94.0f - bob, -1.0f, 0.8f);                                        /* horns */
-    horn(154.0f, 94.0f - bob, 1.0f, 0.8f);
-    g_mode(G_PAINT);
-    p[0] = 54.0f; p[1] = 128.0f; p[2] = 186.0f; p[3] = 128.0f; p[4] = 172.0f; p[5] = 196.0f; p[6] = 68.0f; p[7] = 196.0f;
-    g_fill(p, 4, 0.7f);
     g_mode(G_MAX);
-    g_rect(48.0f, 124.0f, 144.0f, 7.0f, 0.85f);
-    g_line(70.0f, 196.0f, 66.0f, 206.0f, 3.0f, 0.7f);
-    g_line(170.0f, 196.0f, 174.0f, 206.0f, 3.0f, 0.7f);
-    g_mode(G_PAINT); g_line(66.0f, 150.0f, 174.0f, 150.0f, 1.5f, 0.45f); g_mode(G_MAX);
-    if (ripple < 1.0f) g_ellipse(120.0f, 127.0f, 12.0f + 54.0f * ripple, 2.0f + 6.0f * ripple, 1.3f, 0.7f * (1.0f - ripple));
+    /* the double rainbow: still, lit by GLOW */
+    lit = 0.2f + 0.6f * gl;
+    g_arc(168.0f, 128.0f, 92.0f, 0.56f, 0.90f, 6.0f, lit);
+    g_arc(168.0f, 128.0f, 83.0f, 0.57f, 0.89f, 4.0f, lit * 0.6f);
+    g_arc(168.0f, 128.0f, 107.0f, 0.60f, 0.86f, 3.0f, lit * 0.45f);
+    cloud(196.0f + drift, 62.0f, 11.0f + 9.0f * gl, 0.34f + 0.2f * gl);
+    cloud(54.0f - drift, 96.0f, 13.0f + 9.0f * gl, 0.24f + 0.2f * gl);
+    cloud(150.0f + drift * 0.5f, 114.0f, 8.0f + 6.0f * gl, 0.18f + 0.15f * gl);
+    sign(algo, tq, lev);
 
-    /* bubbles rise from the water */
-    nbub = 5 + (int)(4.0f * lev) + (int)(3.0f * spark);
-    for (i = 0; i < nbub; i++) {
-        f32 ph = fractf(t * (rise + 0.012f * (f32)(i & 3)) + (f32)i * 0.137f);
-        f32 x = 70.0f + 100.0f * fractf((f32)i * 0.618f) + 6.0f * sin_turns(t * 0.1f + (f32)i * 0.3f);
-        g_ring((f32)ifloor(x), (f32)ifloor(122.0f - 100.0f * ph), 2.0f + 2.5f * ph + (f32)(i & 1), 1.0f, 0.8f * (1.0f - 0.6f * ph));
+    /* the stacks at the two sides, and what comes out of them */
+    for (i = 0; i < 2; i++) {
+        f32 x = i ? 208.0f : 6.0f, cx = x + 13.0f, dir = i ? -1.0f : 1.0f;
+        int j, waves = 1 + (int)(dr * 2.9f);
+        g_rect(x, 130.0f, 26.0f, 52.0f, 0.16f);
+        g_ring(cx, 144.0f, 8.0f + 2.0f * hit, 2.0f, 0.75f);
+        g_ring(cx, 168.0f, 8.0f + 2.0f * hit, 2.0f, 0.75f);
+        for (j = 0; j < waves && lev > 0.02f; j++) {
+            f32 wx = cx + dir * (19.0f + 8.0f * (f32)j), s = 5.0f + 8.0f * dr + 3.0f * (f32)j, p[10];
+            int k;
+            for (k = 0; k < 5; k++) {
+                p[k * 2] = wx + dir * ((k & 1) ? 5.0f * dr + 2.0f : 0.0f);
+                p[k * 2 + 1] = 156.0f + s * 0.5f * (f32)(k - 2);
+            }
+            g_poly(p, 5, 0, 1.5f, lev * (0.9f - 0.2f * (f32)j));
+        }
     }
-    for (i = 0; i < (int)(spark * 8.0f); i++) {  /* sparks off the scream */
-        uint32_t h = hsh(seed + (uint32_t)i * 31u);
-        g_disc(60.0f + (f32)(h % 120u), 100.0f - (f32)((h >> 8) % 70u), 1.0f, 0.9f);
+
+    if (dive > 0.0f) {                           /* over the heads, from one side to the other */
+        f32 u = 1.0f - dive, h = 30.0f + 50.0f * pu;
+        f32 x = dive_dir > 0 ? 30.0f + 180.0f * u : 210.0f - 180.0f * u;
+        diver((f32)ifloor(x), (f32)ifloor(178.0f - h * 4.0f * u * (1.0f - u)), dive_dir > 0 ? 1.0f : -1.0f, (u - 0.5f) * 0.9f);
+        dive -= dt * 0.9f;
     }
+
+    /* the pit: more of it with CROWD, up together on a note; the stage's edge under it */
+    heads = 4 + (int)(cr * 5.0f + 0.5f);
+    up = 6.0f + 14.0f * sat(jump * 0.06f);
+    for (i = 0; i < heads; i++) {
+        f32 x = 16.0f + 208.0f * ((f32)i + 0.5f) / (f32)heads;
+        f32 y = 207.0f + 5.0f * (f32)((i * 5) % 3) - (f32)ifloor(jump * (0.6f + 0.2f * (f32)(i % 3)) * (0.5f + pu));
+        punk((f32)ifloor(x), y, (f32)ifloor(up) + 3.0f * (f32)(i & 1), 0.45f + 0.18f * (f32)((i * 3) % 4));
+    }
+    g_line(10.0f, 231.0f, 230.0f, 231.0f, 3.0f, 0.9f);
 }
 
 const InstDef inst_diablo = {
-    "SIMMER",
-    {255, 45, 40},
-    {"CUTOFF", "RESO", "DRIVE", "GLITCH"},
-    {"OASIS", "VOLANTE", "SONICO", "ASOMBRO", "BANDIDO", "DIVA", "QUIZAS", "CUERNOS"},
-    {{45, 25, 25, 20}, 0, {0, 60, 100, 78}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
+    "STAGEDIVE",
+    {255, 110, 165},
+    {"DRIVE", "GLOW", "PUNCH", "CROWD"},
+    {"CHUG", "GANG", "HAZE", "SWELL", "BOUNCE", "STOMP", "GLINT", "TINE"},
+    {{45, 40, 50, 35}, 0, {0, 60, 100, 55}, {0, 55, 0, 0}, {12, 4, 38, 50}, {0, 3, 1, 60}, {0, 0, 0}},
     0.5f,
     diablo_block, diablo_note, diablo_render, 0, diablo_draw,
 };
