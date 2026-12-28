@@ -657,6 +657,7 @@ void app_frame(void)
     ex_step();
     h1_master((int)(plat_master() * 1000u / 4096u));        /* shown while it turns; the gain is app_render's */
     t0 = plat_ticks24();
+    h1_battery(plat_battery());                             /* every picture shows it (core/ui.c) */
     h1_frame(plat_ms());                                    /* (and most of the last frame goes out meanwhile) */
     t1 = plat_ticks24();
     send_rest();                                            /* what is left of the last frame */

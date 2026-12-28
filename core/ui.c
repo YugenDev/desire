@@ -122,6 +122,28 @@ static int page = PG_HOME;
 static uint32_t now, last_ms, frame_n;
 static f32 tsec;
 static Vis vis;
+static int batt_read = -1, batt_on_usb;          /* h1_battery's: the last bars read (0..3, -1 none yet), USB power */
+static f32 batt_eased = -1.0f;
+
+void h1_battery(int level)
+{
+    if (level >= 0 && level <= 3) {
+        batt_read = level;
+        batt_on_usb = 0;
+    } else if (level == 4) {
+        batt_on_usb = 1;                         /* (the bars read under USB power say nothing of the cell) */
+    } else {
+        batt_read = -1;
+        batt_on_usb = 0;
+    }
+}
+
+f32 batt_blink(const Vis *v)
+{
+    if (v->batt_usb || v->batt < 0.0f || v->batt > 0.34f)
+        return 1.0f;
+    return 0.625f + 0.375f * sin_turns(v->t * 0.9f);
+}
 static f32 vk[4], vkv[4];
 static uint32_t vrng = 0x9E3779B9u;
 
@@ -1714,6 +1736,15 @@ void ui_frame(uint32_t now_ms)
     vis.rng = &vrng;
     vis.algo = st.ip[st.inst].algo;
     vis.algo_t = sat(vis.algo_t + dt / 0.4f);
+    {                                            /* the battery: bars to a level, eased (no jump as a bar comes or goes) */
+        f32 to = batt_read >= 0 ? (f32)batt_read * (1.0f / 3.0f) : batt_on_usb ? 1.0f : -1.0f;
+        if (to < 0.0f || batt_eased < 0.0f || vis.fresh)
+            batt_eased = to;
+        else
+            batt_eased += (to - batt_eased) * sat(dt * 2.0f);
+        vis.batt = batt_eased;
+        vis.batt_usb = batt_on_usb;
+    }
     if (boot_t < BOOT_LEN)
         boot_t += dt;                            /* (the instrument's name waits for the splash) */
     else

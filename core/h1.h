@@ -119,6 +119,8 @@ int h1_loop_room(void);                          /* notes that still fit in the 
  * fn the hold says NO USB HOST. h1_usb_host: 1 while the core has asked for host. */
 void h1_usb_host_fn(void (*fn)(int on));
 int h1_usb_host(void);
+void h1_battery(int level);                      /* the battery as plat_battery reads it: -1 not read (none is shown), 0 (empty)
+                                                  * .. 3 (full), 4 a USB host powers the FM-1; every picture shows it */
 void h1_toast(const char *text);                 /* a word from the port, shown as a toast (upper case, 16 at most) */
 
 /* introspection for the simulator and tests */

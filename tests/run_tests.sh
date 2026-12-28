@@ -87,6 +87,10 @@ ASAN_OPTIONS=detect_leaks=0 build/h1fx2
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/*.c tests/fx3.c -o build/h1fx3 -lm
 ASAN_OPTIONS=detect_leaks=0 build/h1fx3
+# desire: every instrument shows the battery in its own picture
+"${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
+    core/*.c tests/battery.c -o build/h1battery -lm
+ASAN_OPTIONS=detect_leaks=0 build/h1battery
 # 0.4.0: SONG, parts made of the layers
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/*.c tests/songmode.c -o build/h1songmode -lm

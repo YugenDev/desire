@@ -228,10 +228,18 @@ typedef struct Vis {
     f32 last_pitch;              /* of the newest note */
     uint32_t hand;               /* the note-ons of those that were played: the keys, MIDI in, the arpeggiator */
     f32 hand_pitch;              /* (what is hidden in a picture answers to these, not to a loop going round) */
+    f32 batt;                    /* the battery, eased: 0 empty .. 1 full; below 0 not known (the picture shows none) */
+    int batt_usb;                /* 1 while USB powers the FM-1 (charging, or a computer's port): batt is the last level
+                                  * read before, or 1 when none was */
     const f32 *scope;            /* the last SCOPE_N mono samples, scope_pos = the oldest */
     int scope_pos;
     uint32_t *rng;
 } Vis;
+
+/* The battery in a picture: 1, or a slow blink between 0.25 and 1 while it is low (a bar or less, not on USB).
+ * Every instrument draws vis->batt somewhere in its own scene, in its own way, and lets vis->batt_usb show (a
+ * charge running through it); nothing when vis->batt < 0. */
+f32 batt_blink(const Vis *vis);
 
 typedef struct InstDef {
     const char *name;
