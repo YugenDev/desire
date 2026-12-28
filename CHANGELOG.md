@@ -1,5 +1,17 @@
 # Changelog
 
+## Desire 0.17.0
+
+The drums show what is being played. TREMOR draws a whole kit under the winged eye, with the red heart on the
+kick: each of its twelve keys moves its own piece (the beater into the kick, a stick on the snare, the rim and
+the three toms, the hats closing or opening, the metal hat swinging), and the synth hits shake the sky.
+STAGEDIVE's STOMP puts a kit on the stage, with the crash, the cowbell and the clapping hands, and UNDERTOW's
+EDGE, ALONE and STOMP show the kick, the snare and the hats as they are hit. The other algorithms look as
+they did.
+
+The site has a page of its own: the splash's orbit and lettering, the instrument playable on the page, all
+twenty-one instruments with their colours, artists and records, and the controls and the three effects pages.
+
 ## Desire 0.16.0
 
 The effects are now three pages grouped by role. FX opens COLOR (DRIVE, CRUSH, TONE, WIDTH), again MOTION

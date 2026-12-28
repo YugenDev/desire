@@ -39,21 +39,21 @@ the pictures use generic figures only, with no likeness, logo or cover art copie
 | 6 | **TELESHOP** | Image | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **HOURGLASS** | Killing Time | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **SERAPH** | Angel on a Satellite | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
-| 9 | **UNDERTOW** | Tame Impala, Kevin Parker's albums (2010-2025) | nine documented sounds: Let It Happen's Juno-106 pad and skipping loop, The Less I Know the Better's octave-down guitar-synth bass, the Pro One lead, the D-50 / JV-1080 bells and choir, The Slow Rush's SH-101, Borderline's resonant 60 Hz kick, Lonerism's dbx-squashed drums, Elephant's phased fuzz, Deadbeat's 808 through an amp (DEADBT the ninth) | flow lines bending round a sphere with a live oscilloscope trace; per algorithm a swirl, a ring of lights, a recursive ridge, a sand doorway, a fence with a light leak, confetti |
+| 9 | **UNDERTOW** | Tame Impala, Kevin Parker's albums (2010-2025) | nine documented sounds: Let It Happen's Juno-106 pad and skipping loop, The Less I Know the Better's octave-down guitar-synth bass, the Pro One lead, the D-50 / JV-1080 bells and choir, The Slow Rush's SH-101, Borderline's resonant 60 Hz kick, Lonerism's dbx-squashed drums, Elephant's phased fuzz, Deadbeat's 808 through an amp (DEADBT the ninth) | flow lines bending round a sphere with a live oscilloscope trace; per algorithm a swirl, a ring of lights, a recursive ridge, a sand doorway, a fence with a light leak, confetti. On EDGE, ALONE and STOMP the drums being played show: a beater booms the kick, a stick strikes the snare, the hats chick shut. |
 | 10 | **ETHER** | Love Is Everywhere | theremin lead with glide and deepening vibrato | a theremin, a hand, hearts blooming everywhere |
 | 11 | **LETHE** | Radiohead, OK Computer to A Moon Shaped Pool (1997-2016) | eight documented sounds: Everything in Its Right Place's Prophet-5, How to Disappear Completely's Ondes Martenot, Idioteque's gated-noise drums and four chords, Karma Police's self-oscillating delay, Paranoid Android's Mutator-filtered solo, Climbing Up the Walls' string clusters, Reckoner's bells and phasing arpeggios, Bloom's drifting loops | angular snow peaks with one band of colour; per algorithm a flickering word, smudges, a maze, motorway doodles, LED strands, a dot cloud, wax drips, trees in fog |
 | 12 | **CHROME** | Daft Punk, Homework to Random Access Memories (1997-2013) | eight documented sounds: Da Funk's TB-303 acid bass, Around the World's one bass sound, One More Time's hard-tuned voice, Harder Better Faster Stronger's vocoded riff, Digital Love's Wurlitzer and solo, Giorgio by Moroder's modular arpeggio, Get Lucky's chicken-scratch guitar and bass, the TRON: Legacy strings and brass | a pyramid of light bars that lights with the notes over a scrolling LED strip; per algorithm a fox with a boombox, stairs, vocoder bars, a sunset, a patch-cable rack, gold glitter, a neon grid |
 | 13 | **AIRBORNE** | Fly to You | airy trio leads, nylon pluck, trance gate | three birds at dawn above the clouds along a subway route |
-| 14 | **TREMOR** | Fear, Sex | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | a winged eye in a red sky, a beating heart |
+| 14 | **TREMOR** | Fear, Sex | a dark drum kit and synth hits (third knob BOUNCE, as TILT's) | the winged eye over a drum kit with the red heart on the kick: every hit plays its own piece, and the synth hits shake the sky |
 | 15 | **ORACLE** | Djo, *DECIDE* | the gear named for the record: Diva, Repro, Prophet VS, Moog Rogue, D-50 voice, the Juno-106 "End Of Beginning" lead, Melodyne snap | a large Magic 8 Ball: gloss, a window of liquid and bubbles, a die that turns up an answer on every note |
 | 16 | **CASTAWAY** | Welcome to My Island | formant vocal lead that flips into head voice | an island, palm, sea |
 | 17 | **KEEPSAKE** | Malcolm Todd, *Sweet Boy* | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (CINEMA); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
 | 18 | **CALLEJERO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | the album's documented sources: a sampled street organ, a steel drum, a soap foley sample, piano and 808, a rumbling synth | a street crowd seen from above around an organ cart |
 | 19 | **CHRYSALIS** | Butterfly Net | choir of detuned singers | butterflies, a net, chapel light |
-| 20 | **STAGEDIVE** | Turnstile, *Glow On* and *Never Enough* | down-tuned chugs, a gang shout, a dream pad, a synth organ, a driven bass, a hit kit with cowbell, a chorus lead, Rhodes-like keys | a pit under a pink sky and a double rainbow, a stage diver leaping on each note, speaker stacks |
+| 20 | **STAGEDIVE** | Turnstile, *Glow On* and *Never Enough* | down-tuned chugs, a gang shout, a dream pad, a synth organ, a driven bass, a hit kit with cowbell, a chorus lead, Rhodes-like keys | a pit under a pink sky and a double rainbow, a stage diver leaping on each note, speaker stacks. On STOMP, a drum kit stands on the stage and each piece moves as you hit it: beater, sticks, hats, crash, cowbell, clapping hands. |
 
-Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
-Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the artist or album named. Everything is synthesized: there are
+Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10 and 14 from *Imaginal
+Disk*; 2, 5, 9, 11, 12, 15, 17, 18 and 20 each from the artist or album named. Everything is synthesized: there are
 no recordings in the firmware.
 
 | Slot | Instrument | Knobs | Algorithms |
@@ -343,10 +343,14 @@ tools/   build scripts, the README's pictures, loop and stem helpers
   has to match the top of [CHANGELOG.md](CHANGELOG.md) and `dist/desire.rfm1`.
 - `firmware.json` (for firmware hubs) is written by the build from `app/fm1.toml`. `fmhub.json` is The
   Firmware Hub's card: its text, picture, colour and the browser emulator's address.
-- The site (GitHub Pages: the front page `app/site/landing.md`, the browser emulator, the web installer and the
-  screen reader's words) is built by `.github/workflows/site.yml` from the newest release's attested package,
-  after each release and by hand. Locally: `python3 base/tools/build.py app --web --release X.Y.Z` (Emscripten,
-  Pillow with raqm) then `python3 base/tools/make_site.py app app/build/desire-X.Y.Z.fwsc X.Y.Z OUT_DIR`.
+- The site (GitHub Pages: the front page, the browser emulator, the web installer and the screen reader's words)
+  is built by `.github/workflows/site.yml` from the newest release's attested package, after each release and by
+  hand. Locally: `python3 base/tools/build.py app --web --release X.Y.Z` (Emscripten, Pillow with raqm) then
+  `python3 base/tools/make_site.py app app/build/desire-X.Y.Z.fwsc X.Y.Z OUT_DIR`. The front page is
+  `app/site/index.html`, which the workflow's "The styled front page" step fills in and puts over the plain one
+  made from `app/site/landing.md`. Its splash and lettering come from the firmware itself: `cc -std=c99 -O2
+  -Icore core/[a-z]*.c tools/site_images.c -lm -o build/site_images && build/site_images`, then
+  `python3 tools/png_squeeze.py app/site/img/[a-z]*.png`.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out and
 [docs/RESEARCH.md](docs/RESEARCH.md) the hardware and what was learned from other firmwares.
