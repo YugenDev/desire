@@ -1,5 +1,19 @@
 # Changelog
 
+## Desire 0.14.0
+
+Two instruments are new. Slot 5 is **LIBERTIES**, after Fontaines D.C.: a picked post-punk bass, a jangly
+twin guitar, a spring-reverb overdrive, a feedback guitar, a swarm drone, an accordion, tape strings and a
+spoken-sung voice (COBBLE, JANGLE, TANK, HOWL, SWARM, BELLOWS, REELS, MUTTER; knobs DRONE, GRIT, TREM, HAZE),
+over a Dublin night of terraces, a footbridge, lamps on the river and a ringed moon. Its hidden thing still
+answers eight rising notes, now with a balloon. Slot 20 is **STAGEDIVE**, after Turnstile: down-tuned chugs,
+a gang shout, a dream pad, a swelling organ synth, a driven bass, a kit across the keys with cowbell and
+claps, a chorus lead and Rhodes-like keys (CHUG, GANG, HAZE, SWELL, BOUNCE, STOMP, GLINT, TINE; knobs DRIVE,
+GLOW, PUNCH, CROWD), over a pit under a pink sky where someone dives from the stage on every note. They
+replace MAINFRAME (Ninajirachi) and SIMMER (CA7RIEL & Paco Amoroso). The sources name the bands' gear and
+records but no patch, so each file's header marks every setting as a rebuild. Both are as loud as the rest,
+and the splash has their signs. Saved settings for those two slots keep their knobs and pages.
+
 ## Desire 0.13.0
 
 The project is now called just Desire: the package title, the USB names and the docs say "Desire". The file names

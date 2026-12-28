@@ -13,9 +13,9 @@ Desire is an unofficial fork of [h1](https://github.com/jakehandy/h1) by Jake Ha
 with any of the artists, with Jake Handy or with M-VAVE.
 
 <p>
-<img src="docs/img/desire/reverie.png" width="104" alt="REVERIE"> <img src="docs/img/desire/devotion.png" width="104" alt="DEVOTION"> <img src="docs/img/desire/transmit.png" width="104" alt="TRANSMIT"> <img src="docs/img/desire/nocturne.png" width="104" alt="NOCTURNE"> <img src="docs/img/desire/wormhole.png" width="104" alt="WORMHOLE"> <img src="docs/img/desire/mainframe.png" width="104" alt="MAINFRAME"> <img src="docs/img/desire/teleshop.png" width="104" alt="TELESHOP">
+<img src="docs/img/desire/reverie.png" width="104" alt="REVERIE"> <img src="docs/img/desire/devotion.png" width="104" alt="DEVOTION"> <img src="docs/img/desire/transmit.png" width="104" alt="TRANSMIT"> <img src="docs/img/desire/nocturne.png" width="104" alt="NOCTURNE"> <img src="docs/img/desire/wormhole.png" width="104" alt="WORMHOLE"> <img src="docs/img/desire/liberties.png" width="104" alt="LIBERTIES"> <img src="docs/img/desire/teleshop.png" width="104" alt="TELESHOP">
 <img src="docs/img/desire/hourglass.png" width="104" alt="HOURGLASS"> <img src="docs/img/desire/seraph.png" width="104" alt="SERAPH"> <img src="docs/img/desire/undertow.png" width="104" alt="UNDERTOW"> <img src="docs/img/desire/ether.png" width="104" alt="ETHER"> <img src="docs/img/desire/lethe.png" width="104" alt="LETHE"> <img src="docs/img/desire/chrome.png" width="104" alt="CHROME"> <img src="docs/img/desire/airborne.png" width="104" alt="AIRBORNE">
-<img src="docs/img/desire/tremor.png" width="104" alt="TREMOR"> <img src="docs/img/desire/oracle.png" width="104" alt="ORACLE"> <img src="docs/img/desire/castaway.png" width="104" alt="CASTAWAY"> <img src="docs/img/desire/keepsake.png" width="104" alt="KEEPSAKE"> <img src="docs/img/desire/callejero.png" width="104" alt="CALLEJERO"> <img src="docs/img/desire/chrysalis.png" width="104" alt="CHRYSALIS"> <img src="docs/img/desire/simmer.png" width="104" alt="SIMMER">
+<img src="docs/img/desire/tremor.png" width="104" alt="TREMOR"> <img src="docs/img/desire/oracle.png" width="104" alt="ORACLE"> <img src="docs/img/desire/castaway.png" width="104" alt="CASTAWAY"> <img src="docs/img/desire/keepsake.png" width="104" alt="KEEPSAKE"> <img src="docs/img/desire/callejero.png" width="104" alt="CALLEJERO"> <img src="docs/img/desire/chrysalis.png" width="104" alt="CHRYSALIS"> <img src="docs/img/desire/stagedive.png" width="104" alt="STAGEDIVE">
 </p>
 
 
@@ -31,7 +31,7 @@ the pictures use generic figures only, with no likeness, logo or cover art copie
 | 2 | **TRANSMIT** | Sylvan Esso, *Free Love* | the gear the duo named: Phonogene grains, Ableton vocoder, Hyve touch synth, Juno, Buchla, DVP-1 vocoder, all through RADIO (their radio-transmitter-to-boombox print) | a transmitter beaming to a boombox on a rooftop at night |
 | 3 | **NOCTURNE** | Vampire in the Corner | dark detuned organ and plucks, breathy pad | a caped figure with glowing eyes in the corner, bats, a moon window |
 | 4 | **WORMHOLE** | Tunnel Vision | driving arpeggiated synth, opening filter, sub bass | a screensaver tunnel toward a light, an iris, a countdown |
-| 5 | **MAINFRAME** | Ninajirachi, *I Love My Computer* | eight basses after her tracks (London Song's blown-out thump, Start Small's organ bass, the Growth Mix drop's FM growl, a CSIRAC reese, F*ck My Computer's synced saws, Battery Death's crushed warp, Infohazard's falling stack, iPod Touch's FM pluck), each over a clean sub | her room's desk: CRTs, cartridges, cables, a cat, a battery |
+| 5 | **LIBERTIES** | Fontaines D.C., *Dogrel* to *Romance* | post-punk bass, jangle, spring-reverb overdrive, feedback, a swarm drone, accordion, tape strings, a spoken-sung voice | a Dublin night: terraces, a footbridge and lamps over the river, a drone-ringed moon, rain |
 | 6 | **TELESHOP** | Image | disco bassline and sparkling polysynth stabs | a home-shopping set, a star-shaped monster, an operating chair and scissors |
 | 7 | **HOURGLASS** | Killing Time | ticking clock plucks over a glassy arpeggio | a waiting room of spinning clocks, an hourglass, bouncing polygons |
 | 8 | **SERAPH** | Angel on a Satellite | harp, kalimba and celesta plucks with a halo | an angel on a satellite over a planet, signal rings |
@@ -46,7 +46,7 @@ the pictures use generic figures only, with no likeness, logo or cover art copie
 | 17 | **KEEPSAKE** | Malcolm Todd, *Sweet Boy* | Juno-106 pad, chorus bass, brass, PWM lead and chord memory (CINEMA); a Wurlitzer 120, clean and through a driven amp | a sunny bedroom, a hoop earring glinting, a Juno module and a Wurlitzer |
 | 18 | **CALLEJERO** | LATIN MAFIA, *TODOS LOS DÍAS TODO EL DÍA* | the album's documented sources: a sampled street organ, a steel drum, a soap foley sample, piano and 808, a rumbling synth | a street crowd seen from above around an organ cart |
 | 19 | **CHRYSALIS** | Butterfly Net | choir of detuned singers | butterflies, a net, chapel light |
-| 20 | **SIMMER** | CA7RIEL & Paco Amoroso, *BAÑO MARÍA* | co-producer Federico Vindver's rig: Grandmother, Prophet, Make Noise, MS-20, CS-10, Neutron, MPC-3000, Microcosm glitches, whispered Auto-Tune | an angel and a devil in a red bathtub |
+| 20 | **STAGEDIVE** | Turnstile, *Glow On* and *Never Enough* | down-tuned chugs, a gang shout, a dream pad, a synth organ, a driven bass, a hit kit with cowbell, a chorus lead, Rhodes-like keys | a pit under a pink sky and a double rainbow, a stage diver leaping on each note, speaker stacks |
 
 Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 10-12 and 14 from *Imaginal
 Disk*; 2, 5, 9, 15, 17, 18 and 20 each from the artist or album named. Everything is synthesized: there are
@@ -59,7 +59,7 @@ no recordings in the firmware.
 | 2 | **TRANSMIT** | SHAPE, MOTION, PUSH, RADIO | STATIC, MAYBE, BREEZE, CIRCLE, SPOKES, HUSH, SKYLINE, ESCAPE |
 | 3 | **NOCTURNE** | DARK, FANG, CAPE, MIST | FANG, SHADOW, ORGAN, CAPE, BITE, NIGHT, MIRROR, BATS |
 | 4 | **WORMHOLE** | SPEED, FOCUS, SWEEP, GLOW | VORTEX, FOCUS, PULSE, RUSH, COUNT, WARP, IRIS, LIGHT |
-| 5 | **MAINFRAME** | PUMP, CRUNCH, CHOP, SHINE | POCKET, CHIRP, PLUNGE, VACUUM, CHARGE, ERASE, FOG, ADORE |
+| 5 | **LIBERTIES** | Fontaines D.C., *Dogrel* to *Romance* | post-punk bass, jangle, spring-reverb overdrive, feedback, a swarm drone, accordion, tape strings, a spoken-sung voice | a Dublin night: terraces, a footbridge and lamps over the river, a drone-ringed moon, rain |
 | 6 | **TELESHOP** | FUNK, GLIMMR, BUILD, SHINE | GLOSS, DISCO, SPARKLE, BASS, STAB, SHOP, MONSTER, SCISSOR |
 | 7 | **HOURGLASS** | TICK, SWING, GLASS, DECAY | IDLE, TICK, TOCK, WAIT, LOOP, ALARM, SAND, MIDNITE |
 | 8 | **SERAPH** | SHINE, HALO, DECAY, AIR | GRACE, HARP, HALO, ORBIT, SIGNAL, STARS, CELESTA, WINGS |
@@ -74,7 +74,7 @@ no recordings in the firmware.
 | 17 | **KEEPSAKE** | CUTOFF, CHORUS, LFO, DRIVE | HOOP, BUNKBED, TAKEOUT, BELLE, CINEMA, CANDY, DIARY, SLUMBER |
 | 18 | **CALLEJERO** | WARP, BODY, GRIT, 808 | BANCO, DIGNO, BUTACA, VERDAD, RECLAMO, OTONO, ACERCA, BULLA |
 | 19 | **CHRYSALIS** | VOWEL, CHOIR, SWELL, AIR | AAH, OOH, CHILD, HYMN, HUM, CATHED, WALTZ, MESH |
-| 20 | **SIMMER** | CUTOFF, RESO, DRIVE, GLITCH | OASIS, VOLANTE, SONICO, ASOMBRO, BANDIDO, DIVA, QUIZAS, CUERNOS |
+| 20 | **STAGEDIVE** | Turnstile, *Glow On* and *Never Enough* | down-tuned chugs, a gang shout, a dream pad, a synth organ, a driven bass, a hit kit with cowbell, a chorus lead, Rhodes-like keys | a pit under a pink sky and a double rainbow, a stage diver leaping on each note, speaker stacks |
 
 Also new over h1:
 
@@ -268,7 +268,7 @@ take started over a stopped loop joins it, and nothing is erased until you hold 
 the same way: each run of step-write is a layer.
 
 Each layer keeps its own instrument, algorithm, four knobs, ENV and LFO, as they stood when its
-take ended. Record a bass on MAINFRAME, turn MAINFRAME into something else and record over it: the bass stays a bass.
+take ended. Record a bass on LIBERTIES (COBBLE), turn it into a drone and record over it: the bass stays a bass.
 Up to sixteen layers. The effects are one chain that follows the instrument in hand, and the
 instrument's volume is shared by its layers (hold EDIT and turn MASTER or SELECT to sit one
 instrument under another). The eight voices are shared by all the layers, and a step holds eight
@@ -329,8 +329,8 @@ tools/   build scripts, the README's pictures, loop and stem helpers
 
 Desire is [MIT](LICENSE), as h1 is: the engine, the controls, the sequencer and most of this guide are
 Jake Handy's work in [h1](https://github.com/jakehandy/h1). The instruments are inspired by records of
-Caroline Polachek, Magdalena Bay, Sylvan Esso, Ninajirachi, Tame Impala, Daft Punk, Radiohead, Djo,
-Malcolm Todd, LATIN MAFIA and CA7RIEL & Paco Amoroso; none of them is involved, and no recording, artwork
+Caroline Polachek, Magdalena Bay, Sylvan Esso, Fontaines D.C., Tame Impala, Daft Punk, Radiohead, Djo,
+Malcolm Todd, LATIN MAFIA and Turnstile; none of them is involved, and no recording, artwork
 or likeness of theirs is in the firmware.
 
 The firmware package also contains [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal

@@ -1235,9 +1235,10 @@ static APART void draw_icon(int i, f32 t)
         ir(0.0f, 0.0f, 1.0f); ir(0.0f, 0.0f, 0.3f + 0.6f * u); ir(0.0f, 0.0f, 0.2f);
         il(-0.14f, -0.14f, -0.7f, -0.7f); il(0.14f, -0.14f, 0.7f, -0.7f); il(-0.14f, 0.14f, -0.7f, 0.7f); il(0.14f, 0.14f, 0.7f, 0.7f);
         break;
-    case 5:                                      /* MAINFRAME: the screen she loves, a heart on it */
-        ib(-1.0f, -0.8f, 1.0f, 0.4f); il(0.0f, 0.4f, 0.0f, 0.75f); il(-0.5f, 0.8f, 0.5f, 0.8f);
-        id(-0.14f, -0.32f, 0.17f, 1.0f); id(0.14f, -0.32f, 0.17f, 1.0f); it(-0.3f, -0.27f, 0.3f, -0.27f, 0.0f, 0.05f, 1.0f);
+    case 5:                                      /* LIBERTIES: a footbridge and its lamp under a ringed moon */
+        ia(0.0f, 1.0f, 1.0f, 0.62f, 0.88f); il(-1.0f, 0.95f, 1.0f, 0.95f);
+        il(0.0f, 0.05f, 0.0f, -0.35f); id(0.0f, -0.42f, 0.13f, 1.0f);
+        id(0.55f, -0.75f, 0.2f, 1.0f); ir(0.55f, -0.75f, 0.36f);
         break;
     case 6:                                      /* TELESHOP: the low-poly product on its pedestal */
         u = 0.35f * sin_turns(t * 0.6f);
@@ -1305,10 +1306,12 @@ static APART void draw_icon(int i, f32 t)
         it(0.0f, 0.05f, -u * 0.7f, 0.85f, -u * 0.5f, 0.15f, 0.55f); it(0.0f, 0.05f, u * 0.7f, 0.85f, u * 0.5f, 0.15f, 0.55f);
         il(0.0f, -0.6f, 0.0f, 0.6f);
         break;
-    default:                                     /* SIMMER: a head with horns */
-        ir(0.0f, 0.3f, 0.6f);
-        it(-0.55f, 0.0f, -0.2f, -0.25f, -0.75f, -1.0f, 1.0f); it(0.55f, 0.0f, 0.2f, -0.25f, 0.75f, -1.0f, 1.0f);
-        id(-0.22f, 0.25f, 0.1f, 1.0f); id(0.22f, 0.25f, 0.1f, 1.0f);
+    default:                                     /* STAGEDIVE: a diver flying flat over the crowd */
+        u = 0.1f * sin_turns(t * 1.1f);
+        ia(0.0f, 0.2f, 0.95f, 0.6f, 0.9f);
+        il(-0.55f, -0.25f + u, 0.45f, -0.25f + u); id(0.62f, -0.27f + u, 0.15f, 1.0f);
+        il(-0.1f, -0.25f + u, -0.3f, -0.5f + u); il(0.15f, -0.25f + u, 0.35f, -0.5f + u);
+        id(-0.6f, 0.65f, 0.22f, 1.0f); id(0.0f, 0.6f, 0.22f, 1.0f); id(0.6f, 0.65f, 0.22f, 1.0f);
         break;
     }
 }
