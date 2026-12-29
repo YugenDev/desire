@@ -113,6 +113,7 @@ int main(void)
         crc_t[i] = c;
     }
     h1_init(44100);
+    h1_battery(2);                               /* two bars of three: the pictures show the battery as on an FM-1 */
     go(4000);                                    /* past the splash */
     for (i = 0; i < h1_instrument_count(); i++) {
         const char *s = h1_instrument_name(i);

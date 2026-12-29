@@ -1,5 +1,15 @@
 # Changelog
 
+## Desire 0.18.0
+
+Every instrument shows the FM-1's battery inside its own picture, as a part of the scene rather than an icon:
+REVERIE's route line, DEVOTION's candles burning down, TRANSMIT's signal bars, NOCTURNE's moon, WORMHOLE's
+ring, LIBERTIES' string of bulbs, TELESHOP's stock bar, HOURGLASS's sand timer, SERAPH's solar cells,
+UNDERTOW's tide, ETHER's hearts, a fine snow line under LETHE's peaks, CHROME's gold meter, AIRBORNE's fuel
+gauge, the heart on TREMOR's kick, the liquid in ORACLE's ball, CASTAWAY's moon, KEEPSAKE's candle,
+CALLEJERO's coins, CHRYSALIS's chrysalis and STAGEDIVE's amp lamps. On USB power a charge runs through it, and
+a low battery blinks slowly. The browser emulator has no battery and shows none.
+
 ## Desire 0.17.0
 
 The drums show what is being played. TREMOR draws a whole kit under the winged eye, with the red heart on the

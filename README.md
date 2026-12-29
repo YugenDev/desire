@@ -56,6 +56,9 @@ Slots 0-1, 13, 16 and 19 are from *Desire, I Want to Turn Into You*; 3-4, 6-8, 1
 Disk*; 2, 5, 9, 11, 12, 15, 17, 18 and 20 each from the artist or album named. Everything is synthesized: there are
 no recordings in the firmware.
 
+Every picture also shows the battery, as a part of its scene (DEVOTION's candles burn down, CASTAWAY's moon
+wanes, CALLEJERO's coins run out): a charge runs through it on USB power, and it blinks slowly when low.
+
 | Slot | Instrument | Knobs | Algorithms |
 |---|---|---|---|
 | 0 | **REVERIE** | HAZE, VOICE, WOBBLE, SHINE | DREAM, GLIMMER, STREAM, LULL, MIRROR, SUGAR, COMMUTE, DRIFT |
