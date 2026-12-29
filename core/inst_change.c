@@ -1,6 +1,7 @@
 /* CHANGE: Djo, "DECIDE" (2022). The picture is the cover's Magic 8 Ball, large and in detail: a glossy black
  * sphere (specular spot, rim light) with a white circle and a round window facing out, dark liquid inside and
- * an indigo die floating in it; each note the die tumbles and turns up a new face (short answers), with
+ * an indigo die floating in it (the liquid's level is the
+ * battery, a line of charge rising through it on USB power); each note the die tumbles and turns up a new face (short answers), with
  * bubbles. A still neon grid is the floor (generic shapes, no album lettering). The sound emulates the gear the
  * record is
  * documented to use, each algorithm one piece of it, named for the track whose character it takes. All of it
@@ -250,12 +251,41 @@ static APART void ball(f32 gl, f32 a)
         g_disc(WX + (WR + 8.0f) * cos_turns((f32)i * 0.125f), WY + (WR + 8.0f) * sin_turns((f32)i * 0.125f), 0.9f, 0.5f * a);
 }
 
+/* the battery is how much liquid the ball holds: it fills the window up to the level, the meniscus on top;
+ * on USB power a line of charge rises through it */
+static APART void liquid(const Vis *vis, f32 a)
+{
+    const f32 r = WR - 3.0f;
+    f32 br, y0, y, dy, hw, i;
+    if (vis->batt < 0.0f) return;
+    br = batt_blink(vis) * a;
+    y0 = (f32)(int)(WY + r - 2.0f * r * (0.1f + 0.8f * sat(vis->batt)) + 0.5f);
+    for (y = y0; y < WY + r - 1.0f; y += 2.0f) {
+        dy = y + 1.0f - WY;
+        hw = sqrtfx(maxf(0.0f, r * r - dy * dy));
+        g_rect(WX - hw, y, 2.0f * hw, 2.0f, 0.42f * br);
+    }
+    dy = y0 - WY;
+    hw = sqrtfx(maxf(0.0f, r * r - dy * dy));
+    g_line(WX - hw, y0, WX + hw, y0, 2.0f, 0.95f * br);
+    if (vis->batt_usb) {
+        i = fractf(vis->t * 0.7f);
+        y = (f32)(int)(lerpf(WY + r - 4.0f, y0, i));
+        dy = y - WY;
+        hw = sqrtfx(maxf(0.0f, r * r - dy * dy));
+        g_line(WX - hw * 0.8f, y, WX + hw * 0.8f, y, 2.5f, br);
+        g_disc(WX - hw * 0.5f, y - 5.0f, 1.6f, br);
+        g_disc(WX + hw * 0.4f, y - 8.0f, 1.2f, br);
+    }
+}
+
 /* the window: dark liquid, bubbles, and the die turning up a face. Only this moves between notes. */
-static SMALL void window(f32 gl, f32 fz, f32 cr, f32 t, f32 a)
+static SMALL void window(const Vis *vis, f32 gl, f32 fz, f32 cr, f32 t, f32 a)
 {
     f32 tr[6], inn[6], sc, mv, dy = 1.3f * tsin(t * 0.7f) + pop * 2.0f, c, s;
     int i, nb = 2 + (int)(fz * 8.0f), ns = 3 + (int)(cr * 9.0f);
     g_glow(WX, WY, WR, (0.18f + 0.22f * gl + 0.4f * sat(ray)) * a);   /* indigo liquid, lit from behind */
+    liquid(vis, a);
     g_arc(WX, WY, WR - 4.0f, 0.55f, 0.68f, 1.2f, 0.45f * a);          /* glass glare */
     for (i = 0; i < ns; i++)                                         /* MOD: studs on the liquid's edge */
         g_disc(WX + (WR - 2.5f) * cos_turns(0.8f + (f32)i / (f32)ns), WY + (WR - 2.5f) * sin_turns(0.8f + (f32)i / (f32)ns), 0.8f, 0.55f * a);
@@ -354,7 +384,7 @@ static SMALL void change_draw(const Vis *vis)
         break;
     }
     ball(gl, 1.0f);
-    window(gl, fz, cr, t, 1.0f);
+    window(vis, gl, fz, cr, t, 1.0f);
 }
 
 const InstDef inst_change = {

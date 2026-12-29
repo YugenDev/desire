@@ -2,6 +2,7 @@
  * A bratty formant voice: a saw or pulse source through three vowel resonators, a scoop of pitch at
  * every note-on and, by chance, a flip up an octave into head voice (the yelp, the yodel). The picture
  * is the island: a mound, a palm that bounces and sways, a sea, a moon or a sun, and ripples for notes.
+ * The moon's (or sun's) phase is the battery; a glint goes round it on USB power.
  *
  *   K1 VOWEL   a, e, i, o, u, swept                    the palm's fronds open and close
  *   K2 FLIP    how deep the scoop, how likely the flip the moon jumps, the palm hops
@@ -204,6 +205,40 @@ static void palm(f32 bx, f32 by, f32 h, f32 ln, f32 spread, int nf, f32 t, f32 g
     g_disc(cx + 3.0f, cy + 5.0f, 2.6f, a);
 }
 
+/* the moon (or the sun, or the square moon) is the battery: it shows the phase the level leaves of it, the
+ * rest in earthshine; on USB power a glint of charge goes round it */
+static APART void body_batt(const Vis *vis, int square, f32 x, f32 y, f32 r)
+{
+    f32 br = 1.0f, off, h = r * 0.85f, q;
+    if (vis->batt >= 0.0f) br = batt_blink(vis);
+    if (square)
+        g_rect(x - h, y - h, 2.0f * h, 2.0f * h, br);
+    else
+        g_disc(x, y, r, br);
+    if (vis->batt < 0.0f) return;
+    off = (f32)(int)(2.0f * (square ? h : r) * (0.1f + 0.9f * sat(vis->batt)) + 0.5f);
+    if (vis->batt < 0.99f) {                     /* the shadow over it, moving off as it fills */
+        g_mode(G_PAINT);
+        if (square)
+            g_rect(x - h - off, y - h - 1.0f, 2.0f * h, 2.0f * h + 2.0f, 0.0f);
+        else
+            g_disc(x - off, y, r + 1.0f, 0.0f);
+        g_mode(G_MAX);
+        if (square) {
+            g_line(x - h, y - h, x + h, y - h, 1.0f, 0.4f * br);
+            g_line(x - h, y + h, x + h, y + h, 1.0f, 0.4f * br);
+            g_line(x - h, y - h, x - h, y + h, 1.0f, 0.4f * br);
+        } else
+            g_ring(x, y, r, 1.0f, 0.4f * br);
+    }
+    if (vis->batt_usb) {
+        q = (f32)(int)(vis->t * 12.0f) * (1.0f / 16.0f);
+        q = fractf(q);
+        g_arc(x, y, r + 5.0f, q, q + 0.16f, 3.0f, 1.0f);
+        g_disc(x + (r + 5.0f) * cos_turns(q + 0.16f), y + (r + 5.0f) * sin_turns(q + 0.16f), 3.0f, 1.0f);
+    }
+}
+
 static SMALL void island_draw(const Vis *vis)
 {
     const IScene *s = &SC[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
@@ -248,10 +283,7 @@ static SMALL void island_draw(const Vis *vis)
     my = (s->sun == 1 ? HY - 10.0f : 54.0f) + (s->sun == 1 ? 0.2f * moon : (f32)(int)(moon * 0.25f) * 4.0f);
     if (s->sun == 1) mx = 150.0f;
     g_glow(mx, my, mr * 1.35f, 0.4f);
-    if (s->sun == 2)
-        g_rect(mx - mr * 0.85f, my - mr * 0.85f, mr * 1.7f, mr * 1.7f, 1.0f);
-    else
-        g_disc(mx, my, mr, 1.0f);
+    body_batt(vis, s->sun == 2, mx, my, mr);
     for (i = 0; i < s->halo; i++)
         g_ring(mx, my, mr + 8.0f + (f32)i * 8.0f, 1.1f, 0.5f - 0.12f * (f32)i);
     if (s->rays)

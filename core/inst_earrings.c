@@ -14,7 +14,8 @@
  * ARTHOUS (chord patch), SWEET (Wurlitzer), RODRICK (Wurlitzer, amp driven), PILLOW (soft Wurlitzer).
  * Picture: a sunny bedroom (window, a patch of light, a generic head-and-shoulders), a hoop earring on a
  * thread that swings and glints at every note, and along the bottom a small Juno-style module with sliders
- * and keys beside a Wurlitzer outline.
+ * and keys beside a Wurlitzer outline. A candle in a jar on the floor is the battery (as tall as the charge,
+ * a halo leaving its flame on USB power).
  *
  *   K1 CUTOFF  the Juno's filter (Wurlitzer: the amp's tone)          the first slider
  *   K2 CHORUS  how much of the chorus is mixed in, on every patch     the second slider
@@ -246,6 +247,27 @@ static APART void room(f32 warm, int algo)
     }
 }
 
+/* the battery: a candle in a jar on the floor by the wall, as tall as the charge; on USB power a halo of
+ * warmth leaves its flame */
+static APART void candle(const Vis *vis)
+{
+    static const f32 JAR[8] = {206.0f, 104.0f, 206.0f, FLOOR - 1.0f, 228.0f, FLOOR - 1.0f, 228.0f, 104.0f};
+    f32 br, y, q;
+    if (vis->batt < 0.0f) return;
+    br = batt_blink(vis);
+    y = (f32)(int)(FLOOR - 3.0f - (5.0f + 34.0f * sat(vis->batt)) + 0.5f);
+    g_poly(JAR, 4, 0, 1.3f, 0.45f);
+    g_rect(209.0f, y, 16.0f, FLOOR - 2.0f - y, 0.55f * br);
+    g_line(209.0f, y, 225.0f, y, 2.0f, 0.95f * br);
+    g_line(217.0f, y, 217.0f, y - 4.0f, 1.2f, 0.6f);
+    g_ellipse(217.0f, y - 10.0f, 3.5f, 6.5f, 0.0f, br);
+    g_glow(217.0f, y - 9.0f, 14.0f, 0.4f * br);
+    if (vis->batt_usb) {
+        q = (f32)(int)(fractf(vis->t * 0.8f) * 6.0f) * (1.0f / 6.0f);
+        g_ring(217.0f, y - 10.0f, 9.0f + 9.0f * q, 1.5f, 1.0f - 0.7f * q);
+    }
+}
+
 /* a small Juno-style module: eight sliders, a key strip. sl = where the caps are, key = the key held (-1: none) */
 static APART void juno(const f32 *sl, int key, f32 a)
 {
@@ -310,6 +332,7 @@ static SMALL void earrings_draw(const Vis *vis)
         D.sl[i] += (t - D.sl[i]) * sat(dt * 10.0f);
     }
     room(warm, vis->algo);
+    candle(vis);
     earring(AX, D.th * (1.0f / 6.2832f), 0.95f, D.glint);
     key = act > 0.05f ? (int)vis->last_pitch : -1;
     juno(D.sl, w ? -1 : key, w ? 0.5f : 1.0f);

@@ -1,5 +1,6 @@
 /* STAGEDIVE: Turnstile, the hardcore punk band from Baltimore (Time & Space, Glow On, Never Enough): riffs that make the
  * pit move, a groove you can dance to, dreamy synths between the hits, and the crowd on the stage.
+ * The lamps on the two amp heads in the picture are the battery (a charge chases along them on USB power).
  * (The file and the symbol keep the slot's old name; the table in synth.c points at them.)
  *
  * Confidence: V = the band or its engineer said it; S = press, gear write-up or Wikipedia; I = inference or my rebuild.
@@ -413,6 +414,33 @@ static APART void sign(int al, f32 tq, f32 lev)
     }
 }
 
+/* the battery: the lamps on the two amp heads, three a side; on USB power a charge chases along them */
+static APART void heads_batt(const Vis *vis)
+{
+    f32 br, n, x, lit;
+    int i, j, run;
+    if (vis->batt < 0.0f) return;
+    br = batt_blink(vis);
+    n = 3.0f * sat(vis->batt);
+    run = (int)(vis->t * 4.0f) % 3;
+    for (i = 0; i < 2; i++) {
+        x = i ? 208.0f : 6.0f;
+        g_mode(G_PAINT);
+        g_rect(x, 113.0f, 26.0f, 15.0f, 0.0f);
+        g_mode(G_MAX);
+        g_rect(x, 113.0f, 26.0f, 15.0f, 0.16f);
+        g_line(x + 1.0f, 114.0f, x + 25.0f, 114.0f, 1.2f, 0.55f);
+        for (j = 0; j < 3; j++) {
+            lit = sat(n - (f32)j);
+            if (j == 0) lit = maxf(lit, 0.5f);       /* (the last lamp: it blinks when low) */
+            lit = (0.12f + 0.88f * lit) * br;
+            if (vis->batt_usb && j == run) lit = n - (f32)j > 0.5f ? 0.3f : 1.0f;
+            g_disc(x + 5.0f + 8.0f * (f32)j, 121.0f, 3.2f, lit);
+            g_ring(x + 5.0f + 8.0f * (f32)j, 121.0f, 3.6f, 1.0f, 0.4f);
+        }
+    }
+}
+
 /* a stick coming down on (x, y) from the side dir: it lands with the hit and lifts as the flash runs down */
 static APART void stick(f32 x, f32 y, f32 dir, f32 e)
 {
@@ -637,6 +665,8 @@ static SMALL void diablo_draw(const Vis *vis)
             g_poly(p, 5, 0, 1.5f, lev * (0.9f - 0.2f * (f32)j));
         }
     }
+
+    heads_batt(vis);
 
     if (algo == 5)
         kit(t);

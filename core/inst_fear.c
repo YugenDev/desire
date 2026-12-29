@@ -2,7 +2,7 @@
  * twelve notes of the octave (the octave you play in tunes it), with a few dark synth hits among them: a
  * heartbeat kick, a gated snare, metal hats, toms. The picture is the video's winged eye in the sky: its
  * pupil follows the key, a drum blinks it and beats its wings. Below it stands the kit, the red heart on the
- * kick's head, and every hit is seen on its own piece: the beater and the head, the snare and its rim, the
+ * kick's head (the battery: it is full up to the level, a charge wave runs up it on USB power), and every hit is seen on its own piece: the beater and the head, the snare and its rim, the
  * toms under their sticks, the hats opening and closing; the synth hits shake the sky (HIT waves off the
  * eye, STAB a bolt through it, BOOM a ring from the horizon).
  *
@@ -263,18 +263,52 @@ SMALL static void stand(f32 x, f32 y, f32 w, f32 a)
     g_line(x, 218.0f, x + 9.0f, 230.0f, w, a);
 }
 
+SMALL static void heart_shape(f32 x, f32 y, f32 hr, f32 a)
+{
+    f32 hp[6];
+    g_disc(x - hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, a);
+    g_disc(x + hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, a);
+    hp[0] = x - hr; hp[1] = y - 1.0f - hr * 0.2f; hp[2] = x + hr; hp[3] = hp[1]; hp[4] = x; hp[5] = y - 3.0f + hr * 1.05f;
+    g_fill(hp, 3, a);
+}
+
+/* the heart is the battery: it is full of blood up to the level and faint above it; on USB a wave of charge
+ * runs up it */
+SMALL static void heart_batt(const Vis *vis, f32 x, f32 y, f32 hr, f32 a)
+{
+    f32 top, bot, lv, br;
+    if (vis->batt < 0.0f) {
+        heart_shape(x, y, hr, a);
+        return;
+    }
+    br = batt_blink(vis);
+    top = y - 4.0f - hr * 0.75f;
+    bot = y - 3.0f + hr * 1.05f;
+    lv = (f32)(int)(bot - (bot - top) * sat(vis->batt) + 0.5f);
+    heart_shape(x, y, hr, a * br);
+    g_mode(G_PAINT);                                 /* what is spent */
+    if (lv > top) g_rect(x - hr * 1.15f, top, hr * 2.3f, lv - top, 0.0f);
+    g_mode(G_MAX);
+    heart_shape(x, y, hr, 0.22f * br);
+    if (vis->batt_usb) {
+        f32 yb = (f32)(int)(bot - (bot - top) * fractf(vis->t * 0.7f)), ty = y - 1.0f - hr * 0.2f;
+        f32 hw = yb > ty ? hr * maxf(0.15f, (bot - yb) / (bot - ty)) : hr * 0.95f;
+        g_mode(G_PAINT);
+        g_rect(x - hr * 1.15f, yb, hr * 2.3f, 4.0f, 0.0f);
+        g_mode(G_MAX);
+        g_rect(x - hw, yb + 1.0f, hw * 2.0f, 2.0f, 1.0f);
+    }
+}
+
 /* the kick, the heart on its head: the beater swings in, the head bulges and ripples */
-SMALL static void kick(f32 w, f32 a, f32 heart, f32 pulse)
+SMALL static void kick(const Vis *vis, f32 w, f32 a, f32 heart, f32 pulse)
 {
     const f32 x = 120.0f, y = 190.0f;
-    f32 e = lit(KICK), r = 34.0f + 5.0f * e, hr = 16.0f * (1.0f + 0.3f * pulse), hp[6], in, bx, by;
+    f32 e = lit(KICK), r = 34.0f + 5.0f * e, hr = 16.0f * (1.0f + 0.3f * pulse), in, bx, by;
     if (ON(KICK))
         g_ring(x, y, r + 4.0f + minf(since(KICK) * 60.0f, 14.0f), 2.0f, e);
     g_ring(x, y, r, w + 1.2f + 2.0f * e, a + (1.0f - a) * e);
-    g_disc(x - hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, heart);
-    g_disc(x + hr * 0.5f, y - 3.0f - hr * 0.2f, hr * 0.55f, heart);
-    hp[0] = x - hr; hp[1] = y - 1.0f - hr * 0.2f; hp[2] = x + hr; hp[3] = hp[1]; hp[4] = x; hp[5] = y - 3.0f + hr * 1.05f;
-    g_fill(hp, 3, heart);
+    heart_batt(vis, x, y, hr, heart);
     in = ON(KICK) ? maxf(0.0f, 1.0f - since(KICK) * 6.0f) : 0.0f;    /* the beater: back to rest in a sixth of a second */
     bx = 160.0f - 26.0f * in;
     by = 204.0f + 8.0f * in;
@@ -283,7 +317,7 @@ SMALL static void kick(f32 w, f32 a, f32 heart, f32 pulse)
 }
 
 /* every piece; a = the kit's ink at rest, heart and pulse for the kick's head */
-SMALL static void kit(f32 w, f32 a, f32 heart, f32 pulse)
+SMALL static void kit(const Vis *vis, f32 w, f32 a, f32 heart, f32 pulse)
 {
     f32 e, gap, tl;
     int i;
@@ -343,7 +377,7 @@ SMALL static void kit(f32 w, f32 a, f32 heart, f32 pulse)
             g_line(77.0f + c * 4.0f, 172.0f - s * 4.0f, 77.0f + c * l, 172.0f - s * l, 2.0f, e);
         }
     }
-    kick(w, a, heart, pulse);
+    kick(vis, w, a, heart, pulse);
     stick(SNARE, 52.0f, 179.0f, -20.0f, w);
     stick(TOMH, 90.0f, 135.0f, -16.0f, w);
     stick(TOMM, 150.0f, 135.0f, 16.0f, w);
@@ -448,7 +482,7 @@ SMALL static void fear_draw(const Vis *vis)
     sky(cx, cy);
     /* the kit below, the heart on the kick: it beats on the kick and on the beat */
     pulse = (1.0f - vis->beat) * (1.0f - vis->beat) * 0.25f + M.hb * (0.4f + 0.6f * bounce);
-    kit(w, 0.55f * (1.0f - 0.3f * dark), 0.85f * (1.0f - 0.5f * dark), pulse);
+    kit(vis, w, 0.55f * (1.0f - 0.3f * dark), 0.85f * (1.0f - 0.5f * dark), pulse);
     g_origin(0.0f, 0.0f);
     if (M.tilt > 0.0f && fractf(M.tilt * 5.0f) > 0.4f)
         g_text(120.0f, 104.0f, "TILT", 18.0f, 2.6f, 1.0f, 1);

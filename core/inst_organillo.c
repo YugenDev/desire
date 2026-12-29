@@ -332,6 +332,35 @@ static APART void org_source(int al, f32 t)
     }
 }
 
+/* the battery: the day's takings, a stack of six coins in the corner; on USB power another one drops onto it */
+static APART void org_coins(const Vis *vis)
+{
+    f32 br, n, q, top, v;
+    int i, full;
+    if (vis->batt < 0.0f) return;
+    br = batt_blink(vis);
+    n = 6.0f * sat(vis->batt);
+    full = (int)(n + 0.5f);
+    g_mode(G_PAINT);                             /* a clear patch of street */
+    g_rect(205.0f, 186.0f, 34.0f, 52.0f, 0.0f);
+    g_mode(G_MAX);
+    for (i = 0; i < 6; i++) {
+        f32 y = 231.0f - 7.0f * (f32)i;
+        if (i < full) {
+            g_ellipse(222.0f, y, 13.0f, 4.0f, 0.0f, 0.75f * br);
+            g_ellipse(222.0f, y - 1.0f, 13.0f, 3.5f, 1.2f, br);
+        } else
+            g_ellipse(222.0f, y, 12.0f, 3.0f, 1.0f, i ? 0.22f : 0.7f * br);   /* where one is missing */
+    }
+    if (vis->batt_usb) {
+        q = fractf(vis->t * 0.9f);
+        v = (f32)(int)(q * q * 8.0f) * 0.125f;
+        top = 231.0f - 7.0f * (f32)full;
+        g_ellipse(222.0f, lerpf(166.0f, top, v), 9.0f, 6.0f - 3.0f * v, 2.0f, 1.0f);
+        g_line(222.0f, lerpf(166.0f, top, v) - 10.0f, 222.0f, lerpf(166.0f, top, v) - 17.0f, 1.2f, 0.6f);
+    }
+}
+
 static SMALL void org_draw(const Vis *vis)
 {
     int al = iclamp(vis->algo, 0, 7);
@@ -381,6 +410,7 @@ static SMALL void org_draw(const Vis *vis)
     }
     org_cart(bd, wz, flr(wt * 12.0f) * (1.0f / 12.0f));
     org_source(al, t);
+    org_coins(vis);
     if (a->keys > 0.0f)
         for (i = 0; i < 12; i++) g_rect(36.0f + 14.0f * (f32)i, 224.0f, 12.0f, 12.0f, 0.7f + 0.25f * flr(pl[i] * 4.0f) * 0.25f);
 }

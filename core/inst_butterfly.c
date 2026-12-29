@@ -201,6 +201,34 @@ static void wing(f32 x, f32 y, f32 ca, f32 sa, f32 side, f32 ext, f32 sz, f32 pt
     g_poly(hw, 5, 1, 1.0f, a * (0.5f + 0.35f * glow));
 }
 
+/* the battery: a chrysalis hanging by the window, filled with light up to the charge, segment by segment;
+ * on USB power a drop of light runs down its thread into it */
+static APART void chrysalis(const Vis *vis)
+{
+    static const f32 POD[16] = {24.0f, 22.0f, 32.0f, 29.0f, 35.0f, 41.0f, 31.0f, 56.0f, 24.0f, 68.0f, 17.0f, 56.0f, 13.0f, 41.0f, 16.0f, 29.0f};
+    f32 br, y;
+    int i;
+    if (vis->batt < 0.0f) return;
+    br = batt_blink(vis);
+    y = (f32)(int)(67.0f - 43.0f * sat(vis->batt) + 0.5f);
+    g_fill(POD, 8, br);
+    g_mode(G_PAINT);                             /* what is still dark */
+    g_rect(11.0f, 20.0f, 26.0f, y - 20.0f, 0.0f);
+    g_mode(G_MAX);
+    g_fill(POD, 8, 0.14f);
+    g_mode(G_PAINT);
+    for (i = 0; i < 3; i++)                      /* its segments */
+        g_line(12.0f, 33.0f + 11.0f * (f32)i, 36.0f, 36.0f + 11.0f * (f32)i, 1.6f, 0.0f);
+    g_mode(G_MAX);
+    g_poly(POD, 8, 1, 1.2f, 0.75f * br);
+    g_line(24.0f, 0.0f, 24.0f, 22.0f, 1.2f, 0.6f);
+    if (vis->batt_usb) {
+        f32 q = fractf(vis->t * 0.8f);
+        g_disc(24.0f, (f32)(int)(2.0f + 20.0f * q), 3.5f, 1.0f);
+        g_ring(24.0f, 45.0f, 26.0f, 1.2f, 0.3f + 0.6f * (f32)(int)(q * 4.0f) * 0.25f);
+    }
+}
+
 static SMALL void butterfly_draw(const Vis *vis)
 {
     const PAlgo *pa = &PA[vis->algo];
@@ -355,6 +383,8 @@ static SMALL void butterfly_draw(const Vis *vis)
         pvy /= dl;
         g_line(cx_q + pvx * nrx, cy_q + pvy * nry, cx_q + pvx * (nrx + 230.0f), cy_q + pvy * (nry + 230.0f), 3.0f, 0.85f);
     }
+
+    chrysalis(vis);
 
     /* the butterflies, over the net */
     for (i = 0; i < NB; i++) {
