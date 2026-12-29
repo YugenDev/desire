@@ -183,6 +183,31 @@ static APART void chair(f32 x, f32 y, f32 a)
     g_line(x + 27.0f, y + 4.0f, x + 29.0f, y + 22.0f, 1.6f, a);
 }
 
+/* the battery: the channel's "stock left" bar, top right in every scene; on USB it is being restocked */
+static APART void stock(const Vis *vis, f32 fade)
+{
+    f32 q, k;
+    int i, at;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 48.0f + 0.5f);          /* blocks, in eighths (6: full) */
+    k = fade * 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    at = vis->batt_usb ? (int)(vis->t * 6.0f) % 6 : -1;
+    g_mode(G_PAINT);
+    g_rect(142.0f, 4.0f, 94.0f, 17.0f, 0.0f);
+    g_mode(G_MAX);
+    g_text(146.0f, 8.0f, "STOCK", 8.0f, 1.2f, 0.7f * fade, 0);
+    g_poly((const f32[]){184, 6, 232, 6, 232, 18, 184, 18}, 4, 1, 1.0f, 0.6f * fade);
+    for (i = 0; i < 6; i++) {
+        f32 x = 187.0f + 7.5f * (f32)i, f = sat(q - (f32)i);
+        if (f > 0.0f) g_rect(x, 9.0f, 5.5f * f, 6.0f, 0.95f * k);
+        if (i == at) {                           /* over a full block it shows as a gap, over an empty one lit */
+            g_mode(G_PAINT);
+            g_rect(x, 9.0f, 5.5f, 6.0f, f > 0.5f ? 0.3f * fade : fade);
+            g_mode(G_MAX);
+        }
+    }
+}
+
 static SMALL void image_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, shop;
@@ -285,6 +310,7 @@ static SMALL void image_draw(const Vis *vis)
         f32 a = qz(sat(tsin(t * 0.7f + (f32)i * 0.37f) * 1.5f), 3.0f);
         if (a > 0.05f) sparkle(40.0f + 27.0f * (f32)i + 8.0f * (f32)(i & 1), 60.0f + 38.0f * (f32)((i * 5) % 3), (2.0f + 5.0f * sh) * a, 0.7f * a * fade);
     }
+    stock(vis, fade);
 }
 
 const InstDef inst_image = {

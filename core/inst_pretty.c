@@ -171,6 +171,28 @@ static APART void person(f32 x, f32 s, f32 a)
     g_arc(x + s * 1.4f, 143.0f, 11.0f, 0.5f, 1.0f, 2.2f, a);     /* headphones */
 }
 
+/* the battery: the line's stations under the seat, lit as far as the charge reaches; on USB a train runs it */
+static APART void route(const Vis *vis)
+{
+    f32 q, k;
+    int i;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 48.0f + 0.5f);          /* stations, in eighths (6: full) */
+    k = 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    g_line(50.0f, 214.0f, 190.0f, 214.0f, 1.4f, 0.3f);
+    for (i = 0; i < 6; i++) {
+        f32 x = 50.0f + 28.0f * (f32)i, f = sat(q - (f32)i);    /* (clear of the pole at 120) */
+        g_ring(x, 214.0f, 5.0f, 1.3f, 0.5f * k);
+        if (f > 0.0f) g_disc(x, 214.0f, 1.5f + 3.5f * f, k);
+    }
+    if (q > 1.0f) g_line(50.0f, 214.0f, 50.0f + 28.0f * (minf(q, 6.0f) - 1.0f), 214.0f, 2.6f, 0.8f * k);
+    if (vis->batt_usb) {
+        f32 x = 50.0f + 4.0f * (f32)ifloor(35.0f * fractf(vis->t * 0.4f));
+        g_rect(x - 8.0f, 202.0f, 16.0f, 6.0f, 0.9f);
+        g_disc(x, 214.0f, 4.0f, 1.0f);
+    }
+}
+
 static SMALL void pretty_draw(const Vis *vis)
 {
     const PScene *s = &SC[vis->algo_t < 0.5f ? vis->algo_prev : vis->algo];
@@ -291,6 +313,7 @@ static SMALL void pretty_draw(const Vis *vis)
         g_disc(px - r * 0.35f, py - r * 0.35f, 1.6f, a);
     }
     cup(vis);
+    route(vis);
     g_dim(1.0f);
 }
 

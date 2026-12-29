@@ -149,7 +149,26 @@ static APART void bat_draw(int i, f32 t, f32 a)
     g_line(x + 7.0f, y - fl, x + 11.0f, y - fl + 3.0f, 1.1f, a);
 }
 
-static APART void set_draw(int algo, f32 dk, f32 t, f32 lev)
+/* the battery: the moon in the window, full to a sliver to new; on USB light travels round it */
+static APART void moon_batt(const Vis *vis, f32 w)
+{
+    const f32 cx = 77.0f, cy = 79.0f, r = 9.5f;
+    f32 f, k;
+    int i;
+    f = (f32)ifloor(vis->batt * 16.0f + 0.5f) * (1.0f / 16.0f);
+    k = 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    g_ring(cx, cy, r, 1.0f, 0.55f * w * k);                      /* the dark of the moon */
+    for (i = 0; f > 0.0f && i < 19; i++) {                      /* row by row, from the terminator to the limb */
+        f32 dy = (f32)(i - 9), d2 = r * r - dy * dy, x = d2 * rsqrtf(d2);
+        g_rect(cx + x * (1.0f - 2.0f * f), cy + dy, 2.0f * f * x, 1.0f, 0.95f * k);
+    }
+    if (vis->batt_usb) {
+        f32 a = (f32)ifloor(fractf(vis->t * 0.5f) * 24.0f) * (1.0f / 24.0f);
+        g_arc(cx, cy, r + 4.0f, a, a + 0.3f, 1.8f, 0.95f);
+    }
+}
+
+static APART void set_draw(int algo, f32 dk, f32 t, f32 lev, const Vis *vis)
 {
     f32 w = 1.0f - 0.55f * dk, q[10];
     int i;
@@ -163,8 +182,11 @@ static APART void set_draw(int algo, f32 dk, f32 t, f32 lev)
     /* the moon window on its purple sky */
     g_rect(44.0f, 62.0f, 44.0f, 70.0f, 0.34f * w);
     g_ellipse(66.0f, 62.0f, 22.0f, 18.0f, 0.0f, 0.34f * w);
-    g_disc(algo == 5 ? 60.0f : 72.0f, 78.0f, algo == 5 ? 6.0f : 11.0f, 0.95f);
-    if (algo == 5) {
+    if (vis->batt >= 0.0f)
+        moon_batt(vis, w);
+    else
+        g_disc(algo == 5 ? 60.0f : 72.0f, 78.0f, algo == 5 ? 6.0f : 11.0f, 0.95f);
+    if (algo == 5 && vis->batt < 0.0f) {
         g_mode(G_PAINT);
         g_disc(64.0f, 76.0f, 6.0f, 0.0f);
         g_mode(G_MAX);
@@ -237,7 +259,7 @@ static SMALL void vampire_draw(const Vis *vis)
         }
     }
 
-    set_draw(algo, dk, t, lev);
+    set_draw(algo, dk, t, lev, vis);
 
     /* mist along the floor */
     for (i = 0; i < (ms > 0.05f ? 2 : 0); i++)

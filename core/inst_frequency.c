@@ -320,6 +320,23 @@ static APART void egg_run(const Vis *vis)
         egg -= vis->dt * 0.14f;
 }
 
+/* the battery: the radio's signal bars under the boombox; on USB a pip climbs them */
+static APART void signal_bars(const Vis *vis, f32 fade)
+{
+    f32 q, k;
+    int i, at;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 40.0f + 0.5f);          /* bars, in eighths (5: full) */
+    k = fade * 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    at = vis->batt_usb ? (int)(vis->t * 5.0f) % 5 : -1;
+    for (i = 0; i < 5; i++) {
+        f32 x = 96.0f + 11.0f * (f32)i, h = 6.0f + 4.0f * (f32)i, y = 238.0f - h, f = sat(q - (f32)i);
+        g_rect(x, y, 7.0f, h, 0.16f * fade);
+        if (f > 0.0f) g_rect(x, 238.0f - h * f, 7.0f, h * f, 0.9f * k);
+        if (i == at) g_disc(x + 3.5f, y - 4.0f, 2.5f, fade);
+    }
+}
+
 static SMALL void fq_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i;
@@ -360,6 +377,7 @@ static SMALL void fq_draw(const Vis *vis)
     if (egg > 0.0f)                                                 /* it beams back from the boombox */
         waves(BX + BW + 14.0f, BY - 46.0f + bob, 0.78f, 0.2f, 1.0f - wq, pu, rd, fade);
     box(lq, tq, nx, bob);
+    signal_bars(vis, fade);
 
     g_origin(0.0f, bob);
     switch (algo) {

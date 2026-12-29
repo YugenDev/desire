@@ -229,6 +229,30 @@ static APART void crowd(const PA *p, f32 sa, f32 glow, f32 air, f32 t)
     }
 }
 
+/* the battery: six votive candles at the front, burned down to the level; on USB a flare passes along them */
+static APART void votives(const Vis *vis, f32 sa)
+{
+    f32 q, k;
+    int i, at;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 48.0f + 0.5f);
+    k = sa * 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    at = vis->batt_usb ? (int)(vis->t * 5.0f) % 6 : -1;
+    g_mode(G_PAINT);
+    g_rect(76.0f, 217.0f, 88.0f, 23.0f, 0.0f);                  /* clear of the crowd */
+    g_mode(G_MAX);
+    g_line(78.0f, 238.0f, 162.0f, 238.0f, 1.2f, 0.5f * sa);
+    for (i = 0; i < 6; i++) {
+        f32 x = 85.0f + 14.0f * (f32)i, f = sat(q - (f32)i), h = 2.0f + 8.0f * f, y = 238.0f - h;
+        g_rect(x - 3.0f, y, 6.0f, h, (0.3f + 0.35f * f) * sa);
+        if (f > 0.0f) g_ellipse(x, y - 4.5f, 2.0f, 2.0f + 2.5f * f, 0.0f, k);
+        if (i == at) {
+            g_glow(x, y - 4.0f, 11.0f, 0.8f * sa);
+            g_disc(x, y - 11.0f, 1.8f, sa);
+        }
+    }
+}
+
 static SMALL void believe_draw(const Vis *vis)
 {
     int algo = vis->algo_t < 0.5f ? vis->algo_prev : vis->algo, i, nv = 0, nr;
@@ -295,6 +319,7 @@ static SMALL void believe_draw(const Vis *vis)
     g_mode(G_MAX);
     g_line(0.0f, HY, 240.0f, HY, 1.2f, sa * (0.45f + 0.4f * glow));
     crowd(p, sa, glow, air, t);
+    votives(vis, sa);
     saucer(vis);
 }
 

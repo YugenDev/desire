@@ -305,6 +305,36 @@ static APART void draw_stag(f32 x, f32 d, f32 head, int step)
 #undef SX
 }
 
+/* the battery: a string of bulbs hung across the sky, lit as far as the charge; on USB a light runs along it */
+static APART void festoon(const Vis *vis)
+{
+    f32 q, k, p[18];
+    int i, at;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 56.0f + 0.5f);          /* bulbs, in eighths (7: full) */
+    k = 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    at = vis->batt_usb ? (int)(vis->t * 7.0f) % 7 : -1;
+    for (i = 0; i < 9; i++) {
+        f32 u = (f32)i * 0.125f;
+        p[i * 2] = 10.0f + 128.0f * u;
+        p[i * 2 + 1] = 16.0f + 8.0f * u + 40.0f * u * (1.0f - u);
+    }
+    g_poly(p, 9, 0, 1.0f, 0.45f);
+    for (i = 0; i < 7; i++) {
+        f32 x = p[2 * i + 2], y = p[2 * i + 3] + 5.0f, f = sat(q - (f32)i);
+        g_line(x, y - 5.0f, x, y - 2.0f, 1.6f, 0.6f);
+        g_ring(x, y + 1.0f, 3.6f, 1.0f, 0.4f);
+        if (f > 0.0f) {
+            g_disc(x, y + 1.0f, 1.5f + 2.5f * f, k);
+            g_glow(x, y + 1.0f, 9.0f, 0.35f * f * k);
+        }
+        if (i == at) {
+            g_ring(x, y + 1.0f, 6.5f, 1.4f, 1.0f);
+            g_glow(x, y + 1.0f, 14.0f, 0.6f);
+        }
+    }
+}
+
 static SMALL void heart(f32 x, f32 y, f32 r, f32 a)
 {
     f32 p[6];
@@ -381,6 +411,7 @@ static SMALL void computer_draw(const Vis *vis)
         g_line(34.0f - 9.0f * (f32)i, y, 130.0f + 14.0f * (f32)i, y, 2.0f, 0.07f + 0.04f * (f32)i + 0.28f * glow);
     }
     draw_town(glow);
+    festoon(vis);
 
     /* the bridge: the deck, its rail, the lamps that throb with the tremolo */
     for (i = 0; i <= 16; i++) {

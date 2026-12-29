@@ -143,6 +143,26 @@ static APART void ring(f32 r, int sides, int star, f32 rot, f32 w, f32 a)
     g_poly(p, np, 1, w, a);
 }
 
+/* the battery: a segment of ring held still at the top of the tunnel; on USB a charge runs round it */
+static APART void cell_ring(const Vis *vis, f32 fade)
+{
+    f32 q, k;
+    int i, at;
+    if (vis->batt < 0.0f) return;
+    q = 0.125f * (f32)ifloor(vis->batt * 64.0f + 0.5f);          /* segments, in eighths (8: full) */
+    k = fade * 0.25f * (f32)ifloor(4.0f * batt_blink(vis) + 0.5f);
+    at = vis->batt_usb ? (int)(vis->t * 8.0f) % 8 : -1;
+    g_mode(G_PAINT);
+    g_arc(120.0f, 120.0f, 112.0f, 0.655f, 0.845f, 11.0f, 0.0f);   /* dark behind it, over the flying rings */
+    g_mode(G_MAX);
+    for (i = 0; i < 8; i++) {
+        f32 a = 0.67f + 0.02f * (f32)i, f = sat(q - (f32)i);
+        g_arc(120.0f, 120.0f, 112.0f, a, a + 0.015f, 6.0f, 0.18f * fade);
+        if (f > 0.0f) g_arc(120.0f, 120.0f, 112.0f, a, a + 0.015f * f, 6.0f, k);
+        if (i == at) g_arc(120.0f, 120.0f, 105.0f, a, a + 0.015f, 2.5f, fade);
+    }
+}
+
 static SMALL void tunnel_draw(const Vis *vis)
 {
     static const uint8_t SIDES[NALGO] = {4, 0, 4, 5, 4, 6, 7, 6}, STAR[NALGO] = {0, 0, 0, 1, 0, 0, 0, 0};
@@ -200,6 +220,7 @@ static SMALL void tunnel_draw(const Vis *vis)
         f32 big = algo == 4 ? 1.0f : 0.0f, s = 14.0f + 26.0f * big, y = algo == 4 ? 120.0f - s * 0.85f : 202.0f;
         digit(n, 120.0f - s * 0.5f, y, s, (0.35f + 0.5f * maxf(kick, 0.0f) + 0.2f * big) * fade);
     }
+    cell_ring(vis, fade);
 }
 
 const InstDef inst_tunnel = {
