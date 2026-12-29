@@ -138,10 +138,10 @@ New instruments (S2), appended after PLUNK:
 - [x] T92 S31 inline: README cells, images, changelog, suite, build, push (no device install until the user says)
 - [x] T93 S32 delegated (writer; reason: parallel with T89/T91, disjoint files): the styled front page, its images and the site workflow step
 - [x] T94 S33 inline: h1_battery, Vis.batt/batt_usb, batt_blink, app wiring, tests/battery.c RED (42 of 63 failed: 21 x 2)
-- [ ] T95 S33 delegated (writer; parallel, disjoint files): REVERIE DEVOTION TRANSMIT NOCTURNE WORMHOLE LIBERTIES TELESHOP
-- [ ] T96 S33 delegated (writer; parallel): HOURGLASS SERAPH UNDERTOW ETHER LETHE CHROME AIRBORNE
-- [ ] T97 S33 delegated (writer; parallel): TREMOR ORACLE CASTAWAY KEEPSAKE CALLEJERO CHRYSALIS STAGEDIVE
-- [ ] T98 S33 inline: GREEN, doc images with a battery shown, README/CHANGELOG, commit, push
+- [x] T95 S33 delegated (writer; parallel, disjoint files): REVERIE DEVOTION TRANSMIT NOCTURNE WORMHOLE LIBERTIES TELESHOP
+- [x] T96 S33 delegated (writer; parallel): HOURGLASS SERAPH UNDERTOW ETHER LETHE CHROME AIRBORNE
+- [x] T97 S33 delegated (writer; parallel): TREMOR ORACLE CASTAWAY KEEPSAKE CALLEJERO CHRYSALIS STAGEDIVE
+- [x] T98 S33 inline: GREEN, doc images with a battery shown, README/CHANGELOG, commit, push
 ## Log
 - L1 (2026-12-02, user): "Me he comprado un M-VAVE FM-1, quiero que le hagas un firmware personalizado basado en el H1 (https://thefirmwarehub.com/firmware/h1/), la idea es que sea inspirado en el album Desire, I Want To Turn Into You    de coraline polachek, tanto en sonidos como en estetica"
 - L2 (2026-12-02, user): "Dale, arranca primero por la 2 y luego por la 1"
@@ -203,3 +203,4 @@ New instruments (S2), appended after PLUNK:
 - L58: drum kits committed (STAGEDIVE 0722847, UNDERTOW f1c0324, TREMOR b66b652); styled site 75ba1a7; README/CHANGELOG 0.17.0 0118e5f; rfm1 0.17.0. Suite 0 failed, fuzz clean. Native review offered, user chose "Skip this time". Not installed (user: wait). Not tagged.
 - L59 (2026-12-28, user): "Instala lanueva version en mi dispositivo con todas las confgis por defecto" / "si" (clear the step pattern too). v0.17.0 released and the styled site live. Installed the attested release package over "M-Vave Matrix 6000" (FM-1_68090100): FM-1_214001700. Then over fm1_remote: SAVE held 4.8 s (ALL RESET), REC held + tap REC (CLEAR ALL) in LOOP and in STEP mode, back to REVERIE. The toasts are not read by the screen reader, so the resets are not confirmed by readback.
 - L60 (2026-12-28, user): "Quiero que en todos los intrumentos tengas una manera visualmente linda de ver el medidor de bateria del dispositivo, la idea es que ese medidor de bateria este mimetizado con el theme visual del instrumento"
+- L61: battery in all 21 pictures (db294da infra + test, 6bf878f, d8fdc44, group A); tests/battery.c fixed (FB 240*240, warm-up past the splash) and re-proven RED on the old pictures (42 of 63) then GREEN (63); suite rc 0, fuzz clean, build fits (image 403580 B). README images show two bars. Not installed, not tagged.
